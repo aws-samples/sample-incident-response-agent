@@ -1,0 +1,44 @@
+{
+  "name": "sample-incident-response-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agentic AI for AWS security investigation: six-phase, analyst-in-the-loop triage with TTC/MITRE ATT&CK mapping over read-only AWS APIs",
+  "license": "MIT-0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aws-samples/sample-incident-response-agent.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "vitest run",
+    "start": "node dist/tools/src/index.js",
+    "evaluate": "node dist/evaluation/score.js",
+    "catalog:list": "node dist/catalog/list.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.7.0",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cloudtrail": "^3.1158.0",
+    "@aws-sdk/client-ec2": "^3.1158.0",
+    "@aws-sdk/client-guardduty": "^3.1158.0",
+    "@aws-sdk/client-iam": "^3.1158.0",
+    "@aws-sdk/client-s3": "^3.1158.0",
+    "@aws-sdk/client-sts": "^3.1160.0",
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "comments": {
+    "overrides": "Pin transitive hono / @hono/node-server to advisory-fixed versions. They arrive only via @modelcontextprotocol/sdk's HTTP transport, which this stdio server does not use; the pins keep the dependency tree audit-clean and stay within the SDK's own version ranges."
+  },
+  "overrides": {
+    "hono": "^4.13.16",
+    "@hono/node-server": "^2.1.6"
+  }
+}

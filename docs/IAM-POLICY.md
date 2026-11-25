@@ -1,0 +1,138 @@
+# Read-Only IAM Policy for Live Investigation
+
+When you run the agent against a real AWS account (`SEC_BACKEND=aws`), it uses only
+read APIs. This document gives a least-privilege IAM policy that grants exactly the
+actions the tool server calls — nothing more.
+
+> The agent never mutates account state. This policy contains no write, delete, or
+> modify actions. Attaching it (and nothing broader) is the enforcement boundary.
+
+## What the agent calls
+
+Every action below maps to a specific call in the AWS backend
+(`tools/src/backends/aws-readonly.ts`):
+
+| Tool | AWS API | IAM action |
+|------|---------|------------|
+| `evidence_search`, `evidence_aggregate` | CloudTrail `LookupEvents` | `cloudtrail:LookupEvents` |
+| `list_findings` | GuardDuty `ListDetectors`, `ListFindings`, `GetFindings` | `guardduty:ListDetectors`, `guardduty:ListFindings`, `guardduty:GetFindings` |
+| `query_state` (iam-users) | IAM `ListUsers` | `iam:ListUsers` |
+| `query_state` (iam-access-keys) | IAM `ListAccessKeys` | `iam:ListAccessKeys` |
+| `query_state` (iam-roles) | IAM `ListRoles` | `iam:ListRoles` |
+| `query_state` (ec2-instances) | EC2 `DescribeInstances` | `ec2:DescribeInstances` |
+| `query_state` (s3-buckets) | S3 `ListBuckets` | `s3:ListAllMyBuckets` |
+| All evidence tools (the `account` field) | STS `GetCallerIdentity` | None required |
+
+The tool server calls STS `GetCallerIdentity` once to report which account the
+evidence comes from. That call needs no IAM permission and works even if a policy
+explicitly denies it ([GetCallerIdentity in the AWS STS API Reference](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html)),
+so the policy below doesn't include it.
+
+The `dns_search`, `network_search`, and `s3_access_search` tools are not in the table
+because the live AWS backend does not collect those sources today; they read Route 53
+Resolver DNS query logs, VPC Flow Logs, and S3 server access logs from an offline
+evidence bundle. They need no IAM permission in live mode, where they report the source
+as a visibility gap. If a future contribution adds a live backend for one of them, add
+its read API and IAM action here.
+
+## The policy
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudTrailEventHistory",
+      "Effect": "Allow",
+      "Action": "cloudtrail:LookupEvents",
+      "Resource": "*"
+    },
+    {
+      "Sid": "GuardDutyFindings",
+      "Effect": "Allow",
+      "Action": [
+        "guardduty:ListDetectors",
+        "guardduty:ListFindings",
+        "guardduty:GetFindings"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "IamReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "iam:ListUsers",
+        "iam:ListAccessKeys",
+        "iam:ListRoles"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Ec2Describe",
+      "Effect": "Allow",
+      "Action": "ec2:DescribeInstances",
+      "Resource": "*"
+    },
+    {
+      "Sid": "S3ListBuckets",
+      "Effect": "Allow",
+      "Action": "s3:ListAllMyBuckets",
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+Eight of these nine actions don't support resource-level permissions, so they
+require `"Resource": "*"`. The exception is `iam:ListAccessKeys`, which can be
+limited to specific IAM users. The policy uses `*` for it too, because during an
+investigation the agent needs to list keys for whichever users the evidence turns
+up. All nine actions are read-only.
+
+## Applying it
+
+Attach the policy to the principal the agent runs as (an IAM role is preferred over
+a long-lived user). For complete steps, including creating the role and its trust
+policy, see [AUTHENTICATION.md](./AUTHENTICATION.md#1-assume-a-dedicated-read-only-investigation-role-recommended).
+
+Create a customer-managed policy and role:
+
+```bash
+aws iam create-policy \
+  --policy-name IncidentResponseReadOnly \
+  --policy-document file://docs/iam-readonly-policy.json
+
+# Attach to a role your agent session assumes, or to the running principal.
+aws iam attach-role-policy \
+  --role-name <your-investigation-role> \
+  --policy-arn arn:aws:iam::<account-id>:policy/IncidentResponseReadOnly
+```
+
+Then run the agent against that account:
+
+```bash
+export SEC_BACKEND=aws
+export AWS_REGION=us-east-1
+export AWS_PROFILE=<profile-using-the-readonly-role>
+```
+
+## Notes and boundaries
+
+- **Prefer AWS managed read-only policies for broader baselining.** If you want the
+  agent to inspect more resource types than this project currently queries, AWS
+  provides `arn:aws:iam::aws:policy/ReadOnlyAccess` (or `SecurityAudit`). Those are
+  far broader than needed for the tools here; the scoped policy above is the
+  least-privilege match for what the agent actually calls.
+- **Data events are not covered by this policy.** CloudTrail `LookupEvents` returns
+  management events only. S3 object-level and Bedrock knowledge base data events are
+  not retrievable through the live backend; investigate those from delivered logs
+  (an evidence bundle, CloudTrail Lake, or a log store).
+- **Region scope.** `LookupEvents` is region-scoped. Set `AWS_REGION` to the region
+  under investigation; repeat per region for multi-region incidents.
+- **No write path exists.** If a future contribution adds a tool that needs a new
+  read action, update this policy and the table above together. The agent must never
+  require a write, delete, or modify action.
+
+The policy is also provided as a standalone file at
+[`docs/iam-readonly-policy.json`](./iam-readonly-policy.json) for direct use with
+`aws iam create-policy`.
