@@ -113,6 +113,15 @@ worker per task (in parallel where the tasks are independent), merges their resu
 and stops only to unblock, to ask a judgment call, or to have you approve the final
 write-up. This is the setup for working several investigations at once.
 
+**Run the bot on the Kiro agent harness.** The investigator agent defines read-only
+permission rules. Kiro Crew only applies an agent's permissions on a harness that
+supports them — the default Kiro agent backend. On another model backend (for example
+an OpenAI harness), Crew won't apply the rules and blocks the `sec-tools` tools,
+reporting that the agent sets permissions the backend can't apply. Keep the bot's
+harness set to **Kiro** (Settings → Agent Harness). Other harnesses still work for the
+single-agent flow. See the Kiro Crew docs on
+[agent backends](https://kiro.dev/docs/crew/features/agent-backends/).
+
 Importing a bot carries its name, description, and rules, but **not** its MCP server,
 its investigator ability, or its approval mode. So the setup is an import plus a few
 one-time dashboard steps:
@@ -264,9 +273,10 @@ Crew's ceiling.
 | Live mode can't find your profile although `aws sts get-caller-identity` works | Crew's sandbox is in `strict` mode, which hides `~/.aws` | Use Crew's default sandbox mode (`auto`) for live investigations |
 | `AccessDenied` on live AWS | Read-only policy not attached | Attach `docs/iam-readonly-policy.json`; do **not** grant write to resolve it |
 | `AccessDenied` on live AWS | Read-only policy not attached | Attach `docs/iam-readonly-policy.json`; do **not** grant write to resolve it |
-| Bot worker has no `sec-tools` tools | Investigator ability not added, or bot not in Normal mode | Bot → **Abilities → Add abilities** → `incident-response-investigator`/`incident-response-investigator-online`; set **Settings → Permissions → Normal** |
+| Bot reports the agent "sets permissions this backend can't apply," tools blocked | The bot is on a non-Kiro model harness, which can't apply the agent's read-only permission rules | Set the bot's harness to **Kiro** (**Settings → Agent Harness**), then re-add the investigator ability |
+| Bot worker has no `sec-tools` tools | Investigator ability not added, or the `sec-tools` tools disabled in Capabilities | Bot → **Abilities → Add abilities** → `incident-response-investigator`/`incident-response-investigator-online`, ensure every `sec-tools` tool is enabled, and set an automatic approval mode (for example Trust) |
 | Bot lists an unexpected MCP server | Bot inherited a server from your Kiro settings on import | Bot → **Abilities**, remove every server except `sec-tools` |
 | Bot stops at every phase | A worker hit a blocker, or the bot needs a decision from you | Read the bot's message; answer it or fix the blocker (often a wrong account in the opening prompt) |
-| Bot's worker says it has no `sec-tools` / investigation tools | The investigator ability wasn't added to the bot, or the bot isn't in Normal mode | Open the bot → **Abilities → Add abilities** → `incident-response-investigator`/`incident-response-investigator-online`; set **Settings → Permissions → Normal** |
+| Bot's worker says it has no `sec-tools` / investigation tools | The investigator ability wasn't added, the `sec-tools` tools are disabled, or the bot is on a non-Kiro harness | Confirm the bot's harness is **Kiro**; open the bot → **Abilities → Add abilities** → `incident-response-investigator`/`incident-response-investigator-online` with the `sec-tools` tools enabled; use an automatic approval mode |
 | Bot lists an unexpected MCP server | The bot inherited an MCP server from your Kiro settings on import | Open the bot → **Abilities**, remove every server except `sec-tools` |
 | Bot stops at every phase instead of running on its own | A worker hit a blocker, or the bot is waiting on a decision you must make | Read the bot's message; answer the question or fix the blocker (often a wrong account in the opening prompt) |
