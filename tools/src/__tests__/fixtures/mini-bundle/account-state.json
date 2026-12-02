@@ -1,0 +1,10 @@
+{
+  "iam-users": [
+    { "id": "ci-deploy-svc", "created": "2024-03-10T14:22:00Z", "purpose": "CI/CD" },
+    { "id": "backup-monitor-svc", "created": "2025-01-15T03:23:00Z", "purpose": "attacker-created" }
+  ],
+  "s3-buckets": [
+    { "id": "prod-data-lake", "region": "us-east-1" },
+    { "id": "config-backup", "region": "us-east-1" }
+  ]
+}

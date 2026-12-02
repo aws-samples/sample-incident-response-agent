@@ -1,0 +1,320 @@
+/**
+ * MCP tool definitions for the investigation server.
+ *
+ * All tools are read-only. They operate through an EvidenceBackend (local bundle
+ * or live read-only AWS) and the public TTC catalog. Tool results are returned as
+ * JSON text content. Every evidence result includes `account`: the AWS account ID
+ * the evidence comes from, so the agent can check it against the case scope.
+ */
+
+import { z } from "zod";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { EvidenceBackend, EventQuery, AggregationMode, LogQuery } from "./types.js";
+import {
+  techniquesForEvent,
+  techniqueById,
+  techniquesForTactic,
+} from "../../catalog/load.js";
+
+/**
+ * Include a coverage warning only when the evidence was NOT fully loaded, so normal
+ * results stay unchanged and a truncated window is impossible for the agent to miss.
+ */
+async function coverageField(backend: EvidenceBackend, q: EventQuery) {
+  if (!backend.coverage) return {};
+  const c = await backend.coverage(q);
+  return c.complete ? {} : { coverage: c };
+}
+
+/** Fields every evidence result starts with: where the evidence comes from. */
+async function source(backend: EvidenceBackend) {
+  return { backend: backend.name, account: await backend.account() };
+}
+
+function json(data: unknown) {
+  return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
+}
+
+const eventQueryShape = {
+  since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
+  until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
+  eventName: z.string().optional().describe("Exact CloudTrail eventName, e.g. CreateAccessKey"),
+  eventSource: z.string().optional().describe("Exact eventSource, e.g. iam.amazonaws.com"),
+  principal: z.string().optional().describe("Substring match against principal ARN/username"),
+  sourceIP: z.string().optional().describe("Exact source IP address"),
+  region: z.string().optional().describe("Exact AWS region"),
+  mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
+  errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
+  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
+  limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+};
+
+/**
+ * MCP tool annotations shared by every tool. All tools only read evidence, so they
+ * advertise readOnlyHint=true. Hosts use this to decide approval behavior — e.g.
+ * Codex's `default_tools_approval_mode = "writes"` prompts for any tool that is NOT
+ * marked read-only. These are hints to the host, not an enforcement boundary; AWS
+ * read-only access is enforced by the IAM policy on the supplied credentials.
+ */
+const READ_ONLY_TOOL = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+} as const;
+
+export function registerTools(server: McpServer, backend: EvidenceBackend): void {
+  // --- evidence_search -----------------------------------------------------
+  server.registerTool(
+    "evidence_search",
+    {
+      title: "Search CloudTrail evidence",
+      description:
+        "Search CloudTrail events (management and, for the local bundle, data events) " +
+        "with combinable filters. Returns matching normalized events, plus the `account` " +
+        "the evidence comes from (check it against the case scope). Read-only.",
+      inputSchema: eventQueryShape,
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const events = await backend.searchEvents(args as EventQuery);
+      return json({
+        ...(await source(backend)),
+        ...(await coverageField(backend, args as EventQuery)),
+        count: events.length,
+        events,
+      });
+    },
+  );
+
+  // --- evidence_aggregate --------------------------------------------------
+  server.registerTool(
+    "evidence_aggregate",
+    {
+      title: "Aggregate CloudTrail evidence",
+      description:
+        "Count CloudTrail events grouped by a field (eventName, principal, sourceIP, " +
+        "region, or eventSource), with the same filters as evidence_search. Useful for " +
+        "spotting bursts, enumeration, and anomalous principals. Read-only.",
+      inputSchema: {
+        mode: z
+          .enum(["eventName", "principal", "sourceIP", "region", "eventSource"])
+          .describe("Field to group by"),
+        ...eventQueryShape,
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const { mode, ...query } = args as { mode: AggregationMode } & EventQuery;
+      const buckets = await backend.aggregateEvents(mode, query);
+      return json({
+        ...(await source(backend)),
+        ...(await coverageField(backend, query)),
+        mode,
+        buckets,
+      });
+    },
+  );
+
+  // --- list_findings -------------------------------------------------------
+  server.registerTool(
+    "list_findings",
+    {
+      title: "List security findings",
+      description:
+        "List GuardDuty-style security findings, with optional filters to narrow a long " +
+        "list (for example, to find the alert that opened a case). Returns an empty list " +
+        "when no detector/findings are available (treat as a visibility gap, not 'clean'). " +
+        "Read-only.",
+      inputSchema: {
+        region: z.string().optional().describe("Filter findings to a region (local bundle only)"),
+        type: z.string().optional().describe("Substring match on the finding type, e.g. C&CActivity or S3"),
+        minSeverity: z
+          .number()
+          .optional()
+          .describe("Only findings with severity >= this (GuardDuty scale 1-8+)"),
+        resourceType: z
+          .string()
+          .optional()
+          .describe("Substring match on the affected resource type, e.g. Instance, AccessKey, S3Bucket"),
+        contains: z.string().optional().describe("Substring match over type, title, and description"),
+        limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const a = args as {
+        region?: string;
+        type?: string;
+        minSeverity?: number;
+        resourceType?: string;
+        contains?: string;
+        limit?: number;
+      };
+      const all = await backend.listFindings(a.region);
+      const needle = a.contains?.toLowerCase();
+      const filtered = all.filter(
+        (f) =>
+          (!a.type || f.type.toLowerCase().includes(a.type.toLowerCase())) &&
+          (a.minSeverity === undefined || f.severity >= a.minSeverity) &&
+          (!a.resourceType ||
+            (f.resource ?? "").toLowerCase().includes(a.resourceType.toLowerCase())) &&
+          (!needle ||
+            `${f.type} ${f.title} ${f.description}`.toLowerCase().includes(needle)),
+      );
+      // Highest severity first, so the most important alerts surface at the top.
+      filtered.sort((x, y) => y.severity - x.severity);
+      const limited = filtered.slice(0, a.limit ?? 100);
+      return json({
+        ...(await source(backend)),
+        total: all.length,
+        count: limited.length,
+        findings: limited,
+      });
+    },
+  );
+
+  // --- query_state ---------------------------------------------------------
+  server.registerTool(
+    "query_state",
+    {
+      title: "Query resource / identity state",
+      description:
+        "Query current resource and identity state. kinds: iam-users, iam-access-keys " +
+        "(requires selector=username), iam-roles, ec2-instances, s3-buckets. Read-only.",
+      inputSchema: {
+        kind: z
+          .enum(["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"])
+          .describe("Resource family to query"),
+        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
+        region: z.string().optional().describe("Not used yet. Live EC2 results come from the server's configured AWS_REGION"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const { kind, selector, region } = args as {
+        kind: string;
+        selector?: string;
+        region?: string;
+      };
+      const records = await backend.queryState(kind, selector, region);
+      return json({ ...(await source(backend)), kind, count: records.length, records });
+    },
+  );
+
+  // --- catalog_lookup ------------------------------------------------------
+  server.registerTool(
+    "catalog_lookup",
+    {
+      title: "Look up threat techniques (TTC / MITRE)",
+      description:
+        "Map evidence to threat techniques using the public catalog. Provide exactly one " +
+        "of: event (CloudTrail event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
+        "Returns technique id, name, tactics, CloudTrail events, detection/mitigation, and refs.",
+      inputSchema: {
+        event: z.string().optional().describe("CloudTrail event, e.g. iam:CreateAccessKey"),
+        techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
+        tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const { event, techniqueId, tacticId } = args as {
+        event?: string;
+        techniqueId?: string;
+        tacticId?: string;
+      };
+      if (event) return json({ query: { event }, techniques: techniquesForEvent(event) });
+      if (techniqueId) {
+        const t = techniqueById(techniqueId);
+        return json({ query: { techniqueId }, technique: t ?? null });
+      }
+      if (tacticId) return json({ query: { tacticId }, techniques: techniquesForTactic(tacticId) });
+      return json({ error: "Provide exactly one of: event, techniqueId, tacticId" });
+    },
+  );
+
+  // --- Shared filters for the additional log-source tools ------------------
+  const logQueryShape = {
+    since: z.string().optional().describe("Only records at/after this ISO 8601 time"),
+    until: z.string().optional().describe("Only records at/before this ISO 8601 time"),
+    contains: z.string().optional().describe("Substring filter (see each tool for what it matches)"),
+    sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)"),
+    limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+  };
+
+  /**
+   * Run a log-source search when the backend provides it, or return a clear
+   * visibility-gap note when it does not (e.g. the live AWS backend has no such
+   * source today). An empty-but-available source returns count 0, which the agent
+   * treats as a visibility gap, not proof of nothing.
+   */
+  async function logResult<T>(
+    fn: ((q: LogQuery) => Promise<T[]>) | undefined,
+    sourceName: string,
+    q: LogQuery,
+  ) {
+    const base = await source(backend);
+    if (!fn) {
+      return json({
+        ...base,
+        available: false,
+        note: `${sourceName} is not available from this backend. Treat as a visibility gap.`,
+        count: 0,
+        records: [],
+      });
+    }
+    const records = await fn(q);
+    return json({ ...base, available: true, count: records.length, records });
+  }
+
+  // --- dns_search ----------------------------------------------------------
+  server.registerTool(
+    "dns_search",
+    {
+      title: "Search Route 53 Resolver DNS query logs",
+      description:
+        "Search VPC DNS resolver query logs. `contains` matches the query name " +
+        "(e.g. a C2 domain); `sourceIP` matches the querying instance id or address. " +
+        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'.",
+      inputSchema: logQueryShape,
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => logResult(backend.searchDnsQueries?.bind(backend), "DNS query logs", args as LogQuery),
+  );
+
+  // --- network_search ------------------------------------------------------
+  server.registerTool(
+    "network_search",
+    {
+      title: "Search VPC Flow Logs",
+      description:
+        "Search VPC Flow Logs for connections. `contains` matches src/dst IP or dst " +
+        "port; `sourceIP` matches either endpoint; `action` filters ACCEPT or REJECT. " +
+        "Read-only. Empty or unavailable results are a visibility gap, not 'clean'.",
+      inputSchema: {
+        ...logQueryShape,
+        action: z.enum(["ACCEPT", "REJECT"]).optional().describe("Only ACCEPT or only REJECT flows"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => logResult(backend.searchFlowLogs?.bind(backend), "VPC Flow Logs", args as LogQuery),
+  );
+
+  // --- s3_access_search ----------------------------------------------------
+  server.registerTool(
+    "s3_access_search",
+    {
+      title: "Search S3 server access logs",
+      description:
+        "Search S3 server access logs for object-level requests. `contains` matches " +
+        "bucket, key, or operation; `sourceIP` matches the remote IP; `errorsOnly` keeps " +
+        "only HTTP errors. Read-only. Empty or unavailable results are a visibility gap.",
+      inputSchema: {
+        ...logQueryShape,
+        errorsOnly: z.boolean().optional().describe("Only requests that returned an HTTP error"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", args as LogQuery),
+  );
+}

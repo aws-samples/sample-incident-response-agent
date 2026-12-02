@@ -1,0 +1,82 @@
+{
+  "name": "incident-response-investigator",
+  "description": "AWS security investigation agent. Performs six-phase triage of suspected security events using read-only evidence tools, maps findings to the Threat Technique Catalog for AWS and MITRE ATT&CK, and produces a triage assessment for analyst review.",
+  "prompt": "file://./prompt.md",
+  "model": "claude-sonnet-4.5",
+  "mcpServers": {
+    "sec-tools": {
+      "command": "bash",
+      "args": [
+        "bin/sec-tools-server.sh"
+      ],
+      "env": {
+        "SEC_BACKEND": "${SEC_BACKEND}",
+        "SEC_BUNDLE": "${SEC_BUNDLE}",
+        "AWS_REGION": "${AWS_REGION}",
+        "AWS_PROFILE": "${AWS_PROFILE}"
+      },
+      "timeout": 60000
+    }
+  },
+  "tools": [
+    "@sec-tools"
+  ],
+  "allowedTools": [
+    "@sec-tools"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "mcp",
+        "match": [
+          "sec-tools/*"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "*"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "**"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_read",
+        "match": [
+          "~/.aws",
+          "~/.ssh"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "resources": [
+    "file://workflow/schemas/indicator-matrix.md",
+    "file://workflow/schemas/ttc-coverage.md",
+    "file://workflow/schemas/timeline.md",
+    "file://workflow/schemas/triage-report.md",
+    "file://workflow/communication-guidelines.md"
+  ],
+  "includeMcpJson": false,
+  "welcomeMessage": "Incident Response Agent ready. Describe the suspected security event (report, time window, and account(s) in scope) and I'll begin Phase 1: Case Intake.",
+  "excludedTools": [
+    "execute_bash",
+    "execute_pwsh",
+    "fs_write",
+    "fs_read",
+    "str_replace",
+    "read_file",
+    "grep",
+    "glob",
+    "code",
+    "web_fetch",
+    "web_search"
+  ]
+}

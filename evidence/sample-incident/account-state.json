@@ -1,0 +1,52 @@
+{
+  "iam-users": [
+    {
+      "id": "backup-monitor-svc",
+      "created": "2026-08-28T16:14:56+00:00"
+    },
+    {
+      "id": "ci-deploy-svc",
+      "created": "2026-08-19T12:11:48+00:00"
+    },
+    {
+      "id": "data-engineer",
+      "created": "2026-08-19T12:15:25+00:00"
+    },
+    {
+      "id": "svc-a8k2m1x9",
+      "created": "2026-08-28T16:14:59+00:00"
+    }
+  ],
+  "s3-buckets": [
+    {
+      "id": "example-bedrock-kb-docs",
+      "region": "us-east-1",
+      "created": "2026-08-19T13:47:35+00:00"
+    },
+    {
+      "id": "example-cloudtrail-logs",
+      "region": "us-east-1",
+      "created": "2026-08-19T14:06:48+00:00"
+    },
+    {
+      "id": "example-config-backup",
+      "region": "us-east-1",
+      "created": "2026-08-19T13:47:29+00:00"
+    },
+    {
+      "id": "example-deploy-artifacts",
+      "region": "us-east-1",
+      "created": "2026-08-19T13:47:34+00:00"
+    },
+    {
+      "id": "example-prod-data-lake",
+      "region": "us-east-1",
+      "created": "2026-08-19T13:46:18+00:00"
+    },
+    {
+      "id": "example-s3-access-logs",
+      "region": "us-east-1",
+      "created": "2026-08-19T14:06:52+00:00"
+    }
+  ]
+}

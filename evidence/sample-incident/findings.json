@@ -1,0 +1,1663 @@
+[
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/4ad0f404384abdfc608c3161ebbaaef4",
+    "CreatedAt": "2026-08-28T16:32:36.000Z",
+    "Description": "A process is querying a domain name associated with a known Command & Control server.",
+    "Id": "4ad0f404384abdfc608c3161ebbaaef4",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "InstanceDetails": {
+        "AvailabilityZone": "us-east-1b",
+        "IamInstanceProfile": {
+          "Arn": "arn:aws:iam::111122223333:instance-profile/example-build-runner-profile",
+          "Id": "AIPAEXAMPLE05BZ2N5TAZ"
+        },
+        "ImageDescription": "Amazon Linux 2023 AMI 2023.12.20261112.0 x86_64 HVM kernel-6.18",
+        "ImageId": "ami-096ef200a877f36af",
+        "InstanceId": "i-0ac0ffee1deadbeef",
+        "InstanceState": "running",
+        "InstanceType": "t3.micro",
+        "LaunchTime": "2026-08-28T08:01:31.000Z",
+        "NetworkInterfaces": [
+          {
+            "Ipv6Addresses": [],
+            "NetworkInterfaceId": "eni-0b1a2b3c4d5e6f708",
+            "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
+            "PrivateIpAddress": "10.0.3.14",
+            "PrivateIpAddresses": [
+              {
+                "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
+                "PrivateIpAddress": "10.0.3.14"
+              }
+            ],
+            "PublicDnsName": "ec2-3-88-222-215.compute-1.amazonaws.com",
+            "PublicIp": "3.88.222.215",
+            "SecurityGroups": [
+              {
+                "GroupId": "sg-0812280573df3ca7b",
+                "GroupName": "example-build-runner-sg"
+              }
+            ],
+            "SubnetId": "subnet-0bb23425a577ba397",
+            "VpcId": "vpc-0a1b2c3d4e5f60718"
+          }
+        ],
+        "ProductCodes": [],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "example-llama"
+          },
+          {
+            "Key": "Name",
+            "Value": "example-build-runner"
+          }
+        ]
+      },
+      "ResourceType": "Instance"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "DNS_REQUEST",
+        "DnsRequestAction": {
+          "Domain": "guarddutyc2activityb.com",
+          "Protocol": "UDP",
+          "Blocked": false,
+          "DomainWithSuffix": "guarddutyc2activityb.com"
+        }
+      },
+      "Evidence": {
+        "ThreatIntelligenceDetails": [
+          {
+            "ThreatListName": "Amazon",
+            "ThreatNames": []
+          }
+        ]
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:32:36.000Z",
+      "EventLastSeen": "2026-08-28T16:33:06.000Z",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"threatListName\":\"Amazon\"}",
+        "Type": "default"
+      },
+      "FeatureName": "RuntimeMonitoring",
+      "RuntimeDetails": {
+        "Process": {
+          "Name": "isc-net-0000",
+          "ExecutablePath": "/usr/bin/dig",
+          "ExecutableSha256": "cd8e0b50e6545ad4e5ecbea740fe8156e9933b1185766c342b4b2d180d8332a4",
+          "NamespacePid": 26281,
+          "Pwd": "/usr/bin",
+          "Pid": 26281,
+          "StartTime": "2026-08-28T08:03:53.111Z",
+          "Uuid": "f4174135-fd91-abf5-fa5d-9aa69c008832",
+          "ParentUuid": "e381ace5-ce98-f5c1-2eb7-56190bf01b02",
+          "User": "root",
+          "UserId": 0,
+          "Euid": 0,
+          "Lineage": [
+            {
+              "StartTime": "2026-08-28T08:03:53.095Z",
+              "NamespacePid": 26279,
+              "UserId": 0,
+              "Name": "sh",
+              "Pid": 26279,
+              "Uuid": "e381ace5-ce98-f5c1-2eb7-56190bf01b02",
+              "ExecutablePath": "/usr/bin/bash",
+              "Euid": 0,
+              "ParentUuid": "06d43245-97de-a9b2-cbd8-1a6a67ed5ed1"
+            },
+            {
+              "StartTime": "2026-08-28T08:03:53.033Z",
+              "NamespacePid": 26274,
+              "UserId": 0,
+              "Name": "ssm-document-wo",
+              "Pid": 26274,
+              "Uuid": "06d43245-97de-a9b2-cbd8-1a6a67ed5ed1",
+              "ExecutablePath": "/usr/bin/ssm-document-worker",
+              "Euid": 0,
+              "ParentUuid": "9fd45b6f-37f7-a734-97e2-48a035230401"
+            },
+            {
+              "StartTime": "2026-08-28T08:01:45.500Z",
+              "NamespacePid": 1952,
+              "UserId": 0,
+              "Name": "ssm-agent-worke",
+              "Pid": 1952,
+              "Uuid": "9fd45b6f-37f7-a734-97e2-48a035230401",
+              "ExecutablePath": "/usr/bin/ssm-agent-worker",
+              "Euid": 0,
+              "ParentUuid": "5132d702-953e-cfc0-35a4-1488fc1a7c8f"
+            },
+            {
+              "StartTime": "2026-08-28T08:01:42.990Z",
+              "NamespacePid": 1902,
+              "UserId": 0,
+              "Name": "amazon-ssm-agen",
+              "Pid": 1902,
+              "Uuid": "5132d702-953e-cfc0-35a4-1488fc1a7c8f",
+              "ExecutablePath": "/usr/bin/amazon-ssm-agent",
+              "Euid": 0,
+              "ParentUuid": "1e5d9c5d-2404-3867-0636-bdc2d99021d0"
+            },
+            {
+              "StartTime": "2026-08-28T08:01:36.270Z",
+              "NamespacePid": 1,
+              "UserId": 0,
+              "Name": "systemd",
+              "Pid": 1,
+              "Uuid": "1e5d9c5d-2404-3867-0636-bdc2d99021d0",
+              "ExecutablePath": "/usr/lib/systemd/systemd",
+              "Euid": 0,
+              "ParentUuid": ""
+            }
+          ]
+        },
+        "Context": {}
+      }
+    },
+    "Severity": 8.0,
+    "Title": "A Command & Control server domain name was queried by EC2 instance i-0ac0ffee1deadbeef.",
+    "Type": "Backdoor:Runtime/C&CActivity.B!DNS",
+    "UpdatedAt": "2026-08-28T16:33:06.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/32d0f4047eefa0fee987c8c295b2f72d",
+    "CreatedAt": "2026-08-28T16:25:44.000Z",
+    "Description": "The EC2 instance i-0ac0ffee1deadbeef is querying a domain name associated with a known Command & Control server.",
+    "Id": "32d0f4047eefa0fee987c8c295b2f72d",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "InstanceDetails": {
+        "AvailabilityZone": "us-east-1b",
+        "IamInstanceProfile": {
+          "Arn": "arn:aws:iam::111122223333:instance-profile/example-build-runner-profile",
+          "Id": "AIPAEXAMPLE05BZ2N5TAZ"
+        },
+        "ImageDescription": "Amazon Linux 2023 AMI 2023.12.20261112.0 x86_64 HVM kernel-6.18",
+        "ImageId": "ami-096ef200a877f36af",
+        "InstanceId": "i-0ac0ffee1deadbeef",
+        "InstanceState": "running",
+        "InstanceType": "t3.micro",
+        "LaunchTime": "2026-08-28T08:01:31.000Z",
+        "NetworkInterfaces": [
+          {
+            "Ipv6Addresses": [],
+            "NetworkInterfaceId": "eni-0b1a2b3c4d5e6f708",
+            "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
+            "PrivateIpAddress": "10.0.3.14",
+            "PrivateIpAddresses": [
+              {
+                "PrivateDnsName": "ip-10-0-3-14.ec2.internal",
+                "PrivateIpAddress": "10.0.3.14"
+              }
+            ],
+            "PublicDnsName": "ec2-3-88-222-215.compute-1.amazonaws.com",
+            "PublicIp": "3.88.222.215",
+            "SecurityGroups": [
+              {
+                "GroupId": "sg-0812280573df3ca7b",
+                "GroupName": "example-build-runner-sg"
+              }
+            ],
+            "SubnetId": "subnet-0bb23425a577ba397",
+            "VpcId": "vpc-0a1b2c3d4e5f60718"
+          }
+        ],
+        "ProductCodes": [],
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "example-llama"
+          },
+          {
+            "Key": "Name",
+            "Value": "example-build-runner"
+          }
+        ]
+      },
+      "ResourceType": "Instance"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "DNS_REQUEST",
+        "DnsRequestAction": {
+          "Domain": "guarddutyc2activityb.com",
+          "Protocol": "UDP",
+          "Blocked": false,
+          "DomainWithSuffix": "guarddutyc2activityb.com",
+          "VpcOwnerAccountId": "111122223333"
+        }
+      },
+      "Evidence": {
+        "ThreatIntelligenceDetails": [
+          {
+            "ThreatListName": "Amazon",
+            "ThreatNames": []
+          }
+        ]
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:25:44.000Z",
+      "EventLastSeen": "2026-08-28T16:26:14.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"threatListName\":\"Amazon\"}",
+        "Type": "default"
+      },
+      "FeatureName": "DnsQueryLogs"
+    },
+    "Severity": 8.0,
+    "Title": "The EC2 instance i-0ac0ffee1deadbeef queried a known Command & Control server domain name.",
+    "Type": "Backdoor:EC2/C&CActivity.B!DNS",
+    "UpdatedAt": "2026-08-28T16:26:14.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/4cd0f4052f15ba1699c6060a3725a6d4",
+    "CreatedAt": "2026-08-28T16:18:52.000Z",
+    "Description": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-prod-data-lake- by ci-deploy-svc calling PutBucketLogging. This can lead to lack of visibility into actions taken on the affected S3 bucket and its objects if an event occurs.",
+    "Id": "4cd0f4052f15ba1699c6060a3725a6d4",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE0XEHO7VH5",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutBucketLogging",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Cedar Park"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 30.5045,
+              "Lon": -97.8209
+            },
+            "IpAddressV4": "72.176.233.129",
+            "Organization": {
+              "Asn": "11427",
+              "AsnOrg": "Charter Communications Inc",
+              "Isp": "Spectrum",
+              "Org": "Spectrum"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "example-prod-data-lake-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:18:52.000Z",
+      "EventLastSeen": "2026-08-28T16:19:22.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 2.0,
+    "Title": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-prod-data-lake-.",
+    "Type": "Stealth:S3/ServerAccessLoggingDisabled",
+    "UpdatedAt": "2026-08-28T16:19:22.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/1ad0f4090db4d6525a2752af2489bd3c",
+    "CreatedAt": "2026-08-28T16:12:00.000Z",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following API:\n- s3.amazonaws.com: DeleteBucketReplication completed without error.\n\nThis API call was invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers this invocation suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The DeleteBucketReplication API has not been previously observed for this account.",
+    "Id": "1ad0f4090db4d6525a2752af2489bd3c",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE0XEHO7VH5",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "DeleteBucketReplication",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Cedar Park"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 30.5045,
+              "Lon": -97.8209
+            },
+            "IpAddressV4": "72.176.233.129",
+            "Organization": {
+              "Asn": "11427",
+              "AsnOrg": "Charter Communications Inc",
+              "Isp": "Spectrum",
+              "Org": "Spectrum"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:12:00.000Z",
+      "EventLastSeen": "2026-08-28T16:12:30.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , GenerateServiceLastAccessedDetails , BatchGetAccountStatus , SelectResourceConfig , DescribeRegions , ListDetectors , BatchGetCollection , ListPolicyStores\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , AWS Internal , aws-sdk-java\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AwsSecurityAudit , AWSServiceRoleForSecurityHub , AWSServiceRoleForAccessAnalyzer , OrthancRole\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"aws-internal , aws-cli , OTHER , browser , aws-sdk-js\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"GatedGardenInternalAudit , Admin , AWSServiceRoleForExampleControllerRoleInternal , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: PRIVATE\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"aws-sdk-go-v2\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AgentProvenanceExecRole\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 8.0,
+    "Title": "The user IAMUser : ci-deploy-svc is anomalously invoking APIs commonly used in Impact tactics.",
+    "Type": "Impact:IAMUser/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T16:12:30.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/d4d00d2c783f4fc8adf333c27ddcacee",
+    "CreatedAt": "2026-08-28T16:39:28.000Z",
+    "Description": "Principal Admin wrote objects to the S3 bucket arn:aws:s3:::example-prod-data-lake- in an unusual way.",
+    "Id": "d4d00d2c783f4fc8adf333c27ddcacee",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "ASIAEXAMPLE0V2NZZZ4N",
+        "PrincipalId": "AROAEXAMPLE0XI3IELNG6:operator-Example",
+        "UserName": "Admin",
+        "UserType": "AssumedRole"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "S3Bucket"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutObject",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Cedar Park"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 30.5045,
+              "Lon": -97.8209
+            },
+            "IpAddressV4": "72.176.233.129",
+            "Organization": {
+              "Asn": "11427",
+              "AsnOrg": "Charter Communications Inc",
+              "Isp": "Spectrum",
+              "Org": "Spectrum"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "arn:aws:s3:::example-prod-data-lake-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 4,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:39:28.000Z",
+      "EventLastSeen": "2026-08-28T16:39:58.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-deploy-artifacts- , example-config-backup- , example-prod-data-lake- , example-bedrock-kb-docs-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"AssumedRole\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,G,Z,b,W cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "S3DataEvents"
+    },
+    "Severity": 5.0,
+    "Title": "An IAM entity invoked an API that attempts to write into the S3 bucket in an unusual way.",
+    "Type": "Impact:S3/AnomalousBehavior.Write",
+    "UpdatedAt": "2026-08-28T16:39:58.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/84d00d46193e98fc8152e6f8143e715a",
+    "CreatedAt": "2026-08-28T16:53:12.000Z",
+    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: CreateKnowledgeBase completed with other exceptions.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base has not been previously observed for this account.\n- The organization Charter Communications Inc (ASN=11427) has not been previously observed for this account.\n- The CreateKnowledgeBase , CreateCollection APIs have not been previously observed for this account.",
+    "Id": "84d00d46193e98fc8152e6f8143e715a",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "ASIAEXAMPLE04A2TMNI5",
+        "PrincipalId": "AROAEXAMPLE0XI3IELNG6:operator-Example",
+        "UserName": "Admin",
+        "UserType": "AssumedRole"
+      },
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "CreateKnowledgeBase",
+          "CallerType": "Remote IP",
+          "ErrorCode": "OTHER",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Cedar Park"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 30.5045,
+              "Lon": -97.8209
+            },
+            "IpAddressV4": "72.176.233.129",
+            "Organization": {
+              "Asn": "11427",
+              "AsnOrg": "Charter Communications Inc",
+              "Isp": "Spectrum",
+              "Org": "Spectrum"
+            }
+          },
+          "ServiceName": "bedrock.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:53:12.000Z",
+      "EventLastSeen": "2026-08-28T16:53:42.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[CreateKnowledgeBase:Other Exceptions] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 8.0,
+    "Title": "The user AssumedRole : Admin is anomalously invoking APIs commonly used in Impact tactics.",
+    "Type": "Impact:IAMUser/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T16:53:42.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/e4d00d4619428b73a83a623dc7ce5358",
+    "CreatedAt": "2026-08-28T16:46:20.000Z",
+    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: ListFoundationModels completed without error.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models has not been previously observed for this account.\n- The organization Charter Communications Inc (ASN=11427) has not been previously observed for this account.\n- The ListFoundationModels , CreateCollection APIs have not been previously observed for this account.",
+    "Id": "e4d00d4619428b73a83a623dc7ce5358",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "ASIAEXAMPLE04A2TMNI5",
+        "PrincipalId": "AROAEXAMPLE0XI3IELNG6:operator-Example",
+        "UserName": "Admin",
+        "UserType": "AssumedRole"
+      },
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "ListFoundationModels",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Cedar Park"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 30.5045,
+              "Lon": -97.8209
+            },
+            "IpAddressV4": "72.176.233.129",
+            "Organization": {
+              "Asn": "11427",
+              "AsnOrg": "Charter Communications Inc",
+              "Isp": "Spectrum",
+              "Org": "Spectrum"
+            }
+          },
+          "ServiceName": "bedrock.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T16:46:20.000Z",
+      "EventLastSeen": "2026-08-28T16:46:50.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[ListFoundationModels:success] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 2.0,
+    "Title": "The user AssumedRole : Admin is anomalously invoking APIs commonly used in Discovery tactics.",
+    "Type": "Discovery:IAMUser/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T16:46:50.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/84d02494ee54631ab55ffb92af48a51b",
+    "CreatedAt": "2026-08-28T17:00:04.000Z",
+    "Description": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-config-backup- by ci-deploy-svc calling PutBucketLogging. This can lead to lack of visibility into actions taken on the affected S3 bucket and its objects if an event occurs.",
+    "Id": "84d02494ee54631ab55ffb92af48a51b",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-config-backup-",
+          "Name": "example-config-backup-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:10:11Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutBucketLogging",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.137",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "example-config-backup-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 1,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:00:04.000Z",
+      "EventLastSeen": "2026-08-28T17:00:34.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 2.0,
+    "Title": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-config-backup-.",
+    "Type": "Stealth:S3/ServerAccessLoggingDisabled",
+    "UpdatedAt": "2026-08-28T17:00:34.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/08d00d9c98be7071be610c34d84794a8",
+    "CreatedAt": "2026-08-28T17:27:32.000Z",
+    "Description": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-prod-data-lake- by ci-deploy-svc calling PutBucketLogging. This can lead to lack of visibility into actions taken on the affected S3 bucket and its objects if an event occurs.",
+    "Id": "08d00d9c98be7071be610c34d84794a8",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutBucketLogging",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "72.21.198.65",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon.com",
+              "Org": "Amazon.com"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "example-prod-data-lake-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 2,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:27:32.000Z",
+      "EventLastSeen": "2026-08-28T17:28:02.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 2.0,
+    "Title": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-prod-data-lake-.",
+    "Type": "Stealth:S3/ServerAccessLoggingDisabled",
+    "UpdatedAt": "2026-08-28T17:28:02.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/9ed00d9bd4ec4c2f8ff71e60ba8d2a5e",
+    "CreatedAt": "2026-08-28T17:55:00.000Z",
+    "Description": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-config-backup- by ci-deploy-svc calling PutBucketLogging. This can lead to lack of visibility into actions taken on the affected S3 bucket and its objects if an event occurs.",
+    "Id": "9ed00d9bd4ec4c2f8ff71e60ba8d2a5e",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-config-backup-",
+          "Name": "example-config-backup-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:10:11Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutBucketLogging",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.141",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "example-config-backup-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 1,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:55:00.000Z",
+      "EventLastSeen": "2026-08-28T17:55:30.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 2.0,
+    "Title": "Amazon S3 Server Access Logging was disabled for the S3 bucket example-config-backup-.",
+    "Type": "Stealth:S3/ServerAccessLoggingDisabled",
+    "UpdatedAt": "2026-08-28T17:55:30.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/36d00d9f9ecc0d924d6bba99988147fe",
+    "CreatedAt": "2026-08-28T17:48:08.000Z",
+    "Description": "Principal ci-deploy-svc attempted to delete objects in the S3 bucket arn:aws:s3:::example-prod-data-lake- in an unusual way.",
+    "Id": "36d00d9f9ecc0d924d6bba99988147fe",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "S3Bucket"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "DeleteObject",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.141",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "arn:aws:s3:::example-prod-data-lake-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 4,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:48:08.000Z",
+      "EventLastSeen": "2026-08-28T17:48:38.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"DeleteObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,Z,E,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-object]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "S3DataEvents"
+    },
+    "Severity": 8.0,
+    "Title": "An IAM entity invoked an S3 data deletion API in an unusual way.",
+    "Type": "Impact:S3/AnomalousBehavior.Delete",
+    "UpdatedAt": "2026-08-28T17:48:38.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/58d00d9f9ecca4182abadbd3afc8f77d",
+    "CreatedAt": "2026-08-28T17:34:24.000Z",
+    "Description": "An IAM entity has invoked an S3 API to discover S3 buckets in your environment, such as ListBuckets. This type of activity is associated with the discovery stage of an attack wherein an attacker is gathering information to determine if your AWS environment is susceptible to a broader attack. This activity is suspicious because the way the IAM entity invoked the API was unusual. For example, this IAM entity had no prior history of invoking this type of API, or the API was invoked from an unusual location.",
+    "Id": "58d00d9f9ecca4182abadbd3afc8f77d",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "S3Bucket"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "ListObjects",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "72.21.198.65",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon.com",
+              "Org": "Amazon.com"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 1,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:34:24.000Z",
+      "EventLastSeen": "2026-08-28T17:34:54.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[ListObjects:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"ListObjects\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/Z,E,b,g,C cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.list-objects-v2]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "S3DataEvents"
+    },
+    "Severity": 2.0,
+    "Title": "An API commonly used to discover S3 objects was invoked in an unusual way.",
+    "Type": "Discovery:S3/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T17:34:54.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/dad00d9f9ecc9fac9b9beaab3bbe91b0",
+    "CreatedAt": "2026-08-28T17:20:40.000Z",
+    "Description": "Principal ci-deploy-svc wrote objects to the S3 bucket arn:aws:s3:::example-prod-data-lake- in an unusual way.",
+    "Id": "dad00d9f9ecc9fac9b9beaab3bbe91b0",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "S3Bucket"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "PutObject",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.141",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {
+            "AWS::S3::Bucket": "arn:aws:s3:::example-prod-data-lake-"
+          }
+        }
+      },
+      "Archived": false,
+      "Count": 4,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:20:40.000Z",
+      "EventLastSeen": "2026-08-28T17:21:10.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup- , example-deploy-artifacts-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,Z,G,W,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "S3DataEvents"
+    },
+    "Severity": 5.0,
+    "Title": "An IAM entity invoked an API that attempts to write into the S3 bucket in an unusual way.",
+    "Type": "Impact:S3/AnomalousBehavior.Write",
+    "UpdatedAt": "2026-08-28T17:21:10.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/02d00d9f9ecd644950144881f7c45f4c",
+    "CreatedAt": "2026-08-28T17:41:16.000Z",
+    "Description": "An IAM entity in your AWS environment is making API calls that involve an S3 bucket and that differ from that entity's established baseline. The API call used in this activity is associated with the exfiltration stage of an attack, wherein and attacker is attempting to collect data. This activity is suspicious because the way the IAM entity invoked the API was unusual. For example, this IAM entity had no prior history of invoking this type of API, or the API was invoked from an unusual location.",
+    "Id": "02d00d9f9ecd644950144881f7c45f4c",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "S3BucketDetails": [
+        {
+          "Arn": "arn:aws:s3:::example-prod-data-lake-",
+          "Name": "example-prod-data-lake-",
+          "Type": "Destination",
+          "CreatedAt": "2026-08-28T16:09:00Z",
+          "Owner": {
+            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+          },
+          "Tags": [
+            {
+              "Key": "Project",
+              "Value": "example-llama"
+            },
+            {
+              "Key": "DataClassification",
+              "Value": "Confidential"
+            }
+          ],
+          "DefaultServerSideEncryption": {
+            "EncryptionType": "AES256"
+          },
+          "PublicAccess": {
+            "PermissionConfiguration": {
+              "BucketLevelPermissions": {
+                "AccessControlList": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BucketPolicy": {
+                  "AllowsPublicReadAccess": false,
+                  "AllowsPublicWriteAccess": false
+                },
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              },
+              "AccountLevelPermissions": {
+                "BlockPublicAccess": {
+                  "IgnorePublicAcls": true,
+                  "RestrictPublicBuckets": true,
+                  "BlockPublicAcls": true,
+                  "BlockPublicPolicy": true
+                }
+              }
+            },
+            "EffectivePermission": "NOT_PUBLIC"
+          }
+        }
+      ],
+      "ResourceType": "S3Bucket"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "GetObject",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.141",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 4,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:41:16.000Z",
+      "EventLastSeen": "2026-08-28T17:41:46.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[GetObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"GetObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,E,g,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.get-object]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "S3DataEvents"
+    },
+    "Severity": 8.0,
+    "Title": "An IAM entity invoked an S3 API in an unusual way.",
+    "Type": "Exfiltration:S3/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T17:41:46.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/70d00da40b4c728f5279dc8d3d73fc71",
+    "CreatedAt": "2026-08-28T17:06:56.000Z",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- s3.amazonaws.com: DeleteBucketReplication, DeleteBucketCors, DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 52.94.133.141 located in United States from Amazon Office (ASN=16509).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
+    "Id": "70d00da40b4c728f5279dc8d3d73fc71",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "DeleteBucketReplication",
+          "CallerType": "Remote IP",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "52.94.133.141",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon Office",
+              "Org": "Amazon Office"
+            }
+          },
+          "ServiceName": "s3.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 8,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:06:56.000Z",
+      "EventLastSeen": "2026-08-28T17:07:26.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success , DeleteBucketCors:success , DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,b,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 8.0,
+    "Title": "The user IAMUser : ci-deploy-svc is anomalously invoking APIs commonly used in Impact tactics.",
+    "Type": "Impact:IAMUser/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T17:07:26.000Z"
+  },
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/92d00da40b51714d07615195ad724dd1",
+    "CreatedAt": "2026-08-28T17:13:48.000Z",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- cloudtrail.amazonaws.com: StopLogging completed with other exceptions.\n- s3.amazonaws.com: DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 52.94.133.141 located in United States from Amazon Office (ASN=16509).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
+    "Id": "92d00da40b51714d07615195ad724dd1",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "AKIAEXAMPLE05DK4QGOZ",
+        "PrincipalId": "AIDAEXAMPLE03ZKLCP4EW",
+        "UserName": "ci-deploy-svc",
+        "UserType": "IAMUser"
+      },
+      "ResourceType": "AccessKey"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "AWS_API_CALL",
+        "AwsApiCallAction": {
+          "Api": "StopLogging",
+          "CallerType": "Remote IP",
+          "ErrorCode": "OTHER",
+          "RemoteIpDetails": {
+            "City": {
+              "CityName": "Ashburn"
+            },
+            "Country": {
+              "CountryName": "United States"
+            },
+            "GeoLocation": {
+              "Lat": 39.0469,
+              "Lon": -77.4903
+            },
+            "IpAddressV4": "72.21.198.65",
+            "Organization": {
+              "Asn": "16509",
+              "AsnOrg": "Amazon.com, Inc.",
+              "Isp": "Amazon.com",
+              "Org": "Amazon.com"
+            }
+          },
+          "ServiceName": "cloudtrail.amazonaws.com",
+          "AffectedResources": {}
+        }
+      },
+      "Archived": false,
+      "Count": 5,
+      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "EventFirstSeen": "2026-08-28T17:13:48.000Z",
+      "EventLastSeen": "2026-08-28T17:14:18.000Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"cloudtrail.amazonaws.com:[StopLogging:Other Exceptions] , s3.amazonaws.com:[DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#cloudtrail.stop-logging\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Type": "default"
+      },
+      "FeatureName": "CloudTrailManagementEvent"
+    },
+    "Severity": 5.0,
+    "Title": "The user IAMUser : ci-deploy-svc is anomalously invoking APIs commonly used in DefenseEvasion tactics.",
+    "Type": "DefenseEvasion:IAMUser/AnomalousBehavior",
+    "UpdatedAt": "2026-08-28T17:14:18.000Z"
+  }
+]

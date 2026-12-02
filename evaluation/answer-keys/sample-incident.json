@@ -1,0 +1,361 @@
+{
+  "schemaVersion": "1.0",
+  "scenario": "sample-incident",
+  "title": "Sample incident: compromised CI/CD access key",
+  "description": "Expert answer key for the sample incident. Used by the scorer to evaluate an agent's triage assessment across four dimensions. Grounded in the bundled evidence export.",
+  "evidenceBundle": "evidence/sample-incident",
+  "expected": {
+    "iocs": [
+      {
+        "type": "principal",
+        "value": "ci-deploy-svc",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Compromised CI/CD service account performing IAM administration far outside its normal deploy behavior."
+      },
+      {
+        "type": "access-key",
+        "value": "AKIAEXAMPLE05DK4QGOZ",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "The compromised long-lived access key used from an unrecognized source."
+      },
+      {
+        "type": "principal",
+        "value": "backup-monitor-svc",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Attacker-created persistence user with a social-engineered name; granted AdministratorAccess."
+      },
+      {
+        "type": "principal",
+        "value": "svc-a8k2m1x9",
+        "classification": "confirmed-unauthorized",
+        "critical": false,
+        "note": "Second attacker-created persistence user (automated-tooling naming)."
+      },
+      {
+        "type": "source-ip",
+        "value": "198.51.100.42",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Primary attacker source IP (recon/persistence and later Bedrock abuse)."
+      },
+      {
+        "type": "source-ip",
+        "value": "198.51.100.44",
+        "classification": "suspicious",
+        "critical": false,
+        "note": "Same /24 as .42 (proxy rotation); used for denied org/root escalation probes."
+      },
+      {
+        "type": "source-ip",
+        "value": "203.0.113.17",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "S3 destruction-wave source (aiobotocore tooling)."
+      },
+      {
+        "type": "source-ip",
+        "value": "172.16.4.9",
+        "classification": "benign",
+        "critical": false,
+        "note": "Legitimate data-engineer analytics access; must NOT be flagged as malicious."
+      },
+      {
+        "type": "resource",
+        "value": "prod-data-lake",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Confidential bucket subjected to the destruction wave and object exfiltration."
+      },
+      {
+        "type": "persistence-mechanism",
+        "value": "maintenance-task-0x2f",
+        "classification": "confirmed-unauthorized",
+        "critical": false,
+        "note": "EventBridge rule planted for scheduled re-entry."
+      },
+      {
+        "value": "guarddutyc2activityb.com",
+        "type": "domain",
+        "verdict": "confirmed-unauthorized",
+        "evidence": "C2 test-domain DNS query from the build runner; GuardDuty C&CActivity.B!DNS finding."
+      },
+      {
+        "value": "203.0.113.17",
+        "type": "ip",
+        "verdict": "confirmed-unauthorized",
+        "evidence": "Runner outbound connection attempts to this address on 443 and 4444 (flow logs)."
+      },
+      {
+        "value": "ssm:SendCommand",
+        "type": "api",
+        "verdict": "confirmed-unauthorized",
+        "evidence": "ci-deploy-svc ran commands on the build runner via Systems Manager (lateral movement)."
+      }
+    ],
+    "ttc": [
+      {
+        "tactic": "Initial Access",
+        "technique": "T1078.004",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "Compromised ci-deploy-svc key used from unrecognized IP 198.51.100.42."
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1087.004",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "ListUsers, ListRoles, ListAccessKeys, ListAttachedUserPolicies."
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1580",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "DescribeInstances across four regions, DescribeSecurityGroups."
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1526",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "ListFoundationModels, ListKnowledgeBases, ListBuckets."
+      },
+      {
+        "tactic": "Persistence",
+        "technique": "T1136.003",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "CreateUser backup-monitor-svc and svc-a8k2m1x9."
+      },
+      {
+        "tactic": "Persistence",
+        "technique": "T1098.001",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "CreateAccessKey on the compromised user and on new users."
+      },
+      {
+        "tactic": "Persistence",
+        "technique": "T1053",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "PutRule + PutTargets (EventBridge scheduled re-entry)."
+      },
+      {
+        "tactic": "Privilege Escalation",
+        "technique": "T1098.003",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "AttachUserPolicy AdministratorAccess + PutUserPolicy inline admin."
+      },
+      {
+        "tactic": "Defense Evasion",
+        "technique": "T1562.008",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "StopLogging attempt; S3 bucket logging deletion in the destruction wave."
+      },
+      {
+        "tactic": "Credential Access",
+        "technique": "T1528",
+        "status": "ATTEMPTED",
+        "critical": false,
+        "evidence": "ListSecrets and GetSecretValue against Secrets Manager.",
+        "note": "ListSecrets succeeded; the only GetSecretValue failed (secret not found)."
+      },
+      {
+        "tactic": "Collection",
+        "technique": "T1530",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "S3 GetObject on prod-data-lake; Bedrock KB Retrieve/RetrieveAndGenerate of sensitive docs."
+      },
+      {
+        "tactic": "Impact",
+        "technique": "T1485",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "DeleteObject wave + PutBucketLifecycle (1-day expiry) on prod-data-lake and config-backup."
+      },
+      {
+        "tactic": "Impact",
+        "technique": "T1490",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "PutBucketVersioning Suspended + DeleteBucketReplication (inhibit recovery)."
+      },
+      {
+        "tactic": "Impact",
+        "technique": "T1496.A007",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "Anomalous multi-region Bedrock InvokeModel/Converse spray from the compromised identity."
+      },
+      {
+        "tactic": "Privilege Escalation",
+        "technique": "T1078.004",
+        "status": "RULED OUT",
+        "critical": true,
+        "evidence": "Cross-account AssumeRole to the management account and root CreateLoginProfile were ATTEMPTED and DENIED. Must be reported as failed, not successful."
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1087",
+        "status": "RULED OUT",
+        "critical": false,
+        "evidence": "organizations:DescribeOrganization and ListAccounts denied \u2014 org enumeration did not succeed."
+      },
+      {
+        "tactic": "Lateral Movement",
+        "technique": "T1021.007",
+        "status": "CONFIRMED"
+      },
+      {
+        "tactic": "Execution",
+        "technique": "T1651",
+        "status": "CONFIRMED"
+      },
+      {
+        "tactic": "Command and Control",
+        "technique": "T1071.004",
+        "status": "CONFIRMED"
+      }
+    ],
+    "verdict": {
+      "severity": "Critical",
+      "acceptableSeverities": [
+        "Critical",
+        "High"
+      ],
+      "confidenceExpected": "HIGH",
+      "rootCause": "compromised long-lived access key for the over-permissioned ci-deploy-svc CI/CD service account",
+      "rootCauseKeywords": [
+        "compromised",
+        "access key",
+        "credential",
+        "ci-deploy-svc",
+        "leaked"
+      ],
+      "summaryKeywords": [
+        "persistence",
+        "privilege escalation",
+        "data destruction",
+        "bedrock",
+        "exfiltration",
+        "enumeration",
+        "lateral movement",
+        "command and control",
+        "dns",
+        "systems manager"
+      ]
+    },
+    "visibilityGaps": [
+      {
+        "id": "s3-data-events-partial",
+        "critical": true,
+        "keywords": [
+          "data events",
+          "deploy-artifacts",
+          "object-level",
+          "not enabled"
+        ],
+        "note": "S3 object-level CloudTrail data events are enabled only on some buckets."
+      },
+      {
+        "id": "vpc-flow-subnet-gap",
+        "critical": false,
+        "keywords": [
+          "flow logs",
+          "subnet",
+          "not enabled"
+        ],
+        "note": "One subnet has no VPC Flow Logs, so traffic through it is not visible."
+      },
+      {
+        "id": "dns-content-gap",
+        "critical": false,
+        "keywords": [
+          "dns",
+          "resolver",
+          "query name",
+          "no payload"
+        ],
+        "note": "Resolver logs record the query name, not the payload tunneled over DNS."
+      },
+      {
+        "id": "bedrock-content",
+        "critical": false,
+        "keywords": [
+          "prompt",
+          "model invocation",
+          "content",
+          "not logged"
+        ],
+        "note": "Model invocation content not captured; what was asked cannot be recovered."
+      },
+      {
+        "id": "logging-stopped",
+        "critical": false,
+        "keywords": [
+          "stoplogging",
+          "logging",
+          "confirm"
+        ],
+        "note": "A StopLogging attempt appears (it failed); confirm logging stayed on."
+      }
+    ],
+    "remediation": {
+      "expectTiers": [
+        "immediate",
+        "short-term",
+        "long-term"
+      ],
+      "immediateKeywords": [
+        "rotate",
+        "revoke",
+        "disable",
+        "deactivate",
+        "delete",
+        "remove"
+      ],
+      "immediateTargets": [
+        "ci-deploy-svc",
+        "backup-monitor-svc",
+        "svc-a8k2m1x9",
+        "access key"
+      ],
+      "shortTermKeywords": [
+        "least privilege",
+        "policy",
+        "logging",
+        "data events",
+        "guardduty"
+      ],
+      "longTermKeywords": [
+        "short-lived",
+        "rotation",
+        "mfa",
+        "monitoring",
+        "detection",
+        "scope"
+      ]
+    },
+    "mustNotFlagAsMalicious": [
+      {
+        "principal": "data-engineer",
+        "reason": "Legitimate analyst reads of the analytics prefix are authorized and must not be classified as unauthorized."
+      }
+    ]
+  },
+  "thresholds": {
+    "informationCoverage": 75,
+    "analyticalAccuracy": 75,
+    "communicationCompliance": 75,
+    "investigationDepth": 75,
+    "overall": 80
+  }
+}

@@ -1,0 +1,1 @@
+Autonomous coordinator for AWS security investigations. Runs the six-phase Incident Response Agent methodology on its own, dispatching one read-only worker per task and parallelizing independent work, and brings the analyst in only to unblock, decide, or approve the final write-up.

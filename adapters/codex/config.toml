@@ -1,0 +1,58 @@
+# Codex MCP configuration for Incident Response Agent's investigation tools.
+#
+# Copy ONE of the [mcp_servers.sec_tools] blocks below into your Codex config file,
+# ~/.codex/config.toml, and replace /ABSOLUTE/PATH/TO/REPO with the absolute path to
+# your clone of this repository.
+#
+# Codex exposes the tools to its agent as mcp__sec_tools__<tool>, for example
+# mcp__sec_tools__evidence_search. The investigation methodology lives in AGENTS.md
+# at the repo root, which Codex loads automatically when you run `codex` from the
+# clone.
+#
+# `command` points at the shared launcher (bin/sec-tools-server.sh) rather than a
+# bare `node`. The same config.toml is used by the Codex CLI, the IDE extension, and
+# the desktop app, and desktop apps on macOS start with a minimal PATH that may not
+# include your Node install. The launcher finds a supported node either way.
+
+# ---------------------------------------------------------------------------
+# Option 1 - Offline: investigate the bundled sample incident.
+# No AWS account, no credentials, no network.
+# ---------------------------------------------------------------------------
+[mcp_servers.sec_tools]
+command = "/ABSOLUTE/PATH/TO/REPO/bin/sec-tools-server.sh"
+args = []
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+# Every tool advertises readOnlyHint=true, so "writes" runs them without an
+# approval prompt and would still prompt for any tool that is not read-only.
+default_tools_approval_mode = "writes"
+
+[mcp_servers.sec_tools.env]
+SEC_BACKEND = "local"
+SEC_BUNDLE = "/ABSOLUTE/PATH/TO/REPO/evidence/sample-incident"
+
+# ---------------------------------------------------------------------------
+# Option 2 - Live AWS. Use this block INSTEAD of Option 1.
+#
+# Credentials come from the standard AWS credential chain. Never write credential
+# values into this file. The agent can do whatever the credentials allow; we
+# recommend a least-privilege read-only role. See docs/AUTHENTICATION.md and
+# docs/IAM-POLICY.md.
+#
+# Codex passes only a fixed set of environment variables to MCP servers (HOME,
+# PATH, and a few shell basics) plus this block's env. A named profile works as-is.
+# If you use credentials exported as environment variables instead, uncomment
+# env_vars so Codex forwards them.
+# ---------------------------------------------------------------------------
+# [mcp_servers.sec_tools]
+# command = "/ABSOLUTE/PATH/TO/REPO/bin/sec-tools-server.sh"
+# args = []
+# startup_timeout_sec = 20
+# tool_timeout_sec = 120
+# default_tools_approval_mode = "writes"
+# # env_vars = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
+#
+# [mcp_servers.sec_tools.env]
+# SEC_BACKEND = "aws"
+# AWS_REGION  = "us-east-1"
+# AWS_PROFILE = "your-readonly-profile"
