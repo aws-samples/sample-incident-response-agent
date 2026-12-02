@@ -95,7 +95,14 @@ severity, root cause, visibility gaps, and prioritized remediation.
   security updates.
 - An agent host to drive the investigation: [Kiro Crew](https://kiro.dev/docs/crew/) or the
   [OpenAI Codex CLI](https://github.com/openai/codex). See the adapter guides below.
-  The Kiro Crew installer also needs [Python 3](https://www.python.org/downloads/).
+  Both hosts require you to sign in to them on first use (with your own account), and
+  each has its own setup:
+  - **Kiro Crew** also needs [Python 3](https://www.python.org/downloads/) for the
+    installer. On first launch the dashboard walks you through installing the Kiro CLI
+    and completing sign-in; see the
+    [Kiro Crew installation guide](https://kiro.dev/docs/crew/installation/).
+  - **OpenAI Codex CLI** needs its own sign-in to a Codex account; follow its
+    [install instructions](https://github.com/openai/codex#quickstart).
 
 For live investigation of an AWS account, you also need:
 
@@ -132,6 +139,53 @@ SEC_BUNDLE=./evidence/sample-incident \
 The server prints `[tool-server] ready (backend=local, ...)` and then waits for an MCP
 client to connect over stdio. Press Ctrl+C to stop it. To run an investigation, connect
 an agent host (see [Run it in an agent host](#run-it-in-an-agent-host)).
+
+### Investigate your own exported logs offline (no AWS access needed)
+
+The offline backend reads any directory you point `SEC_BUNDLE` at, so you can
+investigate your **own** exported logs the same way — without giving the agent live
+AWS access. This suits teams that would rather analyze an export than connect a
+credential.
+
+A bundle is a directory with these files (the bundled sample is a complete worked
+example of the format):
+
+| File | Contents | Required |
+|------|----------|----------|
+| `cloudtrail-mgmt.jsonl` | CloudTrail management events, one event per line | **Yes** |
+| `cloudtrail-data.jsonl` | CloudTrail data events, one event per line | Optional |
+| `findings.json` | Array of Amazon GuardDuty findings | Optional |
+| `account-state.json` | Resource/identity snapshot, keyed by resource family | Optional |
+| `dns-queries.jsonl` | Amazon Route 53 Resolver query-log records, one per line | Optional |
+| `flow-logs.jsonl` | Amazon VPC Flow Log records, one per line | Optional |
+| `s3-access.jsonl` | Amazon S3 server access log records, one per line | Optional |
+
+The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
+shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required; any source you
+leave out is reported as a visibility gap during the investigation rather than causing
+an error, and malformed lines are skipped. Compare any file against
+[evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
+
+CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
+array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example
+with [`jq`](https://jqlang.github.io/jq/):
+
+```bash
+# From a folder of CloudTrail .json.gz files exported from S3:
+gunzip -c *.json.gz | jq -c '.Records[]' > /path/to/my-bundle/cloudtrail-mgmt.jsonl
+```
+
+Then point the server at your bundle and connect an agent host as usual:
+
+```bash
+SEC_BACKEND=local \
+SEC_BUNDLE=/path/to/my-bundle \
+  npm start
+```
+
+Your logs stay on your machine: this backend makes no network calls and needs no
+credentials. Name the account your logs come from in your opening message, so the
+agent can confirm it is investigating the account you intend.
 
 ### Investigate a live AWS account
 

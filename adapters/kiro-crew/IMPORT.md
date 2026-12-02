@@ -31,8 +31,10 @@ You never hand-edit an agent JSON, and **no credentials are ever written into it
    write the agent files. On macOS, running `python3` for the first time offers to
    install it with the Xcode Command Line Tools. Otherwise, see
    [python.org/downloads](https://www.python.org/downloads/).
-3. Install Kiro Crew. Follow the
-   [Kiro Crew installation guide](https://kiro.dev/docs/crew/installation/). The
+3. Install Kiro Crew and sign in. Follow the
+   [Kiro Crew installation guide](https://kiro.dev/docs/crew/installation/). On first
+   launch the dashboard walks you through installing the Kiro CLI and completing
+   sign-in with your own account; finish that before importing the agent. The
    desktop app starts its own Gateway. If you install the CLI instead:
 
    ```bash
