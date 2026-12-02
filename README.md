@@ -249,6 +249,16 @@ runs them in parallel, and pauses for you only to unblock a decision or to appro
 final write-up in Phase 6. The bot never calls the investigation tools itself; its
 workers do, using the same methodology and the same read-only tools.
 
+> **Run the bot on the Kiro agent harness.** The investigator agent defines read-only
+> permission rules (it denies file writes, shell, and reading sensitive paths). Kiro
+> Crew only applies an agent's permission rules on a harness that supports them — the
+> default Kiro agent backend. On another model backend, Crew won't apply those rules
+> and will block the investigation tools, telling you to run the bot on the Kiro agent.
+> So keep the bot's agent harness set to **Kiro** (Settings → Agent Harness). You can
+> still use another harness, such as the OpenAI Codex CLI, through the single-agent
+> flow below. (See the Kiro Crew docs on
+> [agent backends](https://kiro.dev/docs/crew/features/agent-backends/).)
+
 The bot is defined in `adapters/kiro-crew/bot/incident-response-agent.kirobot`. Setting
 it up is an import plus a few one-time clicks in Crew, because importing a bot carries
 its name and rules but not its tool access or approval mode. In short:
