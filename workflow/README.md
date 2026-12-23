@@ -15,6 +15,7 @@ workflow/
     ttc-coverage.md           # Phase 4 output format
     timeline.md               # Phase 4 output format
     triage-report.md          # Phase 5 / 6 output format
+    security-ir-case.md       # Phase 6 output format, on request
 ```
 
 ## The six phases

@@ -62,6 +62,7 @@
     "file://workflow/schemas/ttc-coverage.md",
     "file://workflow/schemas/timeline.md",
     "file://workflow/schemas/triage-report.md",
+    "file://workflow/schemas/security-ir-case.md",
     "file://workflow/communication-guidelines.md"
   ],
   "includeMcpJson": false,
