@@ -10,7 +10,7 @@ actions the tool server calls — nothing more.
 ## What the agent calls
 
 Every action below maps to a specific call in the AWS backend
-(`tools/src/backends/aws-readonly.ts`):
+(`tools/src/backends/aws-readonly.ts`, and `aws-exposure*.ts` for `exposure_check`):
 
 | Tool | AWS API | IAM action |
 |------|---------|------------|
@@ -25,6 +25,7 @@ Every action below maps to a specific call in the AWS backend
 | `query_state` (eks-access-entries) | EKS `ListAccessEntries`, `DescribeAccessEntry`, `ListAssociatedAccessPolicies` | `eks:ListAccessEntries`, `eks:DescribeAccessEntry`, `eks:ListAssociatedAccessPolicies` |
 | `query_state` (eks-pod-identity-associations) | EKS `ListPodIdentityAssociations`, `DescribePodIdentityAssociation` | `eks:ListPodIdentityAssociations`, `eks:DescribePodIdentityAssociation` |
 | `eks_audit_search` | CloudWatch Logs `FilterLogEvents`, EKS `DescribeCluster`, CloudTrail `LookupEvents` | `logs:FilterLogEvents`, `eks:DescribeCluster`, `cloudtrail:LookupEvents` |
+| `exposure_check` | Many, by kind of resource | See [below](#what-exposure_check-needs-for-each-kind) |
 | All evidence tools (the `account` field) | STS `GetCallerIdentity` | None required |
 
 The tool server calls STS `GetCallerIdentity` once to report which account the
@@ -38,6 +39,21 @@ Resolver DNS query logs, VPC Flow Logs, and S3 server access logs from an offlin
 evidence bundle. They need no IAM permission in live mode, where they report the source
 as a visibility gap. If a future contribution adds a live backend for one of them, add
 its read API and IAM action here.
+
+## What `exposure_check` needs for each kind
+
+The calls are in the files `tools/src/backends/aws-exposure*.ts`. Each kind of resource needs
+the actions in its row. The policy below has one statement for each group of kinds, and you can
+leave out the ones that you don't use. When a missing action could change the answer, the answer
+names it. The verdict is then `unknown` or the more open one. All other kinds and tools go on
+working.
+
+| Kind | IAM actions | Purpose |
+|------|-------------|-------------------|
+| `network path` | `ec2:DescribeSecurityGroups`, `ec2:DescribeRouteTables`, `ec2:DescribeNetworkAcls`, `ec2:DescribeVpcBlockPublicAccessOptions`, `ec2:DescribeVpcBlockPublicAccessExclusions`, `ec2:GetManagedPrefixListEntries` | Security groups, routes, network ACLs, and VPC Block Public Access |
+| `eks-endpoint` | `eks:DescribeCluster`, `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeTags` | The endpoint setting and its ranges. The load balancers that carry the name of the cluster |
+| `load-balancer` | `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeLoadBalancerAttributes`, `elasticloadbalancing:DescribeListeners`, `elasticloadbalancing:DescribeTargetGroupAttributes`, `elasticloadbalancing:DescribeTargetHealth`, `ec2:DescribeNetworkInterfaces`, and those of the network path | Scheme, listeners, and targets that keep the address of the client |
+| `ec2-instance` | `ec2:DescribeInstances`, `ec2:DescribeAddresses`, and those of the network path | Public addresses, also those of delegated prefixes, and state |
 
 ## The policy
 
@@ -78,6 +94,27 @@ its read API and IAM action here.
       "Resource": "*"
     },
     {
+      "Sid": "ExposureNetwork",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAddresses",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeVpcBlockPublicAccessExclusions",
+        "ec2:DescribeVpcBlockPublicAccessOptions",
+        "ec2:GetManagedPrefixListEntries",
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeTags",
+        "elasticloadbalancing:DescribeTargetGroupAttributes",
+        "elasticloadbalancing:DescribeTargetHealth"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",
@@ -110,10 +147,11 @@ its read API and IAM action here.
 `logs:FilterLogEvents` is limited to the log groups that Amazon EKS creates for its
 clusters. In AWS GovCloud (US) and the China Regions,
 replace `arn:aws:` with `arn:aws-us-gov:` or `arn:aws-cn:`. You can also limit
-`iam:ListAccessKeys` and every EKS action except `eks:ListClusters` to specific resources.
-The policy uses `*` for them because during an investigation the agent needs to follow the
-evidence to whichever cluster or user it turns up. The other actions don't support
-resource-level permissions, so they require `"Resource": "*"`. All actions are read-only.
+`iam:ListAccessKeys`, every EKS action except `eks:ListClusters`, and many actions of
+`exposure_check` to specific resources. The policy uses `*` for them because during an
+investigation the agent needs to follow the evidence to whichever resource or user it turns
+up. The other actions don't support resource-level permissions, so they require
+`"Resource": "*"`. All actions are read-only.
 
 A log group that is encrypted with a customer managed key stays a visibility gap, unless you
 allow `kms:Decrypt` on that key. Limit it to CloudWatch Logs with the condition key
@@ -142,6 +180,15 @@ aws iam create-policy \
 aws iam attach-role-policy \
   --role-name <your-investigation-role> \
   --policy-arn arn:aws:iam::<account-id>:policy/IncidentResponseReadOnly
+```
+
+If you have this policy from an earlier version, update it:
+
+```bash
+aws iam create-policy-version \
+  --policy-arn arn:aws:iam::<account-id>:policy/IncidentResponseReadOnly \
+  --policy-document file://docs/iam-readonly-policy.json \
+  --set-as-default
 ```
 
 Then run the agent against that account:

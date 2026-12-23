@@ -18,6 +18,8 @@ import type {
   LogQuery,
 } from "./types.js";
 import { AuditLogUnreadable } from "./eks-audit.js";
+import { EXPOSURE_KINDS } from "./exposure-kinds.js";
+import { judgeExposure, type ExposureKind } from "./exposure.js";
 import {
   NO_MAPPING,
   techniquesForEvent,
@@ -439,6 +441,52 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null)),
       );
       return json({ ...base, available: true, ...result, count: events.length, events });
+    },
+  );
+
+  // --- exposure_check ------------------------------------------------------
+  server.registerTool(
+    "exposure_check",
+    {
+      title: "Check exposure to the internet",
+      description:
+        "Check whether a resource can be reached from the internet, and who gets an answer then. " +
+        "Returns a verdict, each step and what it lets in, any reads that failed, " +
+        "and what the tool doesn't check. The verdict describes the configuration at `readAt`, not at " +
+        "the time of the incident. In an evidence bundle, that is the time of the export. To date a change, count " +
+        "the events by eventName with evidence_aggregate, and search each name that is also in " +
+        "`changeEvents` with evidence_search. Set `since` in both to a time before the incident, and no " +
+        "filter besides eventName and the time. If the answer names an `eventsRegion`, the events are " +
+        "recorded there, and the live backend searches only its own AWS_REGION: an empty result from " +
+        "another Region is a visibility gap. Read-only. It reads settings and tests no connection. `unknown` is a visibility gap, never 'not exposed'.",
+      inputSchema: {
+        kind: z
+          .enum(EXPOSURE_KINDS)
+          .describe(
+            "Kind of resource",
+          ),
+        id: z
+          .string()
+          .min(1)
+          .describe(
+            "Cluster name, load balancer name or ARN, or instance ID",
+          ),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const { kind, id } = args as { kind: ExposureKind; id: string };
+      const base = { ...(await source(backend)), kind, id };
+      const facts = (await backend.exposureFacts?.(kind, id)) ?? null;
+      if (!facts) {
+        return json({
+          ...base,
+          available: false,
+          verdict: "unknown",
+          note: "This backend holds no configuration for the resource. Treat as a visibility gap.",
+        });
+      }
+      return json({ ...base, available: true, ...judgeExposure(facts) });
     },
   );
 }

@@ -209,7 +209,7 @@ them. Never commit them; never paste them into chat.
 Whichever model you choose, the principal Incident Response Agent runs as should carry **only** the
 read-only actions the tool server calls. The exact policy — one CloudTrail read, three
 GuardDuty reads, three IAM `List*` reads, one EC2 describe, one S3 list, seven Amazon
-EKS reads, one CloudWatch Logs read — is documented and provided as an attachable JSON
+EKS reads, one CloudWatch Logs read, and the reads of `exposure_check` — is documented and provided as an attachable JSON
 file:
 
 - [`IAM-POLICY.md`](./IAM-POLICY.md) — the policy, the tool→API→action mapping, and

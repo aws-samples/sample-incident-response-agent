@@ -1,0 +1,21 @@
+/**
+ * Maps each kind to the functions that read it. Their code loads with the first check that needs
+ * it.
+ */
+
+import type { ExposureFacts, ExposureKind } from "../exposure.js";
+import type { Clients } from "./aws-read.js";
+
+export type Reader = (clients: Clients, id: string) => Promise<Partial<ExposureFacts>>;
+
+const READERS: Record<ExposureKind, () => Promise<Reader>> = {
+  "eks-endpoint": async () => (await import("./aws-exposure.js")).endpointFacts,
+  "load-balancer": async () => (await import("./aws-exposure.js")).loadBalancerFacts,
+  "ec2-instance": async () => (await import("./aws-exposure.js")).instanceFacts,
+};
+
+export async function readExposureFacts(clients: Clients, kind: ExposureKind, id: string): Promise<ExposureFacts> {
+  const read = await READERS[kind]();
+  const readAt = new Date().toISOString();
+  return { kind, id, readAt, ...(await read(clients, id)) };
+}
