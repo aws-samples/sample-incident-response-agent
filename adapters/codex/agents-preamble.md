@@ -10,6 +10,7 @@ Environment notes for this runtime:
   read-only. Codex exposes them as `mcp__sec_tools__<tool>`:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__query_state`,
+  `mcp__sec_tools__exposure_check`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
   `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__eks_audit_search`, and
   `mcp__sec_tools__catalog_lookup`. Use them for all evidence. The DNS, flow-log,

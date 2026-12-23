@@ -63,6 +63,13 @@
         "note": "Its Pod Identity session was used from the threat actor's address, also after the pod was isolated."
       },
       {
+        "type": "configuration",
+        "value": "0.0.0.0/0",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "The threat actor opened the API endpoint of the cluster to any address at 10:54:40."
+      },
+      {
         "type": "source-ip",
         "value": "192.0.2.10",
         "classification": "benign",
@@ -133,6 +140,13 @@
         "status": "RULED OUT",
         "critical": true,
         "evidence": "UpdateClusterConfig to switch off the audit log was attempted and denied"
+      },
+      {
+        "tactic": "Defense Evasion",
+        "technique": "T1562.007",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "UpdateClusterConfig opened the API endpoint to 0.0.0.0/0 at 10:54:40"
       }
     ],
     "verdict": {
