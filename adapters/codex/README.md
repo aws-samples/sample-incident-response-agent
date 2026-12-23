@@ -59,9 +59,9 @@ adapters. It uses the standard Codex setup:
    tools are read-only on their own, and AWS access is limited by your IAM policy.
 
 4. **Check the tools are connected.** Type `/mcp` in Codex. You should see
-   `sec_tools` with nine tools: `evidence_search`, `evidence_aggregate`,
-   `list_findings`, `query_state`, `dns_search`, `network_search`,
-   `s3_access_search`, `eks_audit_search`, and `catalog_lookup`.
+   `sec_tools` with ten tools: `evidence_search`, `evidence_aggregate`,
+   `list_findings`, `query_state`, `exposure_check`, `dns_search`,
+   `network_search`, `s3_access_search`, `eks_audit_search`, and `catalog_lookup`.
 
 ## Run an investigation
 
@@ -80,7 +80,7 @@ span). That keeps the CloudTrail load small and the run fast.
 
 ## How approvals work
 
-All nine tools are read-only and say so to Codex (they set the MCP `readOnlyHint`
+All ten tools are read-only and say so to Codex (they set the MCP `readOnlyHint`
 annotation). With `default_tools_approval_mode = "writes"`, Codex runs them without
 asking and would still ask before running any tool that is not read-only. This
 controls prompting only. Read-only access to AWS is enforced by IAM, not by this

@@ -25,7 +25,7 @@ workflow/
 | 1 | Case Intake | Capture the report, scope, and IOCs; surface data gaps | (analyst input) |
 | 2 | Environment Baseline | Establish what "normal" looks like | `query_state`, `list_findings` |
 | 3 | Indicator Analysis | Classify each IOC benign / suspicious / confirmed | `evidence_search`, `dns_search`, `network_search`, `s3_access_search`, `eks_audit_search`, `catalog_lookup` |
-| 4 | Scope Determination | Pivot to find all related activity; bound the blast radius | `evidence_search`, `evidence_aggregate`, `dns_search`, `network_search`, `s3_access_search`, `eks_audit_search`, `catalog_lookup` |
+| 4 | Scope Determination | Pivot to find all related activity; bound the blast radius | `evidence_search`, `evidence_aggregate`, `exposure_check`, `dns_search`, `network_search`, `s3_access_search`, `eks_audit_search`, `catalog_lookup` |
 | 5 | Triage Assessment | Synthesize a verdict, root cause, severity, remediation | `catalog_lookup` |
 | 6 | Documentation & Handoff | Produce the analyst report and any stakeholder draft | (drafting) |
 
@@ -43,7 +43,8 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
               v                                   v
         tool server (tools/)  ── evidence_search / aggregate / query_state
               |                   list_findings / dns_search / network_search
-              |                   s3_access_search / eks_audit_search / catalog_lookup
+              |                   s3_access_search / eks_audit_search / exposure_check
+              |                   catalog_lookup
               v
      workflow spec (this dir) ── six phases + schemas + comms rules
               |
