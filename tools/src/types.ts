@@ -9,6 +9,8 @@
  * All backends are READ-ONLY. No method mutates AWS state or local data.
  */
 
+import type { ExposureFacts, ExposureKind } from "./exposure.js";
+
 /** A normalized CloudTrail event (management or data). */
 export interface CloudTrailEvent {
   eventTime: string; // ISO 8601
@@ -299,6 +301,12 @@ export interface EvidenceBackend {
   searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
   /** Resolves to null when the backend has no audit log for the cluster. */
   searchEksAudit?(query: EksAuditQuery): Promise<EksAuditResult | null>;
+
+  /**
+   * Optional: read the configuration that decides whether one resource can be reached
+   * from the internet. Resolves to null when the backend holds no facts for it.
+   */
+  exposureFacts?(kind: ExposureKind, id: string): Promise<ExposureFacts | null>;
 
   /**
    * Query resource/identity state. `kind` selects the resource family:

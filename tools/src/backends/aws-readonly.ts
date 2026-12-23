@@ -9,6 +9,7 @@
  *   - S3 ListBuckets
  *   - EKS List and Describe calls     (clusters, access entries, pod identity associations)
  *   - CloudWatch Logs FilterLogEvents (EKS audit log)
+ *   - Describe, Get and List calls of many services (exposure, see aws-exposure*.ts and docs/IAM-POLICY.md)
  *   - STS GetCallerIdentity          (which account the credentials belong to)
  *
  * This backend never calls a Create/Put/Delete/Update/Modify API. It is not an
@@ -84,6 +85,9 @@ import {
   normalizeEksAudit,
   type AuditLogChange,
 } from "../eks-audit.js";
+import type { ExposureFacts, ExposureKind } from "../exposure.js";
+import { readExposureFacts } from "./aws-exposure-kinds.js";
+import { Clients } from "./aws-read.js";
 
 interface ClientConfig {
   region: string;
@@ -176,6 +180,8 @@ const MAX_LOOKUP_PAGES = 200;
 const OPEN_WINDOW_TTL_MS = 5 * 60 * 1000;
 /** Time after which an EKS audit search stops reading. Hosts often end a call after a minute. */
 const MAX_AUDIT_SEARCH_MS = 40 * 1000;
+/** Time limit for one answer of exposure_check, also for a list. */
+const MAX_EXPOSURE_CHECK_MS = 40_000;
 /** Start of the window that is checked for any event at all. A running cluster logs every few seconds. */
 const AUDIT_PROBE_MS = 10 * 60 * 1000;
 /** How far back LookupEvents reaches. */
@@ -203,6 +209,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   private s3: S3Client;
   private sts: STSClient;
   private eks: EKSClient;
+  private clientConfig: object;
   private logs: CloudWatchLogsClient;
   private accountPromise: Promise<string> | null = null;
   /**
@@ -237,6 +244,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     // throttling — the right fit for LookupEvents. Apply it to every client; the
     // extra attempts are harmless for the low-volume IAM/EC2/S3/GuardDuty calls.
     const c = { region: config.region, retryMode: "adaptive", maxAttempts: 8 };
+    this.clientConfig = c;
     this.cloudtrail = new CloudTrailClient(c);
     this.guardduty = new GuardDutyClient(c);
     this.iam = new IAMClient(c);
@@ -255,7 +263,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   account(): Promise<string> {
     if (!this.accountPromise) {
       this.accountPromise = this.sts
-        .send(new GetCallerIdentityCommand({}))
+        .send(new GetCallerIdentityCommand({}), { abortSignal: AbortSignal.timeout(10_000) })
         .then((r) => r.Account ?? "unknown")
         .catch(() => {
           this.accountPromise = null;
@@ -581,6 +589,11 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     }
   }
 
+  exposureFacts(kind: ExposureKind, id: string): Promise<ExposureFacts> {
+    const signal = AbortSignal.timeout(MAX_EXPOSURE_CHECK_MS);
+    return readExposureFacts(new Clients(this.region, () => this.account(), this.clientConfig, signal), kind, id);
+  }
+
   async queryState(
     kind: string,
     selector?: string,
@@ -629,7 +642,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
       }
       case "ec2-instances": {
         const out: ResourceRecord[] = [];
-        for await (const page of paginateDescribeInstances({ client: this.ec2 }, {})) {
+        for await (const page of paginateDescribeInstances({ client: this.ec2 }, { IncludeManagedResources: true })) {
           for (const res of page.Reservations ?? []) {
             for (const inst of res.Instances ?? []) {
               if (selector && inst.InstanceId !== selector) continue;
