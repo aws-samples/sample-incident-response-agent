@@ -51,7 +51,7 @@ export function familyOf(cidr: string): 4 | 6 | null {
   return /^\d{1,3}$/.test(prefix) && Number(prefix) <= (family === 4 ? 32 : 128) ? family : null;
 }
 
-/** Each path is compared with the same ranges again. */
+/** A list of AWS WAF can hold 10,000 ranges, and each path is compared with all of them. */
 const PARSED = new Map<string, Range>();
 
 function rangeOf(cidr: string): Range {
@@ -76,6 +76,16 @@ export function contains(outer: string, inner: string): boolean {
 export function overlaps(x: string, y: string): boolean {
   const [a, b] = [rangeOf(x), rangeOf(y)];
   return a[0] <= b[1] && b[0] <= a[1];
+}
+
+/** Gives the parts of a range that `ranges` hold too. Two CIDR ranges are nested or apart. */
+export function within(ranges: string[]): (cidr: string) => string[] {
+  const parsed = ranges.map((cidr) => ({ cidr, family: familyOf(cidr), range: rangeOf(cidr) }));
+  return (cidr) => {
+    const [family, [first, last]] = [familyOf(cidr), rangeOf(cidr)];
+    const shared = parsed.filter((p) => p.family === family && p.range[0] <= last && first <= p.range[1]);
+    return shared.some((p) => p.range[0] <= first && last <= p.range[1]) ? [cidr] : shared.map((p) => p.cidr);
+  };
 }
 
 const IPV4_NOT_PUBLIC = NOT_PUBLIC_IPV4.map(([net, prefix]) => rangeOf(`${net}/${prefix}`));

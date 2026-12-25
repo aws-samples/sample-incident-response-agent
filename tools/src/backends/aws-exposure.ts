@@ -619,6 +619,7 @@ async function currentLoadBalancer(clients: Clients, id: string): Promise<Partia
   const filter = groupIds.length
     ? `${groupIds.join(", ")}, ${ON_LISTENERS}`
     : "the load balancer has no security group; the targets' groups decide if the client IP is preserved";
+  const webAcl = lb.Type === "application" ? await (await import("./aws-exposure-waf.js")).webAclOf(clients, lb.LoadBalancerArn) : undefined;
   const paths = await Promise.all(
     (lb.AvailabilityZones ?? []).map((zone) =>
       pathsThrough(ec2, {
@@ -631,7 +632,7 @@ async function currentLoadBalancer(clients: Clients, id: string): Promise<Partia
       }),
     ),
   );
-  return { note, paths: { value: paths.flat() } };
+  return { note, paths: { value: paths.flat().map((p) => ({ ...p, webAcl })) } };
 }
 
 // --- EKS endpoint ------------------------------------------------------------

@@ -58,7 +58,7 @@ export const CASES: KindCases[] = [
     kind: "load-balancer",
     id: "web",
     inVpc: true,
-    open: { ...balancer(), ...NONE, ...targets, DescribeListeners: () => ({ Listeners: [{ Protocol: "TCP", Port: 443, DefaultActions: [{ TargetGroupArn: "tg" }] }] }) },
+    open: { ...balancer(), ...NONE, ...targets, GetWebACLForResource: () => ({}), DescribeListeners: () => ({ Listeners: [{ Protocol: "TCP", Port: 443, DefaultActions: [{ TargetGroupArn: "tg" }] }] }) },
     rows: [
       ["open to everybody", {}, ANY, "the application decides"],
       ["without a group", withoutGroup, ANY],

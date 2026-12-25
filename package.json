@@ -41,6 +41,7 @@
     "@aws-sdk/client-redshift-serverless": "^3.1196.0",
     "@aws-sdk/client-s3": "^3.1158.0",
     "@aws-sdk/client-sts": "^3.1160.0",
+    "@aws-sdk/client-wafv2": "^3.1196.0",
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "comments": {

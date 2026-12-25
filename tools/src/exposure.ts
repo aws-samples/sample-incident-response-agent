@@ -8,7 +8,8 @@
  */
 
 import { ACCESS, CHANGE_EVENTS, NOT_CHECKED, type Access, type ExposureKind } from "./exposure-kinds.js";
-import { contains, coversInternet, familyOf, hasPublicAddress, overlaps } from "./ip.js";
+import { contains, coversInternet, familyOf, hasPublicAddress, overlaps, within } from "./ip.js";
+import { throughWebAcl, type WebAcl } from "./waf.js";
 
 export type { Access, ExposureKind } from "./exposure-kinds.js";
 
@@ -60,6 +61,8 @@ export interface NetworkPath {
   filter: string;
   /** Inbound rules of the network ACL. */
   networkAcl: Fact<AclRule[]>;
+  /** Application Load Balancers only. Null when none is attached. */
+  webAcl?: Fact<WebAcl | null>;
 }
 
 /** The result for one setting or policy, for kinds that have no network path. */
@@ -273,13 +276,28 @@ function judgePath(path: NetworkPath): JudgedPath {
   const has = (r: ExposureStep["result"]) => steps.some((s) => s.result === r);
   // If the sources already cover the whole internet, another open rule changes nothing.
   const open = notRead.length === missing.length && isAnyAddress(openings);
-  const verdict: Verdict = has("blocked")
+  let verdict: Verdict = has("blocked")
     ? "not exposed"
     : open
       ? "reachable from any address"
       : notRead.length > 0
         ? "unknown"
         : "reachable from listed ranges";
+  // A web ACL can only narrow what the network lets in, so a failed read changes no verdict.
+  if (path.webAcl) {
+    add("AWS WAF", path.webAcl, (acl) => {
+      if (!acl) return { result: "open", detail: "no web ACL is attached" };
+      notRead.push(...acl.notRead);
+      const { everybody, ranges, detail } = throughWebAcl(acl, path.family);
+      if (everybody) return { result: "open", detail };
+      const answers = openings.length > 0 && !throughHop && verdict !== "not exposed";
+      const shared = within(ranges);
+      openings = openings.flatMap((o) => shared(o.source).map((source) => ({ ...o, source })));
+      if (verdict === "reachable from any address" && !isAnyAddress(openings)) verdict = "reachable from listed ranges";
+      const nobody = "No address gets through both the network and the web ACL. The port still answers, so this is not \"not exposed\"";
+      return { result: "limited", detail: answers && !openings.length ? `${detail}. ${nobody}` : detail };
+    });
+  }
   return { verdict, openings: verdict === "not exposed" || throughHop ? [] : openings, steps, notRead };
 }
 
@@ -329,7 +347,7 @@ function judgeEndpoint(fact: Fact<{ publicAccess?: boolean; cidrs?: string[] }>)
   };
 }
 
-/** A prefix list can hold 1,000 ranges, and a target group 1,000 targets. */
+/** An IP set of AWS WAF can hold 10,000 ranges, and a target group 1,000 targets. */
 const MAX_ITEMS = 50;
 
 /** Returns the verdict for these facts. If there are several paths, the most open one counts. */

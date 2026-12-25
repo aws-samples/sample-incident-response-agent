@@ -70,6 +70,18 @@
       "Resource": "*"
     },
     {
+      "Sid": "ExposureWaf",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:GetLoadBalancerWebACL",
+        "wafv2:GetIPSet",
+        "wafv2:GetRuleGroup",
+        "wafv2:GetWebACL",
+        "wafv2:GetWebACLForResource"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",

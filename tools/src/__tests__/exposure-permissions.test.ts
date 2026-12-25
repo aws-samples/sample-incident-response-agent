@@ -15,9 +15,11 @@ const PREFIX: Record<string, string> = {
   "Redshift Serverless": "redshift-serverless",
   Kafka: "kafka",
   "Database Migration Service": "dms",
+  WAFV2: "wafv2",
 };
 /** Calls whose action has another name, or that need more than one. */
 const ACTIONS: Record<string, string[]> = {
+  "WAFV2 GetWebACLForResource": ["wafv2:GetWebACLForResource", "wafv2:GetWebACL", "elasticloadbalancing:GetLoadBalancerWebACL"],
 };
 
 const actionsFor = ({ service, command }: Call): string[] => {

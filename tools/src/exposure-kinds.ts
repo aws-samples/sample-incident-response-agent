@@ -70,6 +70,12 @@ export const CHANGE_EVENTS: Record<ExposureKind, string[]> = {
     // The security groups of targets
     "ModifyInstanceAttribute",
     "ModifyNetworkInterfaceAttribute",
+    // AWS WAF
+    "AssociateWebACL",
+    "DisassociateWebACL",
+    "UpdateWebACL",
+    "UpdateIPSet",
+    "UpdateRuleGroup",
     ...VPC_CHANGES,
   ],
   "ec2-instance": [
@@ -157,7 +163,8 @@ export const NOT_CHECKED: Record<ExposureKind, string[]> = {
     ...VPC_PATH,
     `${IN_FRONT}, and a Network Load Balancer that sends traffic to this one`,
     "listener rules, and authentication",
-    "AWS WAF rules",
+    "AWS WAF rules on anything but the address of the caller, such as a header, a path, or a request rate. For an " +
+      "Application Load Balancer, the step AWS WAF counts such an Allow rule as open to everybody",
     "network ACLs of the targets' subnets",
   ],
   "ec2-instance": [

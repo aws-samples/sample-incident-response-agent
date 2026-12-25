@@ -46,13 +46,15 @@ The calls are in the files `tools/src/backends/aws-exposure*.ts`. Each kind of r
 the actions in its row. The policy below has one statement for each group of kinds, and you can
 leave out the ones that you don't use. `ExposureNetwork` is also for databases. When a missing
 action could change the answer, the answer names it. The verdict is then `unknown` or the more
-open one. All other kinds and tools go on working.
+open one. Without the actions for AWS WAF, a load balancer can show as `reachable from any
+address` although its web ACL lets in only listed ranges. All other kinds and tools go on
+working.
 
 | Kind | IAM actions | Purpose |
 |------|-------------|-------------------|
 | `network path` | `ec2:DescribeSecurityGroups`, `ec2:DescribeRouteTables`, `ec2:DescribeNetworkAcls`, `ec2:DescribeVpcBlockPublicAccessOptions`, `ec2:DescribeVpcBlockPublicAccessExclusions`, `ec2:GetManagedPrefixListEntries` | Security groups, routes, network ACLs, and VPC Block Public Access |
 | `eks-endpoint` | `eks:DescribeCluster`, `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeTags` | The endpoint setting and its ranges. The load balancers that carry the name of the cluster |
-| `load-balancer` | `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeLoadBalancerAttributes`, `elasticloadbalancing:DescribeListeners`, `elasticloadbalancing:DescribeTargetGroupAttributes`, `elasticloadbalancing:DescribeTargetHealth`, `ec2:DescribeNetworkInterfaces`, and those of the network path | Scheme, listeners, and targets that keep the address of the client |
+| `load-balancer` | `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeLoadBalancerAttributes`, `elasticloadbalancing:DescribeListeners`, `elasticloadbalancing:DescribeTargetGroupAttributes`, `elasticloadbalancing:DescribeTargetHealth`, `ec2:DescribeNetworkInterfaces`, `wafv2:GetWebACLForResource`, `wafv2:GetWebACL`, `elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`, and those of the network path | Scheme, listeners, and targets that keep the address of the client. The rules of an attached web ACL |
 | `ec2-instance` | `ec2:DescribeInstances`, `ec2:DescribeAddresses`, and those of the network path | Public addresses, also those of delegated prefixes, and state |
 | `network-interface` | `ec2:DescribeNetworkInterfaces`, `ec2:DescribeAddresses`, and those of the network path | The owner and the public addresses, also by Elastic IP address |
 | `rds-instance` | `rds:DescribeDBInstances`, `rds:DescribeDBClusters`, `rds:DescribeOptionGroups`, and those of the network path | The public access setting, the ports, also those of options, and the subnets |
@@ -60,7 +62,12 @@ open one. All other kinds and tools go on working.
 | `msk-cluster` | `kafka:DescribeClusterV2`, and those of the network path | The public access setting and the sign-in methods |
 | `dms-instance` | `dms:DescribeReplicationInstances`, and those of the network path | The public access setting and the subnets |
 
+Some answers of AWS hold values that can be secret: match strings (`wafv2:GetWebACLForResource`,
+`wafv2:GetWebACL`, `wafv2:GetRuleGroup`). The tool drops them, but whoever has the role can read
+them.
+
 In December 2026, the AWS managed policy `SecurityAudit` had all of these actions except
+`elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`, and
 `redshift-serverless:GetWorkgroup`.
 
 ## The policy
@@ -134,6 +141,18 @@ In December 2026, the AWS managed policy `SecurityAudit` had all of these action
         "redshift-serverless:GetWorkgroup",
         "redshift:DescribeClusterSubnetGroups",
         "redshift:DescribeClusters"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureWaf",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:GetLoadBalancerWebACL",
+        "wafv2:GetIPSet",
+        "wafv2:GetRuleGroup",
+        "wafv2:GetWebACL",
+        "wafv2:GetWebACLForResource"
       ],
       "Resource": "*"
     },
