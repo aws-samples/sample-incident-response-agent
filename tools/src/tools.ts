@@ -450,26 +450,28 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     {
       title: "Check exposure to the internet",
       description:
-        "Check whether a resource can be reached from the internet, and who gets an answer then. " +
-        "Returns a verdict, each step and what it lets in, any reads that failed, " +
+        "Check whether a resource can be reached from the internet, who can use it then, and who data is " +
+        "shared with. Returns a verdict, each step of the path and what it lets in, any reads that failed, " +
         "and what the tool doesn't check. The verdict describes the configuration at `readAt`, not at " +
         "the time of the incident. In an evidence bundle, that is the time of the export. To date a change, count " +
         "the events by eventName with evidence_aggregate, and search each name that is also in " +
         "`changeEvents` with evidence_search. Set `since` in both to a time before the incident, and no " +
         "filter besides eventName and the time. If the answer names an `eventsRegion`, the events are " +
         "recorded there, and the live backend searches only its own AWS_REGION: an empty result from " +
-        "another Region is a visibility gap. Read-only. It reads settings and tests no connection. `unknown` is a visibility gap, never 'not exposed'.",
+        "another Region is a visibility gap. Read-only. The tool reads settings and tests no connection. " +
+        "`unknown` is a visibility gap, never 'not exposed'.",
       inputSchema: {
         kind: z
           .enum(EXPOSURE_KINDS)
           .describe(
-            "Kind of resource. network-interface also finds the owner of a public IP address",
+            "Kind of resource. resource-policy covers KMS keys, queues, topics, secrets, IAM roles, repositories, " +
+              "file systems, and tables. network-interface also finds the owner of a public IP address",
           ),
         id: z
           .string()
           .min(1)
           .describe(
-            "Name or ID. An ARN for msk-cluster.",
+            "Name or ID. An ARN for resource-policy and msk-cluster.",
           ),
       },
       annotations: READ_ONLY_TOOL,

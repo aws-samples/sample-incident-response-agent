@@ -26,6 +26,8 @@
     "vitest": "^4.1.12"
   },
   "dependencies": {
+    "@aws-sdk/client-accessanalyzer": "^3.1196.0",
+    "@aws-sdk/client-cloudfront": "^3.1196.0",
     "@aws-sdk/client-cloudtrail": "^3.1158.0",
     "@aws-sdk/client-cloudwatch-logs": "^3.1160.0",
     "@aws-sdk/client-database-migration-service": "^3.1196.0",
@@ -40,6 +42,8 @@
     "@aws-sdk/client-redshift": "^3.1196.0",
     "@aws-sdk/client-redshift-serverless": "^3.1196.0",
     "@aws-sdk/client-s3": "^3.1158.0",
+    "@aws-sdk/client-s3-control": "^3.1196.0",
+    "@aws-sdk/client-ssm": "^3.1196.0",
     "@aws-sdk/client-sts": "^3.1160.0",
     "@aws-sdk/client-wafv2": "^3.1196.0",
     "@modelcontextprotocol/sdk": "^1.32.2"

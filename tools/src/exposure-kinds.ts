@@ -13,6 +13,12 @@ export const EXPOSURE_KINDS = [
   "redshift",
   "msk-cluster",
   "dms-instance",
+  "s3-bucket",
+  "ebs-snapshot",
+  "ami",
+  "rds-snapshot",
+  "ssm-document",
+  "resource-policy",
 ] as const;
 export type ExposureKind = (typeof EXPOSURE_KINDS)[number];
 
@@ -141,6 +147,68 @@ export const CHANGE_EVENTS: Record<ExposureKind, string[]> = {
   ],
   "msk-cluster": ["UpdateConnectivity", "UpdateSecurity", "ModifyNetworkInterfaceAttribute", ...VPC_CHANGES],
   "dms-instance": ["CreateReplicationInstance", "ModifyReplicationInstance", "ModifyReplicationSubnetGroup", ...VPC_CHANGES],
+  "s3-bucket": [
+    "CreateBucket",
+    "PutBucketPolicy",
+    "DeleteBucketPolicy",
+    "PutBucketAcl",
+    "PutBucketPublicAccessBlock",
+    "DeleteBucketPublicAccessBlock",
+    "PutAccountPublicAccessBlock",
+    "DeleteAccountPublicAccessBlock",
+    "PutBucketOwnershipControls",
+    "DeleteBucketOwnershipControls",
+  ],
+  "ebs-snapshot": ["ModifySnapshotAttribute", "ResetSnapshotAttribute", "EnableSnapshotBlockPublicAccess", "DisableSnapshotBlockPublicAccess"],
+  ami: ["ModifyImageAttribute", "ResetImageAttribute", "DisableImage", "EnableImageBlockPublicAccess", "DisableImageBlockPublicAccess"],
+  "rds-snapshot": ["ModifyDBSnapshotAttribute", "ModifyDBClusterSnapshotAttribute"],
+  "ssm-document": [
+    "ModifyDocumentPermission",
+    "UpdateServiceSetting",
+    "PutResourcePolicy",
+    "DeleteResourcePolicy",
+    // AWS RAM
+    "CreateResourceShare",
+    "AssociateResourceShare",
+    "DisassociateResourceShare",
+    "DeleteResourceShare",
+  ],
+  "resource-policy": [
+    // AWS KMS
+    "CreateKey",
+    "PutKeyPolicy",
+    "CreateGrant",
+    "RevokeGrant",
+    "RetireGrant",
+    // Amazon SQS and Amazon SNS
+    "CreateQueue",
+    "SetQueueAttributes",
+    "CreateTopic",
+    "SetTopicAttributes",
+    "AddPermission",
+    "RemovePermission",
+    // AWS Secrets Manager and Amazon DynamoDB
+    "CreateTable",
+    "PutResourcePolicy",
+    "DeleteResourcePolicy",
+    // IAM, Amazon ECR and Amazon EFS
+    "CreateRole",
+    "UpdateAssumeRolePolicy",
+    "SetRepositoryPolicy",
+    "DeleteRepositoryPolicy",
+    "PutFileSystemPolicy",
+    "DeleteFileSystemPolicy",
+    // Buckets, functions, layers and snapshots
+    "PutBucketPolicy",
+    "DeleteBucketPolicy",
+    "PutBucketAcl",
+    "AddPermission20150331v2",
+    "RemovePermission20150331v2",
+    "AddLayerVersionPermission",
+    "ModifySnapshotAttribute",
+    "ModifyDBSnapshotAttribute",
+    "ModifyDBClusterSnapshotAttribute",
+  ],
 };
 
 const PRIVATE_PATHS = "private paths: VPC peering, transit gateways, AWS Cloud WAN, VPN, AWS PrivateLink";
@@ -149,6 +217,7 @@ const IN_FRONT =
 const AT_GATEWAY = "settings at the internet gateway: its own route table, and a firewall attached to it";
 const COUNTED_AS_OPEN = "routes and network ACL rules for a part of the internet: a route for a part counts for all of it, and a rule that denies only a part does not count";
 const INSPECTION = "routes that lead to a Gateway Load Balancer endpoint for the addresses of a prefix list";
+const WHOSE = "whose accounts these are: the tool can't tell which ones belong to your organization";
 /** What this tool doesn't check on the path through a VPC. */
 const VPC_PATH = [PRIVATE_PATHS, AT_GATEWAY, INSPECTION, COUNTED_AS_OPEN, "outbound network ACL rules"];
 const BALANCED = "load balancers that send traffic to its private address: check them with the kind load-balancer";
@@ -188,6 +257,37 @@ export const NOT_CHECKED: Record<ExposureKind, string[]> = {
     "Apache Kafka ACLs, and the policies of the callers",
   ],
   "dms-instance": [...VPC_PATH, "AWS DMS Serverless replications, and the databases that the instance connects to"],
+  "s3-bucket": [
+    "ACLs of single objects, access points, and presigned URLs",
+    "whether a canonical user ID is an origin access identity of your own account. It counts as another account",
+    "Amazon CloudFront and other services in front of the bucket",
+    "AWS services that may only write logs to the bucket, when the policy names no account for them",
+    "policies of other accounts, and which of the accounts belong to your organization",
+  ],
+  "ebs-snapshot": [
+    WHOSE,
+    "encryption: whoever uses an encrypted snapshot also needs its KMS key. Check the key with the kind resource-policy",
+    "images that use the snapshot: whoever can use such an image gets at the data of the snapshot too. Check them with the kind ami",
+    "copies of the snapshot: they are shared on their own",
+  ],
+  ami: [
+    WHOSE,
+    "the snapshots behind the image: whoever can use the image gets at their data too, even when the snapshots are not shared",
+    "the KMS keys of these snapshots, and copies of the image: they are shared on their own",
+  ],
+  "rds-snapshot": [
+    WHOSE,
+    "encryption: whoever restores an encrypted snapshot also needs its KMS key. Check the key with the kind resource-policy",
+    "copies of the snapshot, such as a manual copy of an automated one, and exports to Amazon S3",
+    "an Aurora cluster that AWS RAM shares, which lets another account clone it",
+  ],
+  "ssm-document": [WHOSE, "what the document contains, such as account details or secrets", "which version is shared, and for a share over AWS RAM, whether the account has accepted it"],
+  "resource-policy": [
+    WHOSE,
+    "access from inside the zone of trust: only an internal access analyzer reports it, and this tool does not read its findings",
+    "recent changes: IAM Access Analyzer usually needs about 30 minutes for a policy. It can need up to 24 hours when it gets no notice of the change, and for a resource control policy",
+    "access that a policy gives to AWS services, and policies of aliases and versions of a Lambda function",
+  ],
 };
 
 const CREDENTIALS = "callers with credentials" as const;

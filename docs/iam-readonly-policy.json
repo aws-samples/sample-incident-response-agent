@@ -82,6 +82,32 @@
       "Resource": "*"
     },
     {
+      "Sid": "ExposureData",
+      "Effect": "Allow",
+      "Action": [
+        "access-analyzer:GetAnalyzedResource",
+        "access-analyzer:ListAnalyzers",
+        "access-analyzer:ListFindings",
+        "cloudfront:ListCloudFrontOriginAccessIdentities",
+        "ec2:DescribeImageAttribute",
+        "ec2:DescribeSnapshotAttribute",
+        "ec2:GetSnapshotBlockPublicAccessState",
+        "rds:DescribeDBClusterSnapshotAttributes",
+        "rds:DescribeDBSnapshotAttributes",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "ssm:DescribeDocumentPermission",
+        "ssm:GetResourcePolicies",
+        "ssm:GetServiceSetting"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",

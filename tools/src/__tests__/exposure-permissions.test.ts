@@ -11,14 +11,20 @@ const PREFIX: Record<string, string> = {
   "Elastic Load Balancing": "elasticloadbalancing",
   "Elastic Load Balancing v2": "elasticloadbalancing",
   RDS: "rds",
+  S3: "s3",
   Redshift: "redshift",
   "Redshift Serverless": "redshift-serverless",
   Kafka: "kafka",
   "Database Migration Service": "dms",
   WAFV2: "wafv2",
+  AccessAnalyzer: "access-analyzer",
+  SSM: "ssm",
+  CloudFront: "cloudfront",
 };
 /** Calls whose action has another name, or that need more than one. */
 const ACTIONS: Record<string, string[]> = {
+  "S3 GetPublicAccessBlock": ["s3:GetBucketPublicAccessBlock"],
+  "S3 Control GetPublicAccessBlock": ["s3:GetAccountPublicAccessBlock"],
   "WAFV2 GetWebACLForResource": ["wafv2:GetWebACLForResource", "wafv2:GetWebACL", "elasticloadbalancing:GetLoadBalancerWebACL"],
 };
 

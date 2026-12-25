@@ -61,14 +61,20 @@ working.
 | `redshift` | `redshift:DescribeClusters`, `redshift:DescribeClusterSubnetGroups`, `redshift-serverless:GetWorkgroup`, and those of the network path | The same for a provisioned cluster and for a Serverless workgroup |
 | `msk-cluster` | `kafka:DescribeClusterV2`, and those of the network path | The public access setting and the sign-in methods |
 | `dms-instance` | `dms:DescribeReplicationInstances`, and those of the network path | The public access setting and the subnets |
+| `s3-bucket` | `s3:GetBucketLocation`, `s3:GetBucketPolicyStatus`, `s3:GetBucketPolicy`, `s3:GetBucketAcl`, `s3:GetBucketOwnershipControls`, `s3:GetBucketPublicAccessBlock`, `s3:GetAccountPublicAccessBlock`, `cloudfront:ListCloudFrontOriginAccessIdentities` | The Region of the bucket, its policy and ACL, and the settings that switch them off. Whether an origin access identity in the policy belongs to this account |
+| `ebs-snapshot` | `ec2:DescribeSnapshotAttribute`, `ec2:GetSnapshotBlockPublicAccessState` | Who can create a volume, and the block of the Region |
+| `ami` | `ec2:DescribeImageAttribute` | Who can launch the image |
+| `rds-snapshot` | `rds:DescribeDBSnapshotAttributes`, `rds:DescribeDBClusterSnapshotAttributes` | Who can restore the snapshot of an instance or a cluster |
+| `ssm-document` | `ssm:DescribeDocumentPermission`, `ssm:GetResourcePolicies`, `ssm:GetServiceSetting` | Who can use the document, also when AWS RAM shares it, and the block of the account |
+| `resource-policy` | `access-analyzer:ListAnalyzers`, `access-analyzer:ListFindings`, `access-analyzer:GetAnalyzedResource` | Findings of an external access analyzer, and proof that it analyzed the resource |
 
 Some answers of AWS hold values that can be secret: match strings (`wafv2:GetWebACLForResource`,
 `wafv2:GetWebACL`, `wafv2:GetRuleGroup`). The tool drops them, but whoever has the role can read
 them.
 
 In December 2026, the AWS managed policy `SecurityAudit` had all of these actions except
-`elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`, and
-`redshift-serverless:GetWorkgroup`.
+`elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`,
+`redshift-serverless:GetWorkgroup`, and `ssm:GetResourcePolicies`.
 
 ## The policy
 
@@ -153,6 +159,32 @@ In December 2026, the AWS managed policy `SecurityAudit` had all of these action
         "wafv2:GetRuleGroup",
         "wafv2:GetWebACL",
         "wafv2:GetWebACLForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureData",
+      "Effect": "Allow",
+      "Action": [
+        "access-analyzer:GetAnalyzedResource",
+        "access-analyzer:ListAnalyzers",
+        "access-analyzer:ListFindings",
+        "cloudfront:ListCloudFrontOriginAccessIdentities",
+        "ec2:DescribeImageAttribute",
+        "ec2:DescribeSnapshotAttribute",
+        "ec2:GetSnapshotBlockPublicAccessState",
+        "rds:DescribeDBClusterSnapshotAttributes",
+        "rds:DescribeDBSnapshotAttributes",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "ssm:DescribeDocumentPermission",
+        "ssm:GetResourcePolicies",
+        "ssm:GetServiceSetting"
       ],
       "Resource": "*"
     },
