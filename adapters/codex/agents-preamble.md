@@ -16,7 +16,7 @@ Environment notes for this runtime:
   S3-access, and EKS audit tools return data when the
   evidence includes those sources and report a visibility gap when it does not — a
   gap to surface, not proof of a clean environment. Do not rely on memory for
-  CloudTrail event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
+  event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
   way. If a query returns nothing, treat it as a visibility gap, not proof of a clean

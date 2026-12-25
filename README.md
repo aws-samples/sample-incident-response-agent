@@ -62,7 +62,7 @@ severity, root cause, visibility gaps, and prioritized remediation.
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs
   - `eks_audit_search`: search the Kubernetes audit log of an Amazon EKS cluster
-  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
+  - `catalog_lookup`: map CloudTrail and Kubernetes audit events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. A backend that doesn't provide a source (the live AWS backend does not

@@ -53,8 +53,8 @@ indicators, or unexplained events. See the loop-back rules in `system-prompt.md`
 - **Evidence** comes from either the offline bundle or live read-only AWS, selected
   by the tool server's backend. The workflow does not care which; it just calls the
   tools.
-- **The catalog** (`catalog_lookup`) resolves observed CloudTrail events to TTC/MITRE
-  techniques with detection and mitigation guidance, feeding Phases 3-5.
+- **The catalog** (`catalog_lookup`) resolves observed CloudTrail and Kubernetes audit
+  events to TTC/MITRE techniques with detection and mitigation guidance, feeding Phases 3-5.
 - **The schemas** define the structured artifacts each phase produces, so output is
   consistent and checkable (and so the evaluation suite can score it).
 

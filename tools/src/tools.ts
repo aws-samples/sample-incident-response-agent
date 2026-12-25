@@ -19,6 +19,7 @@ import type {
 } from "./types.js";
 import { AuditLogUnreadable } from "./eks-audit.js";
 import {
+  NO_MAPPING,
   techniquesForEvent,
   techniqueById,
   techniquesForTactic,
@@ -239,10 +240,18 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       title: "Look up threat techniques (TTC / MITRE)",
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
-        "of: event (CloudTrail event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
-        "Returns technique id, name, tactics, CloudTrail events, detection/mitigation, and refs.",
+        "of: event (CloudTrail or Kubernetes audit event -> techniques), techniqueId, or tacticId " +
+        "(e.g. TA0003). Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
+        "Several techniques for one event are candidates. `when` in `kubernetesEvents` says in which " +
+        "case one applies.",
       inputSchema: {
-        event: z.string().optional().describe("CloudTrail event, e.g. iam:CreateAccessKey"),
+        event: z
+          .string()
+          .optional()
+          .describe(
+            "CloudTrail event, e.g. iam:CreateAccessKey, or verb:resource of an eks_audit_search event, " +
+              "e.g. create:clusterrolebindings or get:pods/exec",
+          ),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
         tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
       },
@@ -254,7 +263,10 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         techniqueId?: string;
         tacticId?: string;
       };
-      if (event) return json({ query: { event }, techniques: techniquesForEvent(event) });
+      if (event) {
+        const techniques = techniquesForEvent(event);
+        return json({ query: { event }, ...(techniques.length ? {} : { note: NO_MAPPING }), techniques });
+      }
       if (techniqueId) {
         const t = techniqueById(techniqueId);
         return json({ query: { techniqueId }, technique: t ?? null });

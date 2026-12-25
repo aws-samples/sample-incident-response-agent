@@ -38,7 +38,7 @@ consumers, not the foundation.
   backend-agnostic: the tools call an `EvidenceBackend` interface, not AWS directly.
 - **Backends** implement that interface. `local-bundle` reads a scrubbed evidence
   export; `aws-readonly` calls live read APIs. Selection is environment-driven.
-- **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
+- **Catalog** (`catalog/`) maps CloudTrail and Kubernetes audit events to TTC / MITRE ATT&CK
   techniques with detection and mitigation guidance.
 - **Adapters** (`adapters/kiro-crew/`, `adapters/codex/`) wire the tool server and
   the workflow prompt into a specific host.

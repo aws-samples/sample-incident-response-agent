@@ -18,7 +18,7 @@ Environment notes for this runtime:
   S3-access, and EKS audit tools return data when the
   evidence includes those sources and report a visibility gap when it does not — a
   gap to surface, not proof of a clean environment. Do not rely on memory for
-  CloudTrail event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
+  event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
   way. If a query returns nothing, treat it as a visibility gap, not proof of a clean
@@ -78,8 +78,8 @@ You investigate through a read-only tool server. You never mutate account state.
   bucket, key, remote IP, or HTTP error, when available.
 - `eks_audit_search` — search the Kubernetes audit log of an Amazon EKS cluster by
   caller, access key ID, resource, verb, namespace, or source IP, when available.
-- `catalog_lookup` — map a CloudTrail event, technique id, or tactic id to threat
-  techniques with detection and mitigation guidance.
+- `catalog_lookup` — map a CloudTrail event, a Kubernetes audit event, a technique id, or a
+  tactic id to threat techniques with detection and mitigation guidance.
 
 For `dns_search`, `network_search`, `s3_access_search`, and `eks_audit_search`: an empty
 or unavailable result (the tool reports `available: false`) is a visibility gap to surface, never
