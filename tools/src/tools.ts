@@ -471,7 +471,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
           .string()
           .min(1)
           .describe(
-            "Name or ID. An ARN for resource-policy and msk-cluster.",
+            "Name or ID. An ARN for resource-policy, msk-cluster, app-runner-service, and global-accelerator. " +
+              "The full name for dns-record.",
           ),
       },
       annotations: READ_ONLY_TOOL,

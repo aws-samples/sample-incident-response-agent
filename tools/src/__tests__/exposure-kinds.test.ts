@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import { RUNS } from "./exposure-cases.js";
 import { CASES as DATA, KEY } from "./exposure-data-cases.js";
 import { eni, NLB } from "./exposure-database-cases.js";
-import { ACCOUNTS, ANY, CLOSED, EVERYONE, fail, LISTED, ME, network, SECRET, stubbed, UNKNOWN, type Answer, type Input } from "./exposure-stubs.js";
+import { address, CASES as EDGE, NEXT, PRIVATE, records, SECRETS, twoZones, values, zones } from "./exposure-edge-cases.js";
+import { CASES as SERVICE } from "./exposure-service-cases.js";
+import { ACCOUNTS, allow, ANY, CLOSED, EVERYONE, fail, LISTED, ME, network, OTHER, policy, SECRET, stubbed, UNKNOWN, type Answer, type Input } from "./exposure-stubs.js";
 
 describe("exposure_check, kind by kind", () => {
   it.each(RUNS)("$name", async ({ kind, id, answers, verdict, more }) => {
@@ -45,7 +47,10 @@ describe("a secret in an answer of AWS", () => {
 
   it.each([
     ["s3-bucket", { GetBucketPolicy: () => ({ Policy: secretPolicy }) }],
+    ["lambda-function", { GetPolicy: () => ({ Policy: secretPolicy }) }],
     ["ssm-document", { GetResourcePolicies: () => ({ Policies: [{ Policy: secretPolicy }] }), DescribeDocumentPermission: () => ({ AccountIds: [] }) }],
+    ["opensearch", { DescribeDomain: () => ({ DomainStatus: { AccessPolicies: secretPolicy } }) }],
+    ["api-gateway", { GetRestApis: () => ({ items: [{ id: "example123", policy: secretPolicy }] }) }],
   ] as const)("stays in the reader when a policy holds it: %s", async (kind, changes) => {
     const { id, answers } = RUNS.find((r) => r.kind === kind)!;
     const { result } = await stubbed(kind, { ...answers, ...changes }, id);
@@ -286,5 +291,251 @@ describe("a resource that can't be looked up by its name alone", () => {
   it("says that the address of an Amazon EKS pod can't be found", async () => {
     const { result } = await stubbed("network-interface", { DescribeNetworkInterfaces: () => ({}) }, "2600:1f14::7");
     expect(result.notRead[0].reason).toContain("Amazon EKS pod");
+  });
+});
+
+describe("services at the edge", () => {
+  it.each(SECRETS)("keeps secrets out of the answer: $kind", async ({ kind, id, answers }) => {
+    const { result } = await stubbed(kind, { ...network, ...answers }, id);
+    expect(result.notRead).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain(SECRET);
+  });
+
+  it("asks AWS Global Accelerator in its own Region, and names ten endpoints and a count", async () => {
+    const { kind, id, open } = EDGE.find((c) => c.kind === "global-accelerator")!;
+    const ids = Array.from({ length: 12 }, (_, n) => ({ EndpointId: `i-${n}example` }));
+    const many = { ListEndpointGroups: () => ({ EndpointGroups: [{ EndpointGroupRegion: "eu-west-1", EndpointDescriptions: ids }] }) };
+    const { result, calls } = await stubbed(kind, { ...open, ...many }, id);
+    expect(new Set(calls.map((c) => c.region))).toEqual(new Set(["us-west-2"]));
+    expect(result.eventsRegion).toBe("us-west-2");
+    expect(result.openings).toEqual([{ protocol: "tcp", fromPort: 443, toPort: 443, source: "0.0.0.0/0" }]);
+    expect(result.paths[0].steps[0].detail).toContain("ec2-instance i-9example in eu-west-1, and 2 more");
+  });
+
+  it.each([
+    ["global-accelerator", "us-gov-west-1", undefined],
+    ["global-accelerator", "cn-north-1", undefined],
+    ["dns-record", "us-gov-east-1", "us-gov-west-1"],
+    ["dns-record", "cn-north-1", "cn-northwest-1"],
+    ["dns-record", "us-iso-east-1", undefined],
+    ["cloudfront-distribution", "cn-north-1", "cn-northwest-1"],
+    ["cloudfront-distribution", "us-gov-west-1", undefined],
+  ] as const)("asks for %s from %s in the Region %s of the partition", async (kind, from, region) => {
+    const { id, open } = [...EDGE, ...SERVICE].find((c) => c.kind === kind)!;
+    const { result, calls } = await stubbed(kind, open, id, from);
+    expect(new Set(calls.map((c) => c.region))).toEqual(new Set(region ? [region] : []));
+    expect(result.eventsRegion).toBe(region);
+    if (!region) expect(result.notRead[0].reason).toContain(`in the partition of ${from}`);
+  });
+
+  it("says when Amazon Lightsail is not in the Region", async () => {
+    const down = { GetInstance: fail("Error"), GetRelationalDatabase: fail("Error") };
+    const { result } = await stubbed("lightsail", down, "example", "me-south-1");
+    expect(result.verdict).toBe(UNKNOWN);
+    expect(result.notRead[0]).toMatchObject({ call: "Amazon Lightsail in me-south-1" });
+  });
+
+  it.each(NEXT)("names the next check for a record that leads to %s", async (target, next) => {
+    for (const record of [{ AliasTarget: { DNSName: `${target}.` } }, ...["CNAME", "HTTPS", "SVCB"].map((Type) => ({ Type, ResourceRecords: [{ Value: Type === "CNAME" ? target : `1 ${target}.` }] }))]) {
+      const { result } = await stubbed("dns-record", records({ Name: "www.example.com.", Type: "A", ...record }), "www.example.com");
+      expect(result.verdict).toBe(UNKNOWN);
+      expect(result.eventsRegion).toBe("us-east-1");
+      expect(result.paths[0].steps[0]).toMatchObject({ result: "not read", detail: expect.stringContaining(`with the kind ${next}. `) });
+    }
+  });
+});
+
+describe("a DNS name", () => {
+  const detailsOf = async (answers: Record<string, Answer>) => {
+    const { result } = await stubbed("dns-record", answers, "app.dev.example.com");
+    return { result, details: result.paths.map((p) => p.steps[0].detail) };
+  };
+  const own = address("app.dev.example.com.");
+
+  it("without a record says so, and that another provider can answer", async () => {
+    const { details } = await detailsOf(records(address("apt.dev.example.com.")));
+    expect(details).toEqual([expect.stringMatching(/^no record and no wildcard .*Another DNS provider can still answer/)]);
+  });
+
+  it("in no public zone of the account says so, although AWS returns the zones after it", async () => {
+    const { result } = await detailsOf(zones(PRIVATE, { Id: "/hostedzone/ZOTHER", Name: "example.org." }));
+    expect(result.notRead).toMatchObject([{ call: "public zone of app.dev.example.com" }]);
+  });
+
+  it("keeps what other zones say when one zone can't be read", async () => {
+    const answers = twoZones([own]);
+    const child = (i: Input) => (i.HostedZoneId === "ZCHILD" ? fail("AccessDeniedException")(i) : answers.ListResourceRecordSets(i));
+    const { result, details } = await detailsOf({ ...answers, ListResourceRecordSets: child });
+    expect(details).toEqual([expect.stringContaining("203.0.113.10")]);
+    expect(result.notRead).toMatchObject([{ action: "route53:ListResourceRecordSets" }]);
+  });
+
+  it("keeps what it found when a later search for zones fails", async () => {
+    const answers = twoZones([], [own]);
+    const parent = (i: Input) => (i.DNSName === "example.com" ? fail("Throttling")(i) : answers.ListHostedZonesByName(i));
+    const { result, details } = await detailsOf({ ...answers, ListHostedZonesByName: parent });
+    expect(details).toEqual([expect.stringContaining("203.0.113.10")]);
+    expect(result.notRead).toMatchObject([{ action: "route53:ListHostedZonesByName" }]);
+  });
+
+  it("counts mail servers after the tenth, and names none for a dot", async () => {
+    const mx = (...all: string[]) => records({ ...own, Type: "MX", ...values(...all) });
+    expect((await detailsOf(mx(...Array.from({ length: 11 }, (_, n) => `10 mx${n}.example.net.`)))).details[0]).toContain("The record has 11 values");
+    expect((await detailsOf(mx("0 ."))).details).toEqual(["its target is a dot, which says that the service of this record is not offered here. Other records of the name can still lead somewhere"]);
+  });
+});
+
+describe("a function", () => {
+  const { id, open } = SERVICE.find((c) => c.kind === "lambda-function")!;
+  const stepsFor = async (...statements: object[]) => {
+    const { result } = await stubbed("lambda-function", { ...open, GetPolicy: () => ({ Policy: policy(...statements) }) }, id);
+    return JSON.stringify(result.paths);
+  };
+
+  it("names what everybody and another account can do with it", async () => {
+    const steps = await stepsFor(allow("*", undefined, "lambda:InvokeFunction"), allow({ AWS: OTHER }, undefined, ["lambda:UpdateFunctionCode", "lambda:InvokeFunctionUrl"]));
+    expect(steps).toContain("every AWS account can use the function. The policy allows lambda:InvokeFunction\"");
+    expect(steps).toMatch(/names 444455556666.* It allows lambda:UpdateFunctionCode"/);
+  });
+
+  it("says when a policy gives others only half of what a URL with IAM needs", async () => {
+    const urls = { ListFunctionUrlConfigs: () => ({ FunctionUrlConfigs: [{ AuthType: "AWS_IAM" }] }) };
+    const GetPolicy = () => ({ Policy: policy(allow({ AWS: OTHER }, undefined, "lambda:InvokeFunctionUrl")) });
+    const { result } = await stubbed("lambda-function", { ...open, ...urls, GetPolicy }, id);
+    expect(result.access?.reason).toContain("It gives them one of two permissions");
+  });
+
+  it("leaves out an action that is no action", async () => {
+    expect(await stepsFor(allow("*", undefined, ["lambda:*", `${SECRET} and more text`]))).not.toContain(SECRET);
+  });
+
+  it("answers fast for an action with many wildcards", async () => {
+    expect(await stepsFor(allow("*", undefined, `${"*?".repeat(12)}x`))).toContain("every AWS account");
+  }, 2000);
+});
+
+it.each([
+  ["A", "203.0.113.10", "it leads to 203.0.113.10. Next, check each public address"],
+  ["AAAA", "2600:1f14::7", "it leads to 2600:1f14::7. Next, check each public address"],
+  ["HTTPS", "1 . alpn=h2", "it leads to www.example.com. Next"],
+  ["HTTPS", "0 .", "its target is a dot"],
+  ["CNAME", "example.us-east-1.elasticbeanstalk.com", "or without one its instance with the kind ec2-instance"],
+])("says where a record of the type %s leads", async (Type, Value, text) => {
+  const { result } = await stubbed("dns-record", records({ Name: "www.example.com.", Type, ResourceRecords: [{ Value }] }), "www.example.com");
+  expect(result.paths[0].steps[0].detail).toContain(text);
+});
+
+describe("endpoints of a service", () => {
+  const answerOf = (kind: string, name: string) => {
+    const { id, open, rows } = SERVICE.find((c) => c.kind === kind)!;
+    const [, changes] = rows.find((r) => r[0] === name)!;
+    return stubbed(kind as "opensearch", { ...open, ...changes }, id);
+  };
+
+  it("names ten open methods, those for browsers last, and counts the rest", async () => {
+    const { id, open } = SERVICE.find((c) => c.kind === "api-gateway")!;
+    const paths = Array.from({ length: 11 }, (_, i) => [`/path-${i}`, { OPTIONS: { authorizationType: "NONE" }, GET: { authorizationType: "NONE" } }]);
+    const { result } = await stubbed("api-gateway", { ...open, GetDeployment: () => ({ apiSummary: Object.fromEntries(paths) }) }, id);
+    expect(result.access?.reason).toContain("GET /path-0, GET /path-1,");
+    expect(result.access?.reason).toContain("GET /path-9, and 12 more");
+    expect(result.access?.reason).not.toContain("only OPTIONS");
+  });
+
+  it.each([
+    ["api-gateway", "with an API key only", "weak"],
+    ["api-gateway", "with an open method that only browsers call first", "only OPTIONS methods"],
+    ["api-gateway", "behind a custom domain name only", "that lead here: api.example.com"],
+    ["api-gateway", "with the default endpoint off and routing rules", "routing rules of api.example.com"],
+    ["api-gateway", "with the default endpoint off, and mappings that can't be read", "/domainnames/{name}/apimappings: AccessDeniedException"],
+    ["api-gateway", "whose stages can't be read", "apigateway:GET on /restapis/{id}/stages: AccessDeniedException"],
+    ["opensearch", "collection with public Dashboards only", "OpenSearch Dashboards of the collection"],
+    ["cloudfront-distribution", "with signed URLs on some behaviors", "/a/*"],
+    ["cloudfront-distribution", "with tenants", "distribution tenants"],
+  ])("says for %s %s: %s %s", async (kind, name, text) => {
+    expect(JSON.stringify((await answerOf(kind, name)).result)).toContain(text);
+  });
+
+  it("names a web ACL, a geo restriction, and an S3 origin without origin access control", async () => {
+    const config = {
+      Enabled: true,
+      DefaultCacheBehavior: { TargetOriginId: "a" },
+      WebACLId: "arn:aws:wafv2:us-east-1:111122223333:global/webacl/example-acl/0",
+      Restrictions: { GeoRestriction: { RestrictionType: "whitelist", Items: ["SE", "NO"] } },
+      Origins: {
+        Items: [
+          { Id: "a", DomainName: "plain.s3.amazonaws.com", S3OriginConfig: { OriginAccessIdentity: "" }, OriginAccessControlId: "" },
+          { Id: "b", DomainName: "older.s3.amazonaws.com", S3OriginConfig: { OriginAccessIdentity: "origin-access-identity/cloudfront/EXAMPLE" } },
+        ],
+      },
+    };
+    const { result, calls } = await stubbed("cloudfront-distribution", { GetDistribution: () => ({ Distribution: { DistributionConfig: config } }) }, "EEXAMPLE");
+    const { detail } = result.paths[0].steps[0];
+    for (const text of ["web ACL example-acl", "allows only SE, NO", "S3 origins without origin access control or an origin access identity: plain.s3.amazonaws.com"]) expect(detail).toContain(text);
+    expect(detail).not.toContain("older");
+    expect([result.eventsRegion, calls[0].region]).toEqual(["us-east-1", "us-east-1"]);
+  });
+
+  it("asks for up to 500 REST APIs at a time", async () => {
+    const { id, open } = SERVICE.find((c) => c.kind === "api-gateway")!;
+    const { calls } = await stubbed("api-gateway", open, id);
+    expect(calls.find((c) => c.command === "GetRestApis")?.input.limit).toBe(500);
+  });
+
+  it("reads mappings ten at a time, up to the first domain name without a client certificate", async () => {
+    const { id, open } = SERVICE.find((c) => c.kind === "api-gateway")!;
+    const Items = Array.from({ length: 40 }, (_, n) => ({ DomainName: `${n}.example.com`, ...(n === 3 ? { MutualTlsAuthentication: { TruststoreUri: "s3://example/a.pem" } } : {}) }));
+    let [running, most] = [0, 0];
+    const GetApiMappings = async (i: Input) => {
+      most = Math.max(most, ++running);
+      await new Promise((done) => setTimeout(done));
+      running--;
+      return { Items: /^(3|12)\./.test(String(i.DomainName)) ? [{ ApiId: id }] : [] };
+    };
+    const GetRestApis = () => ({ items: [{ id, disableExecuteApiEndpoint: true }] });
+    const { result, calls } = await stubbed("api-gateway", { ...open, GetRestApis, GetDomainNames: () => ({ Items }), GetApiMappings }, id);
+    expect(result.access?.who).toBe("anyone");
+    expect(most).toBe(10);
+    expect(calls.filter((c) => c.command === "GetApiMappings")).toHaveLength(20);
+  });
+
+  it("asks for a domain in the Region of its ARN, and for none of another account", async () => {
+    const { open } = SERVICE.find((c) => c.kind === "opensearch")!;
+    const { result, calls } = await stubbed("opensearch", open, "arn:aws:es:eu-west-1:111122223333:domain/logs");
+    expect(calls.find((c) => c.command === "DescribeDomain")?.region).toBe("eu-west-1");
+    expect(result.eventsRegion).toBe("eu-west-1");
+    const { result: other, calls: none } = await stubbed("opensearch", {}, `arn:aws:es:us-east-1:${OTHER}:domain/logs`);
+    expect(other.verdict).toBe(UNKNOWN);
+    expect(none.map((c) => c.command)).toEqual(["GetCallerIdentity"]);
+  });
+
+  it("asks only for a domain when the ID says so", async () => {
+    const { open } = SERVICE.find((c) => c.kind === "opensearch")!;
+    const { calls } = await stubbed("opensearch", open, "domain/logs");
+    expect(calls.map((c) => c.command)).not.toContain("BatchGetCollection");
+    expect(calls[0].input).toEqual({ DomainName: "logs" });
+  });
+
+  it("asks only the service in the ARN", async () => {
+    const { open } = SERVICE.find((c) => c.kind === "opensearch")!;
+    const { calls } = await stubbed("opensearch", open, "arn:aws:es:us-east-1:111122223333:domain/logs");
+    expect(new Set(calls.map((c) => c.command))).toEqual(new Set(["DescribeDomain", "GetCallerIdentity"]));
+    const { calls: serverless } = await stubbed("opensearch", open, "arn:aws:aoss:us-east-1:111122223333:collection/example0");
+    expect(serverless.filter((c) => c.service !== "STS").map((c) => c.input)).toEqual([{ ids: ["example0"] }]);
+  });
+
+  it("asks for no domain when the name is too long for one", async () => {
+    const { open } = SERVICE.find((c) => c.kind === "opensearch")!;
+    const { calls } = await stubbed("opensearch", open, "example-with-more-than-28-letters");
+    expect(calls.map((c) => c.command)).toEqual(["BatchGetCollection"]);
+  });
+
+  it.each([
+    ["cloudfront-distribution", "example.cloudfront.net", "the distribution ID or the ARN"],
+    ["app-runner-service", "example", "the ARN of the service"],
+  ] as const)("makes no call for %s %s, and says that it needs %s", async (kind, id, needed) => {
+    const { result, calls } = await stubbed(kind, {}, id);
+    expect(calls).toEqual([]);
+    expect(result.verdict).toBe(UNKNOWN);
+    expect(result.notRead[0].reason).toContain(needed);
   });
 });
