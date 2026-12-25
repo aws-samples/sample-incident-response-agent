@@ -180,12 +180,23 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       title: "Query resource / identity state",
       description:
         "Query current resource and identity state. kinds: iam-users, iam-access-keys " +
-        "(requires selector=username), iam-roles, ec2-instances, s3-buckets. Read-only.",
+        "(requires selector=username), iam-roles, ec2-instances, s3-buckets, eks-clusters " +
+        "(endpoint access, log settings), eks-access-entries and eks-pod-identity-associations " +
+        "(both require selector=cluster name). Read-only.",
       inputSchema: {
         kind: z
-          .enum(["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"])
+          .enum([
+            "iam-users",
+            "iam-access-keys",
+            "iam-roles",
+            "ec2-instances",
+            "s3-buckets",
+            "eks-clusters",
+            "eks-access-entries",
+            "eks-pod-identity-associations",
+          ])
           .describe("Resource family to query"),
-        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
+        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys, cluster name for the eks kinds)"),
         region: z.string().optional().describe("Not used yet. Live EC2 results come from the server's configured AWS_REGION"),
       },
       annotations: READ_ONLY_TOOL,
@@ -197,7 +208,19 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         region?: string;
       };
       const records = await backend.queryState(kind, selector, region);
-      return json({ ...(await source(backend)), kind, count: records.length, records });
+      const base = { ...(await source(backend)), kind, count: records.length };
+      if (!kind.startsWith("eks-")) return json({ ...base, records });
+      const notes = [
+        records.length
+          ? ""
+          : "No record was found. Check the name and the Region. An evidence bundle may not contain this kind.",
+        kind === "eks-access-entries"
+          ? "Only access entries are listed. The aws-auth ConfigMap, if authenticationMode includes CONFIG_MAP, and an " +
+            "OIDC identity provider of the cluster can admit more users."
+          : "",
+      ];
+      const note = notes.filter(Boolean).join(" ");
+      return json({ ...base, ...(note ? { note } : {}), records });
     },
   );
 

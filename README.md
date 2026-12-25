@@ -55,7 +55,8 @@ severity, root cause, visibility gaps, and prioritized remediation.
 - **Investigation tools** (`tools/`): an MCP server with eight read-only tools:
   - `evidence_search`: search CloudTrail events
   - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
-  - `query_state`: list IAM users, access keys, and roles, EC2 instances, and S3 buckets
+  - `query_state`: list IAM users, access keys, and roles, EC2 instances, S3 buckets, and Amazon EKS
+    clusters with their access entries and pod identity associations
   - `list_findings`: list Amazon GuardDuty findings
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs

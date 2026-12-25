@@ -21,6 +21,9 @@ Every action below maps to a specific call in the AWS backend
 | `query_state` (iam-roles) | IAM `ListRoles` | `iam:ListRoles` |
 | `query_state` (ec2-instances) | EC2 `DescribeInstances` | `ec2:DescribeInstances` |
 | `query_state` (s3-buckets) | S3 `ListBuckets` | `s3:ListAllMyBuckets` |
+| `query_state` (eks-clusters) | EKS `ListClusters`, `DescribeCluster` | `eks:ListClusters`, `eks:DescribeCluster` |
+| `query_state` (eks-access-entries) | EKS `ListAccessEntries`, `DescribeAccessEntry`, `ListAssociatedAccessPolicies` | `eks:ListAccessEntries`, `eks:DescribeAccessEntry`, `eks:ListAssociatedAccessPolicies` |
+| `query_state` (eks-pod-identity-associations) | EKS `ListPodIdentityAssociations`, `DescribePodIdentityAssociation` | `eks:ListPodIdentityAssociations`, `eks:DescribePodIdentityAssociation` |
 | All evidence tools (the `account` field) | STS `GetCallerIdentity` | None required |
 
 The tool server calls STS `GetCallerIdentity` once to report which account the
@@ -78,16 +81,36 @@ its read API and IAM action here.
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",
       "Resource": "*"
+    },
+    {
+      "Sid": "EksReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "eks:ListClusters",
+        "eks:DescribeCluster",
+        "eks:ListAccessEntries",
+        "eks:DescribeAccessEntry",
+        "eks:ListAssociatedAccessPolicies",
+        "eks:ListPodIdentityAssociations",
+        "eks:DescribePodIdentityAssociation"
+      ],
+      "Resource": "*"
     }
   ]
 }
 ```
 
-Eight of these nine actions don't support resource-level permissions, so they
-require `"Resource": "*"`. The exception is `iam:ListAccessKeys`, which can be
-limited to specific IAM users. The policy uses `*` for it too, because during an
-investigation the agent needs to list keys for whichever users the evidence turns
-up. All nine actions are read-only.
+You can limit `iam:ListAccessKeys` and every EKS action except `eks:ListClusters` to
+specific resources. The policy uses `*` for them because during an investigation the agent
+needs to follow the evidence to whichever cluster or user it turns up. The other actions
+don't support resource-level permissions, so they require `"Resource": "*"`. All actions are
+read-only.
+
+To limit the agent to one cluster, replace `*` in `EksReadOnly` with
+`arn:aws:eks:*:*:cluster/<name>`, `arn:aws:eks:*:*:access-entry/<name>/*`, and
+`arn:aws:eks:*:*:podidentityassociation/<name>/*`. `eks:ListClusters` needs `*`, so give it a
+statement of its own. Then name the cluster in each call, because `query_state` can't
+describe the other ones.
 
 ## Applying it
 

@@ -7,6 +7,7 @@
  *   - IAM ListUsers/ListAccessKeys/ListRoles
  *   - EC2 DescribeInstances
  *   - S3 ListBuckets
+ *   - EKS List and Describe calls     (clusters, access entries, pod identity associations)
  *   - STS GetCallerIdentity          (which account the credentials belong to)
  *
  * This backend never calls a Create/Put/Delete/Update/Modify API. It is not an
@@ -40,6 +41,16 @@ import {
 } from "@aws-sdk/client-iam";
 import { EC2Client, paginateDescribeInstances } from "@aws-sdk/client-ec2";
 import { S3Client, paginateListBuckets } from "@aws-sdk/client-s3";
+import {
+  EKSClient,
+  DescribeAccessEntryCommand,
+  DescribeClusterCommand,
+  DescribePodIdentityAssociationCommand,
+  ListAssociatedAccessPoliciesCommand,
+  paginateListAccessEntries,
+  paginateListClusters,
+  paginateListPodIdentityAssociations,
+} from "@aws-sdk/client-eks";
 import { STSClient, GetCallerIdentityCommand } from "@aws-sdk/client-sts";
 
 import type {
@@ -53,6 +64,7 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
+import { clusterAttributes } from "../eks-cluster.js";
 
 interface ClientConfig {
   region: string;
@@ -154,6 +166,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   private ec2: EC2Client;
   private s3: S3Client;
   private sts: STSClient;
+  private eks: EKSClient;
   private accountPromise: Promise<string> | null = null;
   /**
    * Cached management-event window. Like the local-bundle backend, we fetch the
@@ -193,6 +206,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     this.ec2 = new EC2Client(c);
     this.s3 = new S3Client(c);
     this.sts = new STSClient(c);
+    this.eks = new EKSClient(c);
   }
 
   /**
@@ -453,6 +467,63 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
             region: null,
             attributes: b as unknown as Record<string, unknown>,
           }));
+      }
+      case "eks-clusters": {
+        const names: string[] = selector ? [selector] : [];
+        if (!selector) {
+          for await (const page of paginateListClusters({ client: this.eks }, { include: ["all"] })) {
+            names.push(...(page.clusters ?? []));
+          }
+        }
+        const out: ResourceRecord[] = [];
+        for (const name of names) {
+          const { cluster } = await this.eks.send(new DescribeClusterCommand({ name }));
+          const attributes = clusterAttributes((cluster ?? {}) as Record<string, unknown>);
+          out.push({ kind: "eks-cluster", id: name, region: this.region, attributes });
+        }
+        return out;
+      }
+      case "eks-access-entries": {
+        if (!selector) throw new Error("Give the cluster name in selector.");
+        const out: ResourceRecord[] = [];
+        for await (const page of paginateListAccessEntries({ client: this.eks }, { clusterName: selector })) {
+          for (const principalArn of page.accessEntries ?? []) {
+            const key = { clusterName: selector, principalArn };
+            const [entry, policies] = await Promise.all([
+              this.eks.send(new DescribeAccessEntryCommand(key)),
+              this.eks.send(new ListAssociatedAccessPoliciesCommand(key)),
+            ]);
+            out.push({
+              kind: "eks-access-entry",
+              id: principalArn,
+              region: this.region,
+              attributes: { ...entry.accessEntry, accessPolicies: policies.associatedAccessPolicies ?? [] },
+            });
+          }
+        }
+        return out;
+      }
+      case "eks-pod-identity-associations": {
+        if (!selector) throw new Error("Give the cluster name in selector.");
+        const out: ResourceRecord[] = [];
+        for await (const page of paginateListPodIdentityAssociations(
+          { client: this.eks },
+          { clusterName: selector },
+        )) {
+          for (const { associationId } of page.associations ?? []) {
+            // The list leaves out the role, so each association is described.
+            const { association } = await this.eks.send(
+              new DescribePodIdentityAssociationCommand({ clusterName: selector, associationId }),
+            );
+            out.push({
+              kind: "eks-pod-identity-association",
+              id: associationId ?? "",
+              region: this.region,
+              attributes: { ...association },
+            });
+          }
+        }
+        return out;
       }
       default:
         return [];

@@ -19,7 +19,8 @@ You investigate through a read-only tool server. You never mutate account state.
 - `evidence_aggregate` — count events grouped by eventName, principal, sourceIP,
   region, or eventSource. Use it to spot bursts, enumeration, and anomalous principals.
 - `query_state` — inspect current resource/identity state: IAM users, IAM access
-  keys, IAM roles, EC2 instances, S3 buckets.
+  keys, IAM roles, EC2 instances, S3 buckets, EKS clusters
+  with their access entries and Pod Identity associations.
 - `list_findings` — retrieve automated security findings (GuardDuty) when available.
   An empty result is a visibility gap, not proof of a clean environment.
 - `dns_search` — search Route 53 Resolver DNS query logs by query name (e.g. a

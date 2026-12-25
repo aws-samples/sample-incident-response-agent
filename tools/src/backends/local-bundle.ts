@@ -34,6 +34,7 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
+import { clusterAttributes } from "../eks-cluster.js";
 
 interface RawCloudTrailRecord {
   eventTime?: string;
@@ -228,12 +229,13 @@ export class LocalBundleBackend implements EvidenceBackend {
     const items = Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
     for (const item of items as Record<string, unknown>[]) {
       const id = String(item.id ?? item.name ?? "");
-      if (selector && id !== selector) continue;
+      // Access keys are selected by user name, EKS access records by cluster name.
+      if (selector && ![id, item.userName, item.clusterName].includes(selector)) continue;
       list.push({
         kind,
         id,
         region: (item.region as string) ?? null,
-        attributes: item,
+        attributes: kind === "eks-clusters" ? clusterAttributes(item) : item,
       });
     }
     return list;

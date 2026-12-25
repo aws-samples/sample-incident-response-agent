@@ -198,7 +198,9 @@ export interface EvidenceBackend {
   /**
    * Query resource/identity state. `kind` selects the resource family:
    * "iam-users" | "iam-access-keys" | "iam-roles" |
-   * "s3-buckets" | "ec2-instances". `selector` is an optional id/name.
+   * "s3-buckets" | "ec2-instances" | "eks-clusters" | "eks-access-entries" |
+   * "eks-pod-identity-associations". `selector` is an optional id/name; for the last
+   * two it is the cluster name.
    */
   queryState(kind: string, selector?: string, region?: string): Promise<ResourceRecord[]>;
 }
