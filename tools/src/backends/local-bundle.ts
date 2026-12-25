@@ -48,7 +48,7 @@ import {
   normalizeEksAudit,
   type AuditLogChange,
 } from "../eks-audit.js";
-import type { ExposureFacts, ExposureKind } from "../exposure.js";
+import type { ExposureFacts, ExposureKind, ListedFacts } from "../exposure.js";
 
 interface RawCloudTrailRecord {
   eventTime?: string;
@@ -321,6 +321,15 @@ export class LocalBundleBackend implements EvidenceBackend {
       endpoint: { value: { publicAccess: vpc.endpointPublicAccess, cidrs: vpc.publicAccessCidrs } },
       loadBalancers: { notRead: { call: "load balancers of the cluster", reason: "not in the evidence bundle" } },
     };
+  }
+
+  async allExposureFacts(kind: ExposureKind): Promise<ListedFacts | null> {
+    if (kind !== "eks-endpoint") return null;
+    const ids = (await this.queryState("eks-clusters")).map((c) => c.id);
+    // A bundle without clusters doesn't mean that the account has none.
+    if (!ids.length) return null;
+    const checked = await Promise.all(ids.map((id) => this.exposureFacts(kind, id)));
+    return { total: ids.length, checked: checked.filter((f) => f !== null), notReached: ids.filter((_, i) => !checked[i]), missing: [] };
   }
 
   private eksAudit: EksAuditEvent[] | null = null;

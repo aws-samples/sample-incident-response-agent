@@ -9,7 +9,7 @@
  * All backends are READ-ONLY. No method mutates AWS state or local data.
  */
 
-import type { ExposureFacts, ExposureKind } from "./exposure.js";
+import type { ExposureFacts, ExposureKind, ListedFacts } from "./exposure.js";
 
 /** A normalized CloudTrail event (management or data). */
 export interface CloudTrailEvent {
@@ -307,6 +307,11 @@ export interface EvidenceBackend {
    * from the internet. Resolves to null when the backend holds no facts for it.
    */
   exposureFacts?(kind: ExposureKind, id: string): Promise<ExposureFacts | null>;
+  /**
+   * The same facts for all resources of a kind, starting after the ID in `after`. Stops at a limit
+   * of resources or at the time limit.
+   */
+  allExposureFacts?(kind: ExposureKind, after?: string): Promise<ListedFacts | null>;
 
   /**
    * Query resource/identity state. `kind` selects the resource family:

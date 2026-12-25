@@ -100,6 +100,10 @@ environment. Known limits:
   read a log group of the Essentials (formerly Infrequent Access) log class. A person can
   search it with CloudWatch Logs Insights. The tool returns named fields and leaves out
   request bodies, because these can hold environment variable values and tokens.
+- **Exposure settings** (`exposure_check`) — read at the time of the call, so they can differ
+  from the settings during the incident. Without an ID, a call checks up to 200 resources in
+  the configured region, or buckets in all regions, and stops after 40 seconds. The answer
+  lists what it did not check. The offline bundle has the settings of EKS endpoints only.
 - **Automated findings** (`list_findings`) — empty if no GuardDuty detector is
   enabled. In live mode it returns up to 50 findings per detector in the configured
   region.

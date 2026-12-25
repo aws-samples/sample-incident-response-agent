@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 import { AuditLogUnreadable } from "./eks-audit.js";
 import { EXPOSURE_KINDS } from "./exposure-kinds.js";
-import { judgeExposure, type ExposureKind } from "./exposure.js";
+import { judgeAll, judgeExposure, type ExposureKind } from "./exposure.js";
 import {
   NO_MAPPING,
   techniquesForEvent,
@@ -453,7 +453,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Check whether a resource can be reached from the internet, who can use it then, and who data is " +
         "shared with. Returns a verdict, each step of the path and what it lets in, any reads that failed, " +
         "and what the tool doesn't check. The verdict describes the configuration at `readAt`, not at " +
-        "the time of the incident. In an evidence bundle, that is the time of the export. To date a change, count " +
+        "the time of the incident. In an evidence bundle, that is the time of the export. An answer " +
+        "without an ID has short rows, and a check with the ID has the steps. To date a change, count " +
         "the events by eventName with evidence_aggregate, and search each name that is also in " +
         "`changeEvents` with evidence_search. Set `since` in both to a time before the incident, and no " +
         "filter besides eventName and the time. If the answer names an `eventsRegion`, the events are " +
@@ -470,17 +471,23 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         id: z
           .string()
           .min(1)
+          .optional()
           .describe(
             "Name or ID. An ARN for resource-policy, msk-cluster, app-runner-service, and global-accelerator. " +
-              "The full name for dns-record.",
+              "The full name for dns-record. Without it, the tool checks up to 200 resources of the kind in the Region, and buckets of all Regions",
           ),
+        after: z.string().min(1).optional().describe("Without an ID only: the `next` of the answer before, to go on with the resources behind it"),
       },
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const { kind, id } = args as { kind: ExposureKind; id: string };
+      const { kind, id, after } = args as { kind: ExposureKind; id?: string; after?: string };
       const base = { ...(await source(backend)), kind, id };
-      const facts = (await backend.exposureFacts?.(kind, id)) ?? null;
+      if (!id) {
+        const all = await backend.allExposureFacts?.(kind, after);
+        if (all) return json({ ...base, available: true, ...judgeAll(kind, all) });
+      }
+      const facts = (id && (await backend.exposureFacts?.(kind, id))) || null;
       if (!facts) {
         return json({
           ...base,
