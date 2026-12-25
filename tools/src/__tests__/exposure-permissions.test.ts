@@ -12,6 +12,7 @@ const PREFIX: Record<string, string> = {
   "Elastic Load Balancing v2": "elasticloadbalancing",
   RDS: "rds",
   S3: "s3",
+  Lambda: "lambda",
   Redshift: "redshift",
   "Redshift Serverless": "redshift-serverless",
   Kafka: "kafka",
@@ -19,7 +20,14 @@ const PREFIX: Record<string, string> = {
   WAFV2: "wafv2",
   AccessAnalyzer: "access-analyzer",
   SSM: "ssm",
+  OpenSearch: "es",
+  OpenSearchServerless: "aoss",
   CloudFront: "cloudfront",
+  AppRunner: "apprunner",
+  "Global Accelerator": "globalaccelerator",
+  Lightsail: "lightsail",
+  Transfer: "transfer",
+  "Route 53": "route53",
 };
 /** Calls whose action has another name, or that need more than one. */
 const ACTIONS: Record<string, string[]> = {
@@ -30,6 +38,7 @@ const ACTIONS: Record<string, string[]> = {
 
 const actionsFor = ({ service, command }: Call): string[] => {
   if (service === "STS") return [];
+  if (/^api ?gateway/i.test(service)) return ["apigateway:GET"];
   return ACTIONS[`${service} ${command}`] ?? [`${PREFIX[service] ?? service}:${command}`];
 };
 
@@ -78,6 +87,12 @@ describe("the permissions of exposure_check", async () => {
     expect(all.filter((a) => !allowed.includes(a))).toEqual([]);
     const own = Statement.filter((s) => s.Sid.startsWith("Exposure")).flatMap((s) => s.Action);
     expect(own.filter((a) => !all.includes(a))).toEqual([]);
+  });
+
+  it("keep the values of API keys closed", () => {
+    const paths = Statement.filter((s) => [s.Action].flat().some((a) => /^(apigateway:|\*)/.test(a))).flatMap((s) => s.Resource);
+    expect(paths.length).toBeGreaterThan(0);
+    for (const p of paths) expect(p).toMatch(/^arn:aws:apigateway:\*::\/(restapis|apis|domainnames)(\/\*\/[a-z]+(\/\*)?)?$/);
   });
 
   it("stand in the document as they stand in the policy file", () => {

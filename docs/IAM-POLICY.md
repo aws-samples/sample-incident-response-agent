@@ -42,13 +42,11 @@ its read API and IAM action here.
 
 ## What `exposure_check` needs for each kind
 
-The calls are in the files `tools/src/backends/aws-exposure*.ts`. Each kind of resource needs
-the actions in its row. The policy below has one statement for each group of kinds, and you can
-leave out the ones that you don't use. `ExposureNetwork` is also for databases. When a missing
-action could change the answer, the answer names it. The verdict is then `unknown` or the more
-open one. Without the actions for AWS WAF, a load balancer can show as `reachable from any
-address` although its web ACL lets in only listed ranges. All other kinds and tools go on
-working.
+The policy below has one statement for each group of kinds, and you can leave out the ones that
+you don't use. `ExposureNetwork` is also for databases and Transfer Family servers. When a
+missing action could change the answer, the answer names it. The verdict is then `unknown` or the
+more open one. Without the actions for AWS WAF, a load balancer can show as `reachable from any
+address` although its web ACL lets in only listed ranges.
 
 | Kind | IAM actions | Purpose |
 |------|-------------|-------------------|
@@ -67,14 +65,38 @@ working.
 | `rds-snapshot` | `rds:DescribeDBSnapshotAttributes`, `rds:DescribeDBClusterSnapshotAttributes` | Who can restore the snapshot of an instance or a cluster |
 | `ssm-document` | `ssm:DescribeDocumentPermission`, `ssm:GetResourcePolicies`, `ssm:GetServiceSetting` | Who can use the document, also when AWS RAM shares it, and the block of the account |
 | `resource-policy` | `access-analyzer:ListAnalyzers`, `access-analyzer:ListFindings`, `access-analyzer:GetAnalyzedResource` | Findings of an external access analyzer, and proof that it analyzed the resource |
+| `lambda-function` | `lambda:ListFunctionUrlConfigs`, `lambda:GetPolicy` | Function URLs, and who can call them |
+| `api-gateway` | `apigateway:GET` | Type, stages, methods, and custom domain names, on the paths below |
+| `opensearch` | `es:DescribeDomain`, `aoss:BatchGetCollection`, `aoss:ListSecurityPolicies`, `aoss:GetSecurityPolicy` | VPC and access settings of a domain. Network policies of a Serverless collection |
+| `cloudfront-distribution` | `cloudfront:GetDistribution` | On or off, signed URLs, web ACL, and origins |
+| `app-runner-service` | `apprunner:DescribeService` | Whether the ingress is public, and the state |
+| `global-accelerator` | `globalaccelerator:DescribeAccelerator`, `globalaccelerator:ListListeners`, `globalaccelerator:ListEndpointGroups` | On or off, ports, and what stands behind it |
+| `lightsail` | `lightsail:GetInstance`, `lightsail:GetRelationalDatabase` | Address and firewall of an instance. The public mode of a database |
+| `transfer-server` | `transfer:DescribeServer`, `ec2:DescribeVpcEndpoints`, and those of the network path | The endpoint type, and the security groups of an endpoint in a VPC |
+| `client-vpn-endpoint` | `ec2:DescribeClientVpnEndpoints` | State, port, and sign-in methods |
+| `dns-record` | `route53:ListHostedZonesByName`, `route53:ListResourceRecordSets` | The record in a public zone, and where it leads |
 
-Some answers of AWS hold values that can be secret: match strings (`wafv2:GetWebACLForResource`,
-`wafv2:GetWebACL`, `wafv2:GetRuleGroup`). The tool drops them, but whoever has the role can read
-them.
+Most actions have the name of the API call. The exceptions:
+
+- `apigateway:GET`: all reads of API Gateway
+- `s3:ListAllMyBuckets`: `ListBuckets`
+- `s3:GetBucketPublicAccessBlock` and `s3:GetAccountPublicAccessBlock`: `GetPublicAccessBlock`
+- `wafv2:GetWebACL` and `elasticloadbalancing:GetLoadBalancerWebACL`: `GetWebACLForResource`
+  needs them too
+
+Some answers of AWS hold values that can be secret: stage variables (API Gateway), environment
+variables (`apprunner:DescribeService`), custom headers (`cloudfront:GetDistribution`), match
+strings (`wafv2:GetWebACLForResource`, `wafv2:GetWebACL`, `wafv2:GetRuleGroup`), and TXT records
+(`route53:ListResourceRecordSets`). The tool drops them, but whoever has the role can read them.
+
+`apigateway:GET` covers most reads of API Gateway, and API keys with their values are among
+them. So the policy names only the paths that the tool reads.
 
 In December 2026, the AWS managed policy `SecurityAudit` had all of these actions except
 `elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`,
-`redshift-serverless:GetWorkgroup`, and `ssm:GetResourcePolicies`.
+`redshift-serverless:GetWorkgroup`, `ssm:GetResourcePolicies`, `aoss:BatchGetCollection`,
+`aoss:ListSecurityPolicies`, `aoss:GetSecurityPolicy`, `lightsail:GetInstance`, and
+`lightsail:GetRelationalDatabase`.
 
 ## The policy
 
@@ -187,6 +209,46 @@ In December 2026, the AWS managed policy `SecurityAudit` had all of these action
         "ssm:GetServiceSetting"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "ExposureServices",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:BatchGetCollection",
+        "aoss:GetSecurityPolicy",
+        "aoss:ListSecurityPolicies",
+        "apprunner:DescribeService",
+        "cloudfront:GetDistribution",
+        "ec2:DescribeClientVpnEndpoints",
+        "ec2:DescribeVpcEndpoints",
+        "es:DescribeDomain",
+        "globalaccelerator:DescribeAccelerator",
+        "globalaccelerator:ListEndpointGroups",
+        "globalaccelerator:ListListeners",
+        "lambda:GetPolicy",
+        "lambda:ListFunctionUrlConfigs",
+        "lightsail:GetInstance",
+        "lightsail:GetRelationalDatabase",
+        "route53:ListHostedZonesByName",
+        "route53:ListResourceRecordSets",
+        "transfer:DescribeServer"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureApiGateway",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:*::/restapis",
+        "arn:aws:apigateway:*::/restapis/*/stages",
+        "arn:aws:apigateway:*::/restapis/*/deployments/*",
+        "arn:aws:apigateway:*::/apis",
+        "arn:aws:apigateway:*::/apis/*/stages",
+        "arn:aws:apigateway:*::/apis/*/routes",
+        "arn:aws:apigateway:*::/domainnames",
+        "arn:aws:apigateway:*::/domainnames/*/apimappings"
+      ]
     },
     {
       "Sid": "S3ListBuckets",

@@ -68,8 +68,8 @@ for an explicit choice.
 ## Safety model
 
 - **Read-only API calls.** The `aws-readonly` backend imports only read
-  API commands (`LookupEvents`, `FilterLogEvents`, `Describe*`, `List*`, `Get*`, and STS
-  `GetCallerIdentity`). It has no code path that changes account state. The
+  API commands (`LookupEvents`, `FilterLogEvents`, `BatchGetCollection`, `Describe*`, `List*`,
+  `Get*`, and STS `GetCallerIdentity`). It has no code path that changes account state. The
   enforcement boundary is IAM: use the least-privilege read-only policy in
   [IAM-POLICY.md](./IAM-POLICY.md).
 - **Analyst in the loop.** The agent recommends remediation and drafts assessments;

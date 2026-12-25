@@ -23,6 +23,16 @@ const READERS: Record<ExposureKind, () => Promise<Reader>> = {
   "rds-snapshot": async () => (await import("./aws-exposure-data.js")).dbSnapshotFacts,
   "ssm-document": async () => (await import("./aws-exposure-data.js")).documentFacts,
   "resource-policy": async () => (await import("./aws-exposure-policy.js")).policyFacts,
+  "lambda-function": async () => (await import("./aws-exposure-service.js")).functionFacts,
+  "api-gateway": async () => (await import("./aws-exposure-api.js")).apiFacts,
+  opensearch: async () => (await import("./aws-exposure-service.js")).openSearchFacts,
+  "cloudfront-distribution": async () => (await import("./aws-exposure-service.js")).distributionFacts,
+  "app-runner-service": async () => (await import("./aws-exposure-service.js")).appRunnerFacts,
+  "global-accelerator": async () => (await import("./aws-exposure-edge.js")).acceleratorFacts,
+  lightsail: async () => (await import("./aws-exposure-edge.js")).lightsailFacts,
+  "transfer-server": async () => (await import("./aws-exposure-edge.js")).transferFacts,
+  "client-vpn-endpoint": async () => (await import("./aws-exposure-edge.js")).clientVpnFacts,
+  "dns-record": async () => (await import("./aws-exposure-edge.js")).recordFacts,
 };
 
 export async function readExposureFacts(clients: Clients, kind: ExposureKind, id: string): Promise<ExposureFacts> {

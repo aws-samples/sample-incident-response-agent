@@ -59,8 +59,10 @@ export const firstTen = (names: string[]) => names.slice(0, 10).join(", ") + (na
 export const familiesOf = (type: string | undefined): (4 | 6)[] => (/^ipv4$/i.test(type ?? "") ? [4] : /^ipv6$/i.test(type ?? "") ? [6] : [4, 6]);
 
 /** The Region where a global service takes calls and records events, by partition, as AWS pages name it. */
-const GLOBAL_REGIONS: Record<"Amazon CloudFront", { [partition: string]: string | undefined }> = {
+const GLOBAL_REGIONS: Record<"Amazon CloudFront" | "Amazon Route 53" | "AWS Global Accelerator", { [partition: string]: string | undefined }> = {
   "Amazon CloudFront": { aws: "us-east-1", china: "cn-northwest-1" },
+  "Amazon Route 53": { aws: "us-east-1", china: "cn-northwest-1", govCloud: "us-gov-west-1" },
+  "AWS Global Accelerator": { aws: "us-west-2" },
 };
 export function globalRegion(service: keyof typeof GLOBAL_REGIONS, region: string): Fact<string> {
   const partition = /^cn-/.test(region) ? "china" : /^us-gov-/.test(region) ? "govCloud" : /^[a-z]{2}-[a-z]+-\d+$/.test(region) ? "aws" : "";
