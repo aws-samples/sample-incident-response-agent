@@ -12,6 +12,11 @@ const READERS: Record<ExposureKind, () => Promise<Reader>> = {
   "eks-endpoint": async () => (await import("./aws-exposure.js")).endpointFacts,
   "load-balancer": async () => (await import("./aws-exposure.js")).loadBalancerFacts,
   "ec2-instance": async () => (await import("./aws-exposure.js")).instanceFacts,
+  "network-interface": async () => (await import("./aws-exposure.js")).interfaceFacts,
+  "rds-instance": async () => (await import("./aws-exposure-database.js")).rdsFacts,
+  redshift: async () => (await import("./aws-exposure-database.js")).redshiftFacts,
+  "msk-cluster": async () => (await import("./aws-exposure-database.js")).mskFacts,
+  "dms-instance": async () => (await import("./aws-exposure-database.js")).dmsFacts,
 };
 
 export async function readExposureFacts(clients: Clients, kind: ExposureKind, id: string): Promise<ExposureFacts> {

@@ -15,6 +15,7 @@ import {
   paginateDescribeRouteTables,
   paginateDescribeSecurityGroups,
   paginateGetManagedPrefixListEntries,
+  type DescribeNetworkInterfacesCommandInput,
   type Filter,
   type IpPermission,
   type NetworkInterface,
@@ -37,7 +38,7 @@ import {
   type Listener,
   type LoadBalancer,
 } from "@aws-sdk/client-elastic-load-balancing-v2";
-import { hasPublicAddress } from "../ip.js";
+import { hasPublicAddress, isPublicAddress } from "../ip.js";
 import { all, byToken, map, NOT_FOUND, notEmpty, notFollowed, read, type Clients } from "./aws-read.js";
 import type {
   AclRule,
@@ -288,6 +289,93 @@ export async function instanceFacts(clients: Clients, id: string): Promise<Parti
     note: note && /^stopp/.test(state) ? note + released : note,
     noPublicAddress: "the instance has no public address",
   };
+}
+
+// --- Network interface -------------------------------------------------------
+
+/** Who an interface belongs to. Its creator can write anything into the description, so only known patterns count. */
+function ownerOf(eni: NetworkInterface): string {
+  const [type, text, instance] = [eni.InterfaceType ?? "interface", eni.Description ?? "", eni.Attachment?.InstanceId];
+  const on = instance ? ` on the EC2 instance ${instance}` : "";
+  if (isNatGateway(eni)) return `the NAT gateway ${/\bnat-\w+/.exec(text)?.[0] ?? "of this subnet"}`;
+  if (isLoadBalancer(eni)) {
+    const [, kind = "classic", name] = /^ELB (?:(app|net|gwy)\/)?([\w-]+)/.exec(text) ?? [];
+    const names: Record<string, string> = { app: "Application", net: "Network", gwy: "Gateway", classic: "Classic" };
+    const which = name ? `the ${names[kind]} Load Balancer ${name}` : "a load balancer that its description does not name";
+    return `${which}. Next, check it with the kind load-balancer, which reads its listeners`;
+  }
+  if (/^(vpc|gateway_load_balancer)_endpoint$/.test(type)) {
+    const endpoint = /^VPC Endpoint Interface (vpce-\w+)$/.exec(text)?.[1];
+    return endpoint ? `the VPC endpoint ${endpoint}` : "a VPC endpoint that its description does not name";
+  }
+  if (type === "lambda") return "AWS Lambda functions that are connected to the VPC";
+  const task = /^arn:aws[\w-]*:ecs:[\w-]+:\d+:attachment\/([0-9a-f-]{32,36})$/.exec(text);
+  if (task) return `an Amazon ECS task${on}, attachment ${task[1]}`;
+  if (/^aws-k8s-branch-eni/i.test(text)) return `an Amazon EKS pod${on}`;
+  if (instance) return `the EC2 instance ${instance}${/^aws-k8s-/i.test(text) ? ", a node whose Amazon EKS pods can use it too" : ""}`;
+  return `an unknown owner. Its type is ${type}, and ${eni.RequesterId ?? "an unknown requester"} created it`;
+}
+
+/** The API reference writes nat_gateway, and the SDK natGateway. */
+const isNatGateway = (eni: NetworkInterface) => /^nat_?gateway$/i.test(eni.InterfaceType ?? "");
+const isLoadBalancer = (eni: NetworkInterface) => eni.RequesterId === "amazon-elb" || /load_balancer$/.test(eni.InterfaceType ?? "");
+
+/** The interface with an ID or a public address. Null for an Elastic IP address that nothing uses. */
+async function findInterface(ec2: EC2Client, id: string): Promise<Fact<NetworkInterface | null>> {
+  const isAllocation = id.startsWith("eipalloc-");
+  if (!id.startsWith("eni-") && !isAllocation && !isPublicAddress(id)) {
+    return notFollowed(id, "it is no interface ID, no public IP address, and no allocation ID of an Elastic IP address");
+  }
+  let input: DescribeNetworkInterfacesCommandInput = { NetworkInterfaceIds: [id] };
+  let refused: { notRead: NotRead } | undefined;
+  if (id.includes(":")) input = { Filters: [{ Name: "ipv6-addresses.ipv6-address", Values: [id] }] };
+  else if (!id.startsWith("eni-")) {
+    const query = isAllocation ? { AllocationIds: [id] } : { Filters: [{ Name: "public-ip", Values: [id] }] };
+    const elastic = await read("ec2:DescribeAddresses", async () => (await ec2.send(new DescribeAddressesCommand(query))).Addresses?.[0]);
+    if ("notRead" in elastic) refused = elastic;
+    const address = "value" in elastic ? elastic.value : undefined;
+    if (address?.NetworkInterfaceId) input = { NetworkInterfaceIds: [address.NetworkInterfaceId] };
+    else if (address?.AssociationId || address?.InstanceId || address?.ServiceManaged) {
+      return notFollowed(`Elastic IP address ${id}`, "it is in use, but the answer names no interface");
+    } else if (address) return { value: null };
+    else if (isAllocation) return refused ?? notFollowed(`Elastic IP address ${id}`, NOT_FOUND);
+    // An address that was assigned automatically is no Elastic IP address.
+    else input = { Filters: [{ Name: "association.public-ip", Values: [id] }] };
+  }
+  const find = (query: DescribeNetworkInterfacesCommandInput) =>
+    read("ec2:DescribeNetworkInterfaces", () => all(paginateDescribeNetworkInterfaces({ client: ec2, pageSize: query.Filters ? 1000 : undefined }, { ...query, ...EVEN_IF_MANAGED }), (p) => p.NetworkInterfaces));
+  let found = await find(input);
+  // The first filter sees only the main address of an interface.
+  if ("value" in found && !found.value.length && input.Filters?.[0].Name === "association.public-ip") {
+    found = await find({ Filters: [{ Name: "addresses.association.public-ip", Values: [id] }] });
+  }
+  if ("notRead" in found) return found;
+  const released = id.includes(":")
+    ? " An address from a prefix of an interface, such as that of an Amazon EKS pod, can't be found this way."
+    : " An address that was assigned automatically is released when its resource stops.";
+  return found.value[0] ? { value: found.value[0] } : (refused ?? notFollowed(`network interface of ${id}`, NOT_FOUND + released));
+}
+
+export async function interfaceFacts(clients: Clients, id: string): Promise<Partial<ExposureFacts>> {
+  const ec2 = clients.get(EC2Client);
+  const found = await findInterface(ec2, id);
+  if ("notRead" in found) return { paths: found };
+  const eni = found.value;
+  const earlier = id.startsWith("eni-") ? "" : " At the time of the incident, the address can have belonged to another resource.";
+  if (!eni) return { note: earlier.trim(), noPublicAddress: "nothing uses this Elastic IP address" };
+  const note = `The interface ${eni.NetworkInterfaceId} belongs to ${ownerOf(eni)}.${earlier}`;
+  if (isNatGateway(eni)) {
+    const detail = "a NAT gateway takes no connection that starts on the internet";
+    return { note, findings: { value: [{ step: "NAT gateway", verdict: "not exposed", detail }] } };
+  }
+  if (eni.InterfaceType === "global_accelerator_managed") {
+    return { note, paths: notFollowed("AWS Global Accelerator", "it sends internet traffic through this interface, and this tool does not follow it") };
+  }
+  const paths = await pathsOfInterface(ec2, eni);
+  if (!paths.length) return { note, noPublicAddress: "the interface has no public address" };
+  if (!isLoadBalancer(eni) || eni.Groups?.length) return { note, paths: { value: paths } };
+  const openings = notFollowed("load balancer", "it has no security group, so its listeners and targets decide. Check it with the kind load-balancer");
+  return { note, paths: { value: paths.map((p) => ({ ...p, openings, filter: "no security group" })) } };
 }
 
 // --- Load balancer -----------------------------------------------------------

@@ -55,6 +55,21 @@
       "Resource": "*"
     },
     {
+      "Sid": "ExposureDatabases",
+      "Effect": "Allow",
+      "Action": [
+        "dms:DescribeReplicationInstances",
+        "kafka:DescribeClusterV2",
+        "rds:DescribeDBClusters",
+        "rds:DescribeDBInstances",
+        "rds:DescribeOptionGroups",
+        "redshift-serverless:GetWorkgroup",
+        "redshift:DescribeClusterSubnetGroups",
+        "redshift:DescribeClusters"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",

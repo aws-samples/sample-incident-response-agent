@@ -28,12 +28,17 @@
   "dependencies": {
     "@aws-sdk/client-cloudtrail": "^3.1158.0",
     "@aws-sdk/client-cloudwatch-logs": "^3.1160.0",
+    "@aws-sdk/client-database-migration-service": "^3.1196.0",
     "@aws-sdk/client-ec2": "^3.1158.0",
     "@aws-sdk/client-eks": "^3.1160.0",
     "@aws-sdk/client-elastic-load-balancing": "^3.1196.0",
     "@aws-sdk/client-elastic-load-balancing-v2": "^3.1196.0",
     "@aws-sdk/client-guardduty": "^3.1158.0",
     "@aws-sdk/client-iam": "^3.1158.0",
+    "@aws-sdk/client-kafka": "^3.1196.0",
+    "@aws-sdk/client-rds": "^3.1196.0",
+    "@aws-sdk/client-redshift": "^3.1196.0",
+    "@aws-sdk/client-redshift-serverless": "^3.1196.0",
     "@aws-sdk/client-s3": "^3.1158.0",
     "@aws-sdk/client-sts": "^3.1160.0",
     "@modelcontextprotocol/sdk": "^1.32.2"

@@ -50,6 +50,9 @@ export async function* byToken<P>(page: (token?: string) => Promise<P>, next: (p
   } while (token);
 }
 
+/** The address families of a setting such as IPV4 or DUAL. A setting that is missing counts as both. */
+export const familiesOf = (type: string | undefined): (4 | 6)[] => (/^ipv4$/i.test(type ?? "") ? [4] : /^ipv6$/i.test(type ?? "") ? [6] : [4, 6]);
+
 interface Sender {
   send(command: never, options?: { abortSignal?: AbortSignal }): unknown;
 }
