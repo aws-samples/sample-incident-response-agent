@@ -189,9 +189,9 @@ whatever the backend holds:
 - **Technique catalog** mapping events to TTC / MITRE ATT&CK (`catalog_lookup`).
 
 The bundled sample incident includes all of these except EC2 state, EKS state, and the
-Amazon EKS audit log. In live mode, DNS query logs, VPC Flow Logs, and S3 server access logs
-always return "not available", even if the account has them. The agent treats that as a
-visibility gap.
+Amazon EKS audit log. The EKS data is in `evidence/eks-incident/`. In live mode, DNS query
+logs, VPC Flow Logs, and S3 server access logs always return "not available", even if the
+account has them. The agent treats that as a visibility gap.
 
 ---
 

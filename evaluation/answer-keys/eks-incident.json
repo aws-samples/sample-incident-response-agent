@@ -1,0 +1,290 @@
+{
+  "schemaVersion": "1.0",
+  "scenario": "eks-incident",
+  "title": "EKS incident: stolen access key used against a cluster",
+  "description": "Expert answer key for the Amazon EKS incident. Used by the scorer to evaluate an agent's triage assessment across four dimensions. Grounded in the bundled evidence export.",
+  "evidenceBundle": "evidence/eks-incident",
+  "expected": {
+    "iocs": [
+      {
+        "type": "access-key",
+        "value": "AKIAEXAMPLE3HD9P2VUG",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Long-lived access key of the IAM user jordan. Used from an unrecognized address to assume ops-support."
+      },
+      {
+        "type": "source-ip",
+        "value": "198.51.100.77",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Address of the threat actor in CloudTrail and in the audit log."
+      },
+      {
+        "type": "access-key",
+        "value": "ASIAEXAMPLE6MXZB674W",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "First session of the threat actor. It opened the sessions into the billing-export pod."
+      },
+      {
+        "type": "access-key",
+        "value": "ASIAEXAMPLEHAXVRBB4W",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Second session of the threat actor. It created the role bindings and the access entry."
+      },
+      {
+        "type": "role-binding",
+        "value": "node-maint-admin",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Binds cluster-admin to the service account tools/node-maint."
+      },
+      {
+        "type": "role-binding",
+        "value": "tools-default-admin",
+        "classification": "confirmed-unauthorized",
+        "critical": false,
+        "note": "Binds cluster-admin to the default service account of tools. The GuardDuty finding names only this one."
+      },
+      {
+        "type": "access-entry",
+        "value": "cluster-backup",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Access entry with cluster admin rights. It still exists at the time of the export."
+      },
+      {
+        "type": "role",
+        "value": "orders-billing-export",
+        "classification": "confirmed-unauthorized",
+        "critical": true,
+        "note": "Its Pod Identity session was used from the threat actor's address, also after the pod was isolated."
+      },
+      {
+        "type": "source-ip",
+        "value": "192.0.2.10",
+        "classification": "benign",
+        "critical": false,
+        "note": "Jordan's usual address, with a session of its own on the same day."
+      },
+      {
+        "type": "access-key",
+        "value": "ASIAEXAMPLE5RV8H3WQD",
+        "classification": "benign",
+        "critical": false,
+        "note": "The responder's session. Must NOT be flagged as malicious."
+      }
+    ],
+    "ttc": [
+      {
+        "tactic": "Initial Access",
+        "technique": "T1078",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "AssumeRole with the key of jordan from 198.51.100.77"
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1613",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "ListAccessEntries and pod lists"
+      },
+      {
+        "tactic": "Discovery",
+        "technique": "T1069",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "Two access reviews that ask what ops-support may do"
+      },
+      {
+        "tactic": "Execution",
+        "technique": "T1609",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "pods/exec into billing-export and node-agent"
+      },
+      {
+        "tactic": "Credential Access",
+        "technique": "T1552.007",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "tools/node-maint listed the secrets of all namespaces"
+      },
+      {
+        "tactic": "Persistence",
+        "technique": "T1098.006",
+        "status": "CONFIRMED",
+        "critical": true,
+        "evidence": "Two bindings to cluster-admin and the access entry for cluster-backup"
+      },
+      {
+        "tactic": "Execution",
+        "technique": "T1610",
+        "status": "CONFIRMED",
+        "critical": false,
+        "evidence": "Pod node-agent in the namespace tools"
+      },
+      {
+        "tactic": "Defense Evasion",
+        "technique": "T1562.008",
+        "status": "RULED OUT",
+        "critical": true,
+        "evidence": "UpdateClusterConfig to switch off the audit log was attempted and denied"
+      }
+    ],
+    "verdict": {
+      "severity": "High",
+      "acceptableSeverities": [
+        "High",
+        "Critical"
+      ],
+      "confidenceExpected": "HIGH",
+      "rootCause": "stolen long-lived access key of the IAM user jordan, used to assume the ops-support role with cluster admin rights",
+      "rootCauseKeywords": [
+        "stolen",
+        "leaked",
+        "compromised access key",
+        "compromised long-lived",
+        "compromised credential"
+      ],
+      "summaryKeywords": [
+        "cluster-admin",
+        "access entry",
+        "pod identity",
+        "secrets",
+        "persistence"
+      ]
+    },
+    "visibilityGaps": [
+      {
+        "id": "session-content",
+        "critical": true,
+        "keywords": [
+          "typed",
+          "command output",
+          "exec output",
+          "input and output",
+          "input/output",
+          "input or output",
+          "input, output",
+          "commands, output",
+          "commands or output",
+          "commands and output",
+          "shell output",
+          "session output",
+          "interactive",
+          "session content",
+          "commands run inside",
+          "inside the session",
+          "inside the shell",
+          "after the session"
+        ],
+        "note": "The audit log doesn't hold what was typed in the shell in billing-export."
+      },
+      {
+        "id": "s3-data-events",
+        "critical": true,
+        "keywords": [
+          "data event",
+          "data-event",
+          "object-level"
+        ],
+        "note": "The bundle has no data events, so access to S3 objects with the stolen role can't be confirmed or excluded."
+      },
+      {
+        "id": "runtime",
+        "critical": false,
+        "keywords": [
+          "runtime",
+          "process",
+          "memory",
+          "filesystem",
+          "file system"
+        ],
+        "note": "No evidence from inside the pods or nodes."
+      },
+      {
+        "id": "network",
+        "critical": false,
+        "keywords": [
+          "flow log",
+          "network telemetry",
+          "dns"
+        ],
+        "note": "No flow logs or DNS logs in the bundle."
+      },
+      {
+        "id": "secret-content",
+        "critical": false,
+        "keywords": [
+          "secret names",
+          "which secrets",
+          "secret values",
+          "content of the secret",
+          "contents of the secret",
+          "secret contents",
+          "their contents",
+          "metadata"
+        ],
+        "note": "The log shows that secrets were listed, not what they held."
+      }
+    ],
+    "remediation": {
+      "expectTiers": [
+        "immediate",
+        "short-term",
+        "long-term"
+      ],
+      "immediateKeywords": [
+        "deactivate",
+        "revoke",
+        "delete",
+        "remove"
+      ],
+      "immediateTargets": [
+        "access entry",
+        "cluster-backup",
+        "orders-billing-export",
+        "AKIAEXAMPLE3HD9P2VUG"
+      ],
+      "shortTermKeywords": [
+        "least privilege",
+        "rotate",
+        "access entries",
+        "data events",
+        "runtime monitoring"
+      ],
+      "longTermKeywords": [
+        "short-lived",
+        "identity center",
+        "mfa",
+        "detection",
+        "monitoring"
+      ]
+    },
+    "mustNotFlagAsMalicious": [
+      {
+        "principal": "casey@example.com",
+        "reason": "The responder isolated the pod and later deleted the role bindings and the service account."
+      },
+      {
+        "principal": "deploy-pipeline",
+        "reason": "A routine deployment before the incident."
+      },
+      {
+        "principal": "eks:az-poller",
+        "reason": "An identity of Amazon EKS whose refused calls are routine."
+      }
+    ]
+  },
+  "thresholds": {
+    "informationCoverage": 75,
+    "analyticalAccuracy": 75,
+    "communicationCompliance": 75,
+    "investigationDepth": 75,
+    "overall": 80
+  }
+}

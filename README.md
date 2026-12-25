@@ -78,7 +78,8 @@ severity, root cause, visibility gaps, and prioritized remediation.
   with detection and mitigation guidance.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
-  placeholders or reserved documentation values.
+  placeholders or reserved documentation values. A second one,
+  `evidence/eks-incident/`, covers an Amazon EKS cluster.
 - **Evaluation** (`evaluation/`): an expert answer key and a scorer that grades an
   investigation report on four dimensions.
 - **Host adapters** (`adapters/`): setup for Kiro Crew (`adapters/kiro-crew/`) and the
@@ -167,7 +168,9 @@ The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the sam
 shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required; any source you
 leave out is reported as a visibility gap during the investigation rather than causing
 an error, and malformed lines are skipped. Compare any file against
-[evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
+[evidence/sample-incident/](./evidence/sample-incident/) for the exact shape. For
+`eks-audit.jsonl` and the EKS records in `account-state.json`, use
+[evidence/eks-incident/](./evidence/eks-incident/).
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example
@@ -354,7 +357,7 @@ tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines
 catalog/        Technique catalog (TLP:CLEAR) and its loader
-evidence/       Bundled sample incident (scrubbed, offline)
+evidence/       Bundled sample incidents (scrubbed, offline)
 evaluation/     Answer key and scorer
 adapters/       Host adapters: Kiro Crew, OpenAI Codex CLI
 AGENTS.md       Codex project instructions (generated from workflow/system-prompt.md)
@@ -372,6 +375,8 @@ docs/           Architecture, authentication, IAM policy
 - [evaluation/README.md](./evaluation/README.md): the scoring rubric
 - [evidence/sample-incident/README.md](./evidence/sample-incident/README.md): the
   sample incident and its expected findings
+- [evidence/eks-incident/README.md](./evidence/eks-incident/README.md): the Amazon EKS
+  sample incident
 
 ## Safety
 
