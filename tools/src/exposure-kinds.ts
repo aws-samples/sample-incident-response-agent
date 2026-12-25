@@ -380,6 +380,7 @@ export const NOT_CHECKED: Record<ExposureKind, string[]> = {
     "Amazon CloudFront and other services in front of the bucket",
     "AWS services that may only write logs to the bucket, when the policy names no account for them",
     "policies of other accounts, and which of the accounts belong to your organization",
+    "directory buckets: a list does not have them. Check each one with the kind resource-policy",
   ],
   "ebs-snapshot": [
     WHOSE,
@@ -402,6 +403,7 @@ export const NOT_CHECKED: Record<ExposureKind, string[]> = {
   "resource-policy": [
     WHOSE,
     "access from inside the zone of trust: only an internal access analyzer reports it, and this tool does not read its findings",
+    "resources without a finding: a list does not have them. Check each one by its ARN",
     "recent changes: IAM Access Analyzer usually needs about 30 minutes for a policy. It can need up to 24 hours when it gets no notice of the change, and for a resource control policy",
     "access that a policy gives to AWS services, and policies of aliases and versions of a Lambda function",
   ],

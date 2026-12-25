@@ -102,6 +102,21 @@ export interface ExposureFacts {
   loadBalancers?: Partly<string[]>;
 }
 
+export interface ListedFacts {
+  /** How many resources the list calls returned. */
+  total: number;
+  checked: ExposureFacts[];
+  /** IDs beyond the limit or the time. */
+  notReached: string[];
+  /**
+   * The ID to pass as `after` in the next call. Undefined if nothing is left, or if no check
+   * finished in time.
+   */
+  next?: string;
+  /** List calls that failed. More resources can exist. */
+  missing: NotRead[];
+}
+
 /** The first one that applies decides. */
 const VERDICTS = [
   "reachable from any address",
@@ -404,5 +419,60 @@ export function judgeExposure(facts: ExposureFacts): ExposureResult {
     changeEvents: CHANGE_EVENTS[facts.kind],
     ...(facts.eventsRegion ? { eventsRegion: facts.eventsRegion } : {}),
     ...(value(facts.loadBalancers) ? { loadBalancers: value(facts.loadBalancers) } : {}),
+  };
+}
+
+/** The first few, and a line for the rest. */
+const few = (items: string[], n: number) => (items.length > n ? [...items.slice(0, n), `and ${items.length - n} more`] : items);
+
+/** One short row for a resource. A check with its ID returns the details. */
+function rowOf(facts: ExposureFacts) {
+  const { verdict, access, accounts, note, openings, moreOpenings = 0, notRead, paths, eventsRegion, loadBalancers } = judgeExposure(facts);
+  const reads = [...new Set(notRead.map((n) => `${n.call}: ${n.reason}`))];
+  // If a setting was read but can't be judged, the reason is in a step.
+  if (verdict === "unknown" && !reads.length) {
+    reads.push(...paths.flatMap((p) => p.steps).filter((s) => s.result === "not read").map((s) => `${s.step}: ${s.detail}`));
+  }
+  return {
+    id: facts.id,
+    verdict,
+    ...(access ? { access: access.who } : {}),
+    ...(openings.length ? { openings: few(openings.map((o) => describe([o])), 3) } : {}),
+    ...(moreOpenings ? { moreOpenings } : {}),
+    ...(accounts ? { accounts: few(accounts, 5) } : {}),
+    ...(reads.length ? { notRead: few(reads, 3) } : {}),
+    ...(note ? { note } : {}),
+    ...(eventsRegion ? { eventsRegion } : {}),
+    ...(loadBalancers?.length ? { loadBalancers } : {}),
+  };
+}
+
+/**
+ * Judges all resources of a kind and returns the worst first. A resource that isn't exposed gets a
+ * row only if there is a note, a gap, or a load balancer to report.
+ */
+export function judgeAll(kind: ExposureKind, { total, checked, notReached, next, missing }: ListedFacts) {
+  // Every network interface has a note that names its owner. Listing all of them would fill the
+  // answer, so an interface that has only this note is left out. A check of a single ID shows the
+  // note.
+  const isPlain = (r: ReturnType<typeof rowOf>) => !r.note || kind === "network-interface";
+  const quiet = (r: ReturnType<typeof rowOf>) => r.verdict === "not exposed" && isPlain(r) && !r.notRead && !r.loadBalancers;
+  const rows = checked.map(rowOf).sort((a, b) => VERDICTS.indexOf(a.verdict) - VERDICTS.indexOf(b.verdict));
+  const notes = [
+    ...(next ? ["More resources are left. Call again with `after` set to `next`, until an answer has no `next`."] : []),
+    ...(missing.length || (notReached.length && !next) ? ["This list is not complete. What is missing in it is a visibility gap."] : []),
+  ];
+  return {
+    // The oldest one. In a bundle, it is the time of the export.
+    readAt: checked.map((f) => f.readAt).sort()[0] ?? null,
+    total,
+    resources: rows.filter((r) => !quiet(r)),
+    notExposed: rows.filter(quiet).map((r) => r.id),
+    notReached: few(notReached, MAX_ITEMS),
+    notListed: missing,
+    ...(next ? { next } : {}),
+    ...(notes.length ? { note: notes.join(" ") } : {}),
+    notChecked: NOT_CHECKED[kind],
+    changeEvents: CHANGE_EVENTS[kind],
   };
 }

@@ -75,6 +75,7 @@ address` although its web ACL lets in only listed ranges.
 | `transfer-server` | `transfer:DescribeServer`, `ec2:DescribeVpcEndpoints`, and those of the network path | The endpoint type, and the security groups of an endpoint in a VPC |
 | `client-vpn-endpoint` | `ec2:DescribeClientVpnEndpoints` | State, port, and sign-in methods |
 | `dns-record` | `route53:ListHostedZonesByName`, `route53:ListResourceRecordSets` | The record in a public zone, and where it leads |
+| `listing` | `eks:ListClusters`, `s3:ListAllMyBuckets`, `rds:DescribeDBSnapshots`, `rds:DescribeDBClusterSnapshots`, `redshift-serverless:ListWorkgroups`, `kafka:ListClustersV2`, `ec2:DescribeSnapshots`, `ec2:DescribeImages`, `ssm:ListDocuments`, `lambda:ListFunctions`, `es:ListDomainNames`, `aoss:ListCollections`, `cloudfront:ListDistributions`, `globalaccelerator:ListAccelerators`, `apprunner:ListServices`, `lightsail:GetInstances`, `lightsail:GetRelationalDatabases`, `transfer:ListServers`, `route53:ListHostedZones` | Finds the resources when no ID is given. Other kinds list with an action from their own row |
 
 Most actions have the name of the API call. The exceptions:
 
@@ -85,8 +86,9 @@ Most actions have the name of the API call. The exceptions:
   needs them too
 
 Some answers of AWS hold values that can be secret: stage variables (API Gateway), environment
-variables (`apprunner:DescribeService`), custom headers (`cloudfront:GetDistribution`), match
-strings (`wafv2:GetWebACLForResource`, `wafv2:GetWebACL`, `wafv2:GetRuleGroup`), and TXT records
+variables (`lambda:ListFunctions`, `apprunner:DescribeService`), custom headers
+(`cloudfront:GetDistribution`, `cloudfront:ListDistributions`), match strings
+(`wafv2:GetWebACLForResource`, `wafv2:GetWebACL`, `wafv2:GetRuleGroup`), and TXT records
 (`route53:ListResourceRecordSets`). The tool drops them, but whoever has the role can read them.
 
 `apigateway:GET` covers most reads of API Gateway, and API keys with their values are among
@@ -95,8 +97,9 @@ them. So the policy names only the paths that the tool reads.
 In December 2026, the AWS managed policy `SecurityAudit` had all of these actions except
 `elasticloadbalancing:GetLoadBalancerWebACL`, `wafv2:GetIPSet`, `wafv2:GetRuleGroup`,
 `redshift-serverless:GetWorkgroup`, `ssm:GetResourcePolicies`, `aoss:BatchGetCollection`,
-`aoss:ListSecurityPolicies`, `aoss:GetSecurityPolicy`, `lightsail:GetInstance`, and
-`lightsail:GetRelationalDatabase`.
+`aoss:ListSecurityPolicies`, `aoss:GetSecurityPolicy`, `aoss:ListCollections`,
+`lightsail:GetInstance`, `lightsail:GetRelationalDatabase`, and
+`lightsail:GetRelationalDatabases`.
 
 ## The policy
 
@@ -249,6 +252,30 @@ In December 2026, the AWS managed policy `SecurityAudit` had all of these action
         "arn:aws:apigateway:*::/domainnames",
         "arn:aws:apigateway:*::/domainnames/*/apimappings"
       ]
+    },
+    {
+      "Sid": "ExposureList",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:ListCollections",
+        "apprunner:ListServices",
+        "cloudfront:ListDistributions",
+        "ec2:DescribeImages",
+        "ec2:DescribeSnapshots",
+        "es:ListDomainNames",
+        "globalaccelerator:ListAccelerators",
+        "kafka:ListClustersV2",
+        "lambda:ListFunctions",
+        "lightsail:GetInstances",
+        "lightsail:GetRelationalDatabases",
+        "rds:DescribeDBClusterSnapshots",
+        "rds:DescribeDBSnapshots",
+        "redshift-serverless:ListWorkgroups",
+        "route53:ListHostedZones",
+        "ssm:ListDocuments",
+        "transfer:ListServers"
+      ],
+      "Resource": "*"
     },
     {
       "Sid": "S3ListBuckets",

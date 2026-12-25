@@ -85,8 +85,9 @@ import {
   normalizeEksAudit,
   type AuditLogChange,
 } from "../eks-audit.js";
-import type { ExposureFacts, ExposureKind } from "../exposure.js";
+import type { ExposureFacts, ExposureKind, ListedFacts } from "../exposure.js";
 import { readExposureFacts } from "./aws-exposure-kinds.js";
+import { readAllFacts } from "./aws-exposure-list.js";
 import { Clients } from "./aws-read.js";
 
 interface ClientConfig {
@@ -589,9 +590,16 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     }
   }
 
+  private exposureClients(): Clients {
+    return new Clients(this.region, () => this.account(), this.clientConfig, AbortSignal.timeout(MAX_EXPOSURE_CHECK_MS));
+  }
+
   exposureFacts(kind: ExposureKind, id: string): Promise<ExposureFacts> {
-    const signal = AbortSignal.timeout(MAX_EXPOSURE_CHECK_MS);
-    return readExposureFacts(new Clients(this.region, () => this.account(), this.clientConfig, signal), kind, id);
+    return readExposureFacts(this.exposureClients(), kind, id);
+  }
+
+  allExposureFacts(kind: ExposureKind, after?: string): Promise<ListedFacts> {
+    return readAllFacts(this.exposureClients(), kind, after);
   }
 
   async queryState(

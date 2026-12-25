@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
+import type { ExposureKind } from "../exposure.js";
 import { EXPOSURE_KINDS } from "../exposure-kinds.js";
 import { RUNS } from "./exposure-cases.js";
-import { fail, stubbed, type Call } from "./exposure-stubs.js";
+import { LISTS } from "./exposure-list-cases.js";
+import { fail, onStubs, stubbed, type Call } from "./exposure-stubs.js";
 
 /** Prefix of the IAM actions of a service, by its ID in the SDK. */
 const PREFIX: Record<string, string> = {
@@ -33,6 +35,7 @@ const PREFIX: Record<string, string> = {
 const ACTIONS: Record<string, string[]> = {
   "S3 GetPublicAccessBlock": ["s3:GetBucketPublicAccessBlock"],
   "S3 Control GetPublicAccessBlock": ["s3:GetAccountPublicAccessBlock"],
+  "S3 ListBuckets": ["s3:ListAllMyBuckets"],
   "WAFV2 GetWebACLForResource": ["wafv2:GetWebACLForResource", "wafv2:GetWebACL", "elasticloadbalancing:GetLoadBalancerWebACL"],
 };
 
@@ -49,6 +52,13 @@ async function actionsOf(kind: string): Promise<string[]> {
   return [...new Set(calls.flatMap(actionsFor))].sort();
 }
 
+/** The actions of the calls that list the resources of a kind. */
+async function listActionsOf(kind: ExposureKind): Promise<string[]> {
+  const refused = new Proxy(LISTS[kind].answers, { get: (own, key: string) => own[key] ?? fail("AccessDeniedException") });
+  const { calls } = await onStubs(refused, (backend) => backend.allExposureFacts(kind));
+  return calls.filter((c) => c.key in LISTS[kind].answers).flatMap(actionsFor);
+}
+
 const actionsIn = (text: string) => [...text.matchAll(/`([a-z0-9-]+:[A-Z]\w+)`/g)].map((m) => m[1]);
 
 describe("the permissions of exposure_check", async () => {
@@ -58,11 +68,18 @@ describe("the permissions of exposure_check", async () => {
   const doc = readFileSync("docs/IAM-POLICY.md", "utf-8");
   const row = (name: string) => doc.split("\n").find((l) => l.startsWith(`| \`${name}\` |`)) ?? "";
   const network = actionsIn(row("network path"));
+  const listing: string[] = [];
+  for (const k of EXPOSURE_KINDS) listing.push(...(await listActionsOf(k)));
 
   it.each([...EXPOSURE_KINDS])("are in the table for %s, not one too many", (kind) => {
     const text = row(kind);
     const listed = [...actionsIn(text), ...(text.includes("network path") ? network : [])];
     expect([...new Set(listed)].sort()).toEqual(used[kind]);
+  });
+
+  it("are in the table for a list, when no check needs them", () => {
+    const checks = Object.values(used).flat();
+    expect([...new Set(actionsIn(row("listing")))].sort()).toEqual([...new Set(listing.filter((a) => !checks.includes(a)))].sort());
   });
 
   it.each([...EXPOSURE_KINDS])("are named in the answer when a call for %s is refused", async (kind) => {
@@ -79,11 +96,16 @@ describe("the permissions of exposure_check", async () => {
         }
       }
     }
+    for (const key of Object.keys(LISTS[kind].answers)) {
+      const answers = new Proxy(LISTS[kind].answers, { get: (own, k: string) => (k === key ? refused : (own[k] ?? refused)) });
+      const { value, calls } = await onStubs(answers, (backend) => backend.allExposureFacts(kind));
+      expect(value.missing.map((m) => m.action)).toEqual(actionsFor(calls.find((c) => c.key === key)!));
+    }
   });
 
   it("are in the policy, and the policy has no other ones for this tool", () => {
     const allowed = Statement.filter((s) => s.Effect === "Allow").flatMap((s) => s.Action);
-    const all = [...new Set([...Object.values(used).flat()])].sort();
+    const all = [...new Set([...Object.values(used).flat(), ...listing])].sort();
     expect(all.filter((a) => !allowed.includes(a))).toEqual([]);
     const own = Statement.filter((s) => s.Sid.startsWith("Exposure")).flatMap((s) => s.Action);
     expect(own.filter((a) => !all.includes(a))).toEqual([]);

@@ -148,6 +148,30 @@
       ]
     },
     {
+      "Sid": "ExposureList",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:ListCollections",
+        "apprunner:ListServices",
+        "cloudfront:ListDistributions",
+        "ec2:DescribeImages",
+        "ec2:DescribeSnapshots",
+        "es:ListDomainNames",
+        "globalaccelerator:ListAccelerators",
+        "kafka:ListClustersV2",
+        "lambda:ListFunctions",
+        "lightsail:GetInstances",
+        "lightsail:GetRelationalDatabases",
+        "rds:DescribeDBClusterSnapshots",
+        "rds:DescribeDBSnapshots",
+        "redshift-serverless:ListWorkgroups",
+        "route53:ListHostedZones",
+        "ssm:ListDocuments",
+        "transfer:ListServers"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",

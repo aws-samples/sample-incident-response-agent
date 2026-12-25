@@ -913,7 +913,7 @@ describe("the exposure_check tool on an evidence bundle", () => {
     resourcesVpcConfig: { endpointPublicAccess, publicAccessCidrs: ["0.0.0.0/0"] },
   });
 
-  async function call(kind: string, id: string, clusters = [cluster("closed", false), cluster("shop-prod", true)]) {
+  async function call(kind: string, id?: string, clusters = [cluster("closed", false), cluster("shop-prod", true)]) {
     const dir = mkdtempSync(join(tmpdir(), "exposure-"));
     writeFileSync(join(dir, "account-state.json"), JSON.stringify({ "eks-clusters": clusters }));
     const server = new McpServer({ name: "tools", version: "0" });
@@ -936,6 +936,13 @@ describe("the exposure_check tool on an evidence bundle", () => {
 
   it("is unknown for what the bundle doesn't hold", async () => {
     for (const [kind, id] of [["eks-endpoint", "other"], ["load-balancer", "closed"]]) expect((await call(kind, id)).verdict).toBe(UNKNOWN);
+  });
+
+  it("lists the clusters of the bundle, and no other kind", async () => {
+    const r = await call("eks-endpoint");
+    expect(r).toMatchObject({ available: true, readAt: "2026-09-14T15:00:00Z", total: 2, notReached: [], resources: [{ id: "shop-prod", verdict: ANY }, { id: "closed", verdict: CLOSED }] });
+    expect(await call("s3-bucket")).toMatchObject({ available: false, verdict: UNKNOWN });
+    expect(await call("eks-endpoint", undefined, [])).toMatchObject({ available: false, verdict: UNKNOWN });
   });
 
   it("does not choose between two clusters of one name", async () => {
