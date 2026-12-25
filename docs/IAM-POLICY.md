@@ -44,9 +44,9 @@ its read API and IAM action here.
 
 The calls are in the files `tools/src/backends/aws-exposure*.ts`. Each kind of resource needs
 the actions in its row. The policy below has one statement for each group of kinds, and you can
-leave out the ones that you don't use. When a missing action could change the answer, the answer
-names it. The verdict is then `unknown` or the more open one. All other kinds and tools go on
-working.
+leave out the ones that you don't use. `ExposureNetwork` is also for databases. When a missing
+action could change the answer, the answer names it. The verdict is then `unknown` or the more
+open one. All other kinds and tools go on working.
 
 | Kind | IAM actions | Purpose |
 |------|-------------|-------------------|
@@ -54,6 +54,14 @@ working.
 | `eks-endpoint` | `eks:DescribeCluster`, `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeTags` | The endpoint setting and its ranges. The load balancers that carry the name of the cluster |
 | `load-balancer` | `elasticloadbalancing:DescribeLoadBalancers`, `elasticloadbalancing:DescribeLoadBalancerAttributes`, `elasticloadbalancing:DescribeListeners`, `elasticloadbalancing:DescribeTargetGroupAttributes`, `elasticloadbalancing:DescribeTargetHealth`, `ec2:DescribeNetworkInterfaces`, and those of the network path | Scheme, listeners, and targets that keep the address of the client |
 | `ec2-instance` | `ec2:DescribeInstances`, `ec2:DescribeAddresses`, and those of the network path | Public addresses, also those of delegated prefixes, and state |
+| `network-interface` | `ec2:DescribeNetworkInterfaces`, `ec2:DescribeAddresses`, and those of the network path | The owner and the public addresses, also by Elastic IP address |
+| `rds-instance` | `rds:DescribeDBInstances`, `rds:DescribeDBClusters`, `rds:DescribeOptionGroups`, and those of the network path | The public access setting, the ports, also those of options, and the subnets |
+| `redshift` | `redshift:DescribeClusters`, `redshift:DescribeClusterSubnetGroups`, `redshift-serverless:GetWorkgroup`, and those of the network path | The same for a provisioned cluster and for a Serverless workgroup |
+| `msk-cluster` | `kafka:DescribeClusterV2`, and those of the network path | The public access setting and the sign-in methods |
+| `dms-instance` | `dms:DescribeReplicationInstances`, and those of the network path | The public access setting and the subnets |
+
+In December 2026, the AWS managed policy `SecurityAudit` had all of these actions except
+`redshift-serverless:GetWorkgroup`.
 
 ## The policy
 
@@ -111,6 +119,21 @@ working.
         "elasticloadbalancing:DescribeTags",
         "elasticloadbalancing:DescribeTargetGroupAttributes",
         "elasticloadbalancing:DescribeTargetHealth"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureDatabases",
+      "Effect": "Allow",
+      "Action": [
+        "dms:DescribeReplicationInstances",
+        "kafka:DescribeClusterV2",
+        "rds:DescribeDBClusters",
+        "rds:DescribeDBInstances",
+        "rds:DescribeOptionGroups",
+        "redshift-serverless:GetWorkgroup",
+        "redshift:DescribeClusterSubnetGroups",
+        "redshift:DescribeClusters"
       ],
       "Resource": "*"
     },

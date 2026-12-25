@@ -463,13 +463,13 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         kind: z
           .enum(EXPOSURE_KINDS)
           .describe(
-            "Kind of resource",
+            "Kind of resource. network-interface also finds the owner of a public IP address",
           ),
         id: z
           .string()
           .min(1)
           .describe(
-            "Cluster name, load balancer name or ARN, or instance ID",
+            "Name or ID. An ARN for msk-cluster.",
           ),
       },
       annotations: READ_ONLY_TOOL,

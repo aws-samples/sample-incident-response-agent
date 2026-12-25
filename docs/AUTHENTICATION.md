@@ -64,6 +64,9 @@ Whichever model you choose, we recommend the same thing: **give the principal th
 agent runs as read-only permissions only** (the policy in `iam-readonly-policy.json`,
 or an equivalent such as the AWS managed `ReadOnlyAccess` / `SecurityAudit` policy;
 `SecurityAudit` needs `logs:FilterLogEvents` in addition for the Amazon EKS audit log).
+For `exposure_check`, `SecurityAudit` lacks a few more actions, which
+[IAM-POLICY.md](./IAM-POLICY.md#what-exposure_check-needs-for-each-kind)
+lists.
 The models below differ in how you obtain and refresh credentials.
 
 ### 1. Assume a dedicated read-only investigation role (recommended)

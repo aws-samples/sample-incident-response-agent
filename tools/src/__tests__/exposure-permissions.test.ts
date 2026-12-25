@@ -10,6 +10,11 @@ const PREFIX: Record<string, string> = {
   EKS: "eks",
   "Elastic Load Balancing": "elasticloadbalancing",
   "Elastic Load Balancing v2": "elasticloadbalancing",
+  RDS: "rds",
+  Redshift: "redshift",
+  "Redshift Serverless": "redshift-serverless",
+  Kafka: "kafka",
+  "Database Migration Service": "dms",
 };
 /** Calls whose action has another name, or that need more than one. */
 const ACTIONS: Record<string, string[]> = {

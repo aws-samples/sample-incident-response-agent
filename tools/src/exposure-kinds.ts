@@ -8,6 +8,11 @@ export const EXPOSURE_KINDS = [
   "eks-endpoint",
   "load-balancer",
   "ec2-instance",
+  "network-interface",
+  "rds-instance",
+  "redshift",
+  "msk-cluster",
+  "dms-instance",
 ] as const;
 export type ExposureKind = (typeof EXPOSURE_KINDS)[number];
 
@@ -81,6 +86,55 @@ export const CHANGE_EVENTS: Record<ExposureKind, string[]> = {
     "ModifyNetworkInterfaceAttribute",
     ...VPC_CHANGES,
   ],
+  "network-interface": [
+    "CreateNetworkInterface",
+    "AttachNetworkInterface",
+    "DetachNetworkInterface",
+    "UnassignIpv6Addresses",
+    "ModifyNetworkInterfaceAttribute",
+    "AssociateAddress",
+    "DisassociateAddress",
+    "AssignIpv6Addresses",
+    "AssignPrivateIpAddresses",
+    "RunInstances",
+    "StartInstances",
+    "ModifyInstanceAttribute",
+    "SetSecurityGroups",
+    ...VPC_CHANGES,
+  ],
+  "rds-instance": [
+    "CreateDBInstance",
+    "ModifyDBInstance",
+    "RestoreDBInstanceFromDBSnapshot",
+    "RestoreDBInstanceToPointInTime",
+    "CreateDBInstanceReadReplica",
+    "RestoreDBInstanceFromS3",
+    "RestoreDBClusterFromS3",
+    "StartDBInstance",
+    "StopDBInstance",
+    "StartDBCluster",
+    "StopDBCluster",
+    "SwitchoverBlueGreenDeployment",
+    "CreateDBCluster",
+    "ModifyDBCluster",
+    "RestoreDBClusterFromSnapshot",
+    "RestoreDBClusterToPointInTime",
+    "ModifyDBSubnetGroup",
+    "ModifyOptionGroup",
+    ...VPC_CHANGES,
+  ],
+  redshift: [
+    "CreateCluster",
+    "ModifyCluster",
+    "RestoreFromClusterSnapshot",
+    "ModifyClusterSubnetGroup",
+    // Serverless
+    "CreateWorkgroup",
+    "UpdateWorkgroup",
+    ...VPC_CHANGES,
+  ],
+  "msk-cluster": ["UpdateConnectivity", "UpdateSecurity", "ModifyNetworkInterfaceAttribute", ...VPC_CHANGES],
+  "dms-instance": ["CreateReplicationInstance", "ModifyReplicationInstance", "ModifyReplicationSubnetGroup", ...VPC_CHANGES],
 };
 
 const PRIVATE_PATHS = "private paths: VPC peering, transit gateways, AWS Cloud WAN, VPN, AWS PrivateLink";
@@ -91,6 +145,7 @@ const COUNTED_AS_OPEN = "routes and network ACL rules for a part of the internet
 const INSPECTION = "routes that lead to a Gateway Load Balancer endpoint for the addresses of a prefix list";
 /** What this tool doesn't check on the path through a VPC. */
 const VPC_PATH = [PRIVATE_PATHS, AT_GATEWAY, INSPECTION, COUNTED_AS_OPEN, "outbound network ACL rules"];
+const BALANCED = "load balancers that send traffic to its private address: check them with the kind load-balancer";
 export const NOT_CHECKED: Record<ExposureKind, string[]> = {
   "eks-endpoint": [
     PRIVATE_PATHS,
@@ -111,6 +166,21 @@ export const NOT_CHECKED: Record<ExposureKind, string[]> = {
     "access with AWS credentials: Session Manager, EC2 Instance Connect Endpoint",
     "whether anything is listening, and the host firewall",
   ],
+  "network-interface": [
+    ...VPC_PATH,
+    `${IN_FRONT}, and load balancers that send traffic to the interface`,
+    "whether anything is listening, and on which ports",
+  ],
+  "rds-instance": [...VPC_PATH, BALANCED, "Amazon RDS Proxy, the RDS Data API of an Aurora cluster, and branches of an Aurora PostgreSQL cluster", "snapshots of the database: they are shared on their own", "users of the database, who can have no password"],
+  redshift: [...VPC_PATH, BALANCED, "the Amazon Redshift Data API and the query editor, which take AWS credentials", "snapshots and datashares: they are shared on their own"],
+  "msk-cluster": [
+    ...VPC_PATH,
+    BALANCED,
+    "security groups that somebody changed on the interfaces of the brokers. Amazon MSK can name older ones, so check each interface with the kind network-interface",
+    "the cluster policy, which can let another account in over AWS PrivateLink",
+    "Apache Kafka ACLs, and the policies of the callers",
+  ],
+  "dms-instance": [...VPC_PATH, "AWS DMS Serverless replications, and the databases that the instance connects to"],
 };
 
 const CREDENTIALS = "callers with credentials" as const;
@@ -119,4 +189,9 @@ export const ACCESS: Partial<Record<ExposureKind, Access>> = {
   "eks-endpoint": { who: CREDENTIALS, reason: "the Kubernetes API asks for a valid token" },
   "load-balancer": { who: "the application decides", reason: "the load balancer passes requests on" },
   "ec2-instance": { who: "the application decides", reason: "what listens on the instance answers" },
+  "network-interface": { who: "the application decides", reason: "what listens at the interface answers" },
+  "rds-instance": { who: CREDENTIALS, reason: "the database asks for a sign-in" },
+  redshift: { who: CREDENTIALS, reason: "the database asks for a sign-in" },
+  "msk-cluster": { who: CREDENTIALS, reason: "public access works only with a sign-in method" },
+  "dms-instance": { who: "unknown", reason: "this tool can't tell what answers on a replication instance" },
 };
