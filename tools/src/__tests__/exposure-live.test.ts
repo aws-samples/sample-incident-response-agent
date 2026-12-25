@@ -66,6 +66,7 @@ const account: Answers = {
   DescribeListeners: () => ({
     Listeners: [{ Protocol: "TCP", Port: 443, DefaultActions: [{ TargetGroupArn: "tg" }] }],
   }),
+  GetWebACLForResource: () => ({}),
   DescribeTargetGroupAttributes: () => ({ Attributes: [{ Key: "preserve_client_ip.enabled", Value: "true" }] }),
   DescribeTargetHealth: () => ({ TargetHealthDescriptions: [{ Target: { Id: "i-0example", Port: 8443 } }] }),
   DescribeNetworkInterfaces: () => ({ NetworkInterfaces: [networkInterface("i-0example")] }),

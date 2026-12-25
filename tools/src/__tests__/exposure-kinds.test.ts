@@ -18,11 +18,14 @@ const FREE_TEXT = {
   ...{ Description: SECRET, Comment: SECRET, Tags: [{ Key: SECRET, Value: SECRET }], UserData: SECRET, MasterUserPassword: SECRET },
   ...{ PendingModifiedValues: { MasterUserPassword: SECRET }, Variables: { [SECRET]: SECRET }, Environment: { Variables: { KEY: SECRET } } },
 };
-/** Adds these fields to each object of an answer. */
+/**
+ * Adds these fields to each object of an API answer. It skips maps whose keys are data, and the
+ * statements and actions of AWS WAF, where only one field may be set.
+ */
 function planted(answer: unknown): unknown {
   if (Array.isArray(answer)) return answer.map(planted);
   if (!answer || Object.getPrototypeOf(answer) !== Object.prototype) return answer;
-  const own = Object.entries(answer).map(([k, v]) => [k, planted(v)]);
+  const own = Object.entries(answer).map(([k, v]) => [k, /^(apiSummary|principal|condition|\w*Statement|\w*Action)$/.test(k) ? v : planted(v)]);
   return { ...FREE_TEXT, ...Object.fromEntries(own) };
 }
 
