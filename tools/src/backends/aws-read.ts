@@ -3,7 +3,7 @@
  * what isn't known.
  */
 
-import type { Fact, NotRead } from "../exposure.js";
+import type { Fact, Finding, NotRead } from "../exposure.js";
 
 export const NOT_FOUND = "not found in this Region. It may be deleted, or be in another Region or account.";
 
@@ -50,8 +50,23 @@ export async function* byToken<P>(page: (token?: string) => Promise<P>, next: (p
   } while (token);
 }
 
+export const closed = (step: string, detail: string): Finding => ({ step, verdict: "not exposed", detail });
+
+/** The first ten names, and how many more there are. */
+export const firstTen = (names: string[]) => names.slice(0, 10).join(", ") + (names.length > 10 ? `, and ${names.length - 10} more` : "");
+
 /** The address families of a setting such as IPV4 or DUAL. A setting that is missing counts as both. */
 export const familiesOf = (type: string | undefined): (4 | 6)[] => (/^ipv4$/i.test(type ?? "") ? [4] : /^ipv6$/i.test(type ?? "") ? [6] : [4, 6]);
+
+/** The Region where a global service takes calls and records events, by partition, as AWS pages name it. */
+const GLOBAL_REGIONS: Record<"Amazon CloudFront", { [partition: string]: string | undefined }> = {
+  "Amazon CloudFront": { aws: "us-east-1", china: "cn-northwest-1" },
+};
+export function globalRegion(service: keyof typeof GLOBAL_REGIONS, region: string): Fact<string> {
+  const partition = /^cn-/.test(region) ? "china" : /^us-gov-/.test(region) ? "govCloud" : /^[a-z]{2}-[a-z]+-\d+$/.test(region) ? "aws" : "";
+  const value = GLOBAL_REGIONS[service][partition];
+  return value ? { value } : notFollowed(service, `this tool does not know the Region of this service in the partition of ${region}. The service can still exist there`);
+}
 
 interface Sender {
   send(command: never, options?: { abortSignal?: AbortSignal }): unknown;

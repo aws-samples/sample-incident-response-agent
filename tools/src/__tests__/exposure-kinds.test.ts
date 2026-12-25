@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { RUNS } from "./exposure-cases.js";
+import { CASES as DATA, KEY } from "./exposure-data-cases.js";
 import { eni, NLB } from "./exposure-database-cases.js";
-import { ACCOUNTS, ANY, CLOSED, EVERYONE, fail, LISTED, network, SECRET, stubbed, UNKNOWN, type Answer, type Input } from "./exposure-stubs.js";
+import { ACCOUNTS, ANY, CLOSED, EVERYONE, fail, LISTED, ME, network, SECRET, stubbed, UNKNOWN, type Answer, type Input } from "./exposure-stubs.js";
 
 describe("exposure_check, kind by kind", () => {
   it.each(RUNS)("$name", async ({ kind, id, answers, verdict, more }) => {
@@ -29,11 +30,26 @@ function planted(answer: unknown): unknown {
   return { ...FREE_TEXT, ...Object.fromEntries(own) };
 }
 
+/** A policy whose statements hold a secret in their name and in the value of a condition. */
+const secretPolicy = JSON.stringify({
+  Statement: [{ Sid: SECRET, Effect: "Allow", Principal: "*", Action: "*", Condition: { StringEquals: { "aws:Referer": SECRET } } }],
+});
+
 describe("a secret in an answer of AWS", () => {
   it.each(RUNS)("stays in the reader: $name", async ({ kind, id, answers, verdict }) => {
     const withSecrets = Object.fromEntries(Object.entries(answers).map(([key, answer]) => [key, (input: Input) => planted((answer as Answer)(input))]));
     const { result } = await stubbed(kind, withSecrets, id);
     expect(result.verdict).toBe(verdict);
+    expect(JSON.stringify(result)).not.toContain(SECRET);
+  });
+
+  it.each([
+    ["s3-bucket", { GetBucketPolicy: () => ({ Policy: secretPolicy }) }],
+    ["ssm-document", { GetResourcePolicies: () => ({ Policies: [{ Policy: secretPolicy }] }), DescribeDocumentPermission: () => ({ AccountIds: [] }) }],
+  ] as const)("stays in the reader when a policy holds it: %s", async (kind, changes) => {
+    const { id, answers } = RUNS.find((r) => r.kind === kind)!;
+    const { result } = await stubbed(kind, { ...answers, ...changes }, id);
+    expect(JSON.stringify(result).toLowerCase()).toContain("aws:referer");
     expect(JSON.stringify(result)).not.toContain(SECRET);
   });
 });
@@ -67,6 +83,154 @@ describe("a refused read", () => {
       }
     }
   });
+});
+
+it("asks the Region of a bucket, and says where its events are", async () => {
+  const { kind, id, open } = DATA.find((c) => c.kind === "s3-bucket")!;
+  const { result, calls } = await stubbed(kind, open, id);
+  expect(result.eventsRegion).toBe("eu-west-1");
+  expect(new Set(calls.filter((c) => /Policy|Acl|Block/.test(c.command)).map((c) => c.region))).toEqual(new Set(["eu-west-1"]));
+});
+
+it("asks for a bucket of the own account, in us-east-1 when it names no Region", async () => {
+  const { kind, id, open } = DATA.find((c) => c.kind === "s3-bucket")!;
+  const { calls } = await stubbed(kind, { ...open, GetBucketLocation: () => ({}) }, id, "eu-north-1");
+  const reads = calls.filter((c) => c.service === "S3" && c.command !== "GetBucketLocation");
+  expect(reads).toHaveLength(5);
+  for (const c of reads) expect(c).toMatchObject({ region: "us-east-1", input: { Bucket: "reports", ExpectedBucketOwner: ME } });
+});
+
+const bucketCase = (name: string, region?: string) => {
+  const { kind, id, answers } = RUNS.find((r) => r.name === `s3-bucket: ${name}`)!;
+  return stubbed(kind, answers, id, region);
+};
+
+it("names the account of Amazon CloudFront that delivers logs to a bucket", async () => {
+  const { result } = await bucketCase("with an ACL for the log delivery of Amazon CloudFront");
+  expect(JSON.stringify(result.paths)).toContain("awslogsdelivery");
+});
+
+it("says that an origin access identity is not in the list of the own account", async () => {
+  const { result } = await bucketCase("for an origin access identity that the own account doesn't have");
+  expect(JSON.stringify(result.paths)).toContain("EEXAMPLE, which is not in the list of this account");
+  const { result: unread } = await bucketCase("for an origin access identity, and the own ones can't be read");
+  expect(JSON.stringify(unread.paths)).not.toContain("not in the list");
+});
+
+it("points to the distributions of an origin access identity of the own account", async () => {
+  const { result, calls } = await bucketCase("for an origin access identity of the own account", "eu-north-1");
+  expect(result.note).toMatch(/EOWN.*distributions/);
+  expect(new Set(calls.filter((c) => c.service === "CloudFront").map((c) => c.region))).toEqual(new Set(["us-east-1"]));
+});
+
+it("does not ask for the origin access identities when the policy names none", async () => {
+  const { calls } = await bucketCase("shared with another account");
+  expect(calls.filter((c) => c.service === "CloudFront")).toEqual([]);
+});
+
+// Without these inputs, the call returns other resources too, or leaves some out.
+it.each<[string, Record<string, object>]>([
+  ["rds-instance: the ARN of a cluster", { DescribeDBClusters: { DBClusterIdentifier: `arn:aws:rds:us-east-1:${ME}:cluster:orders` }, DescribeDBInstances: { Filters: [{ Name: "db-cluster-id", Values: ["arn:cluster"] }] } }],
+  ["redshift: a cluster open to everybody", { DescribeClusters: { ClusterIdentifier: "example" }, DescribeClusterSubnetGroups: { ClusterSubnetGroupName: "example-subnets" } }],
+  ["dms-instance: open to everybody", { DescribeReplicationInstances: { Filters: [{ Name: "replication-instance-id", Values: ["example"] }] } }],
+  ["resource-policy: analyzed and closed", { ListFindings: { analyzerArn: "arn:example", filter: { resource: { eq: [KEY] } } }, GetAnalyzedResource: { analyzerArn: "arn:example", resourceArn: KEY } }],
+  ["ec2-instance: open to everybody", { DescribeInstances: { InstanceIds: ["i-0example"], IncludeManagedResources: true } }],
+  ["ec2-instance: with an Elastic IP address in a delegated prefix", { DescribeAddresses: { Filters: [{ Name: "network-interface-id", Values: ["eni-0example"] }] } }],
+  ["network-interface: open to everybody", { DescribeNetworkInterfaces: { NetworkInterfaceIds: ["eni-0example"], IncludeManagedResources: true } }],
+  ["load-balancer: without a group", { DescribeNetworkInterfaces: { Filters: [{ Name: "attachment.instance-id", Values: ["i-0example"] }, { Name: "vpc-id", Values: ["vpc-0example"] }], IncludeManagedResources: true } }],
+])("asks for the right resource only: %s", async (name, inputs) => {
+  const { kind, id, answers } = RUNS.find((r) => r.name === name)!;
+  const { calls } = await stubbed(kind, answers, id);
+  for (const [command, input] of Object.entries(inputs)) expect(calls.find((c) => c.command === command)?.input).toEqual(input);
+});
+
+describe("an ARN of a Systems Manager document", () => {
+  const { kind, open } = DATA.find((c) => c.kind === "ssm-document")!;
+
+  it.each([
+    ["is read in its own Region", `arn:aws:ssm:eu-west-1:${ME}:document/example`, ["eu-west-1", "eu-west-1"], CLOSED],
+    ["of another account is not read", "arn:aws:ssm:us-east-1:444455556666:document/example", [], UNKNOWN],
+  ])("%s", async (_name, arn, regions, verdict) => {
+    const { result, calls } = await stubbed(kind, open, arn);
+    expect(calls.filter((c) => c.service === "SSM").map((c) => c.region)).toEqual(regions);
+    expect(result.verdict).toBe(verdict);
+  });
+});
+
+describe("a bucket behind Amazon CloudFront", () => {
+  it("points to the distribution of the own account that the policy names", async () => {
+    const { kind, id, answers } = RUNS.find((r) => r.name === "s3-bucket: without a policy and with ACLs off")!;
+    const Condition = { StringEquals: { "AWS:SourceArn": `arn:aws:cloudfront::${ME}:distribution/EEXAMPLE` } };
+    const Statement = [{ Effect: "Allow", Principal: { Service: "cloudfront.amazonaws.com" }, Action: "s3:GetObject", Resource: "*", Condition }];
+    const named = { GetBucketPolicy: () => ({ Policy: JSON.stringify({ Statement }) }), GetBucketPolicyStatus: () => ({ PolicyStatus: { IsPublic: false } }) };
+    const { result } = await stubbed(kind, { ...answers, ...named }, id);
+    expect(result).toMatchObject({ verdict: CLOSED, note: expect.stringContaining("EEXAMPLE") });
+  });
+});
+
+describe("a resource policy", () => {
+  const { kind, id, open } = DATA.find((c) => c.kind === "resource-policy")!;
+
+  it("names the identity provider of a role, and not the account that both are in", async () => {
+    const Federated = `arn:aws:iam::${ME}:oidc-provider/token.actions.githubusercontent.com`;
+    const found = { status: "ACTIVE", isPublic: false, principal: { Federated }, action: ["sts:AssumeRoleWithWebIdentity"] };
+    const { result } = await stubbed(kind, { ...open, ListFindings: () => ({ findings: [found] }) }, id);
+    expect(result).toMatchObject({ verdict: ACCOUNTS, accounts: [Federated] });
+  });
+
+  it("is read in the Region of its ARN, and names the zone of trust, the times and only the keys of conditions", async () => {
+    const found = { status: "ARCHIVED", isPublic: true, principal: { AWS: "*" }, action: ["kms:Decrypt"], condition: { "aws:UserAgent": "example-value", "aws:PrincipalTag/free text": "x" } };
+    const createdAt = new Date("2026-12-01T10:00:00Z");
+    const { result, calls } = await stubbed(kind, { ...open, ListFindings: () => ({ findings: [{ ...found, createdAt, updatedAt: createdAt }] }) }, id);
+    expect(new Set(calls.filter((c) => c.service === "AccessAnalyzer").map((c) => c.region))).toEqual(new Set(["eu-west-1"]));
+    const text = JSON.stringify(result.paths);
+    for (const part of ["zone of trust", "archived", "Found 2026-12-01", "aws:UserAgent"]) expect(text).toContain(part);
+    expect(text).not.toContain("example-value");
+    expect(text).not.toContain("free text");
+  });
+
+  it.each([
+    ["of a type that is not covered", "arn:aws:ssm:us-east-1:111122223333:document/example", "doesn't cover this type"],
+    ["of a type that is covered, but not analyzed", id, "nothing shows that this resource was analyzed"],
+    ["given without its ARN", "example", "needs the ARN"],
+  ])("without a finding, %s, says why the answer is unknown", async (_name, arn, reason) => {
+    const { result } = await stubbed(kind, { ...open, ListFindings: () => ({ findings: [] }), GetAnalyzedResource: fail("ResourceNotFoundException") }, arn);
+    expect(result.verdict).toBe(UNKNOWN);
+    expect(result.notRead[0].reason).toContain(reason);
+  });
+
+  it("that is closed says when it was analyzed, and what the zone of trust hides", async () => {
+    const { result } = await stubbed(kind, { ...open, ListFindings: () => ({ findings: [] }) }, id);
+    expect(result.verdict).toBe(CLOSED);
+    const { step, detail } = result.paths[0].steps[0];
+    expect(step).toContain("account of the analyzer, its zone of trust");
+    expect(detail).toContain("analyzed 2026-12-03");
+    expect(detail).toContain("Sharing inside the zone of trust is not reported");
+  });
+});
+
+it.each([
+  ["example-document", "us-east-1", "arn:aws:ssm:us-east-1:111122223333:document/example-document"],
+  ["arn:aws:ssm:us-east-1:111122223333:document/example-document", "us-east-1", "arn:aws:ssm:us-east-1:111122223333:document/example-document"],
+  ["example-document", "cn-north-1", "arn:aws-cn:ssm:cn-north-1:111122223333:document/example-document"],
+  ["example-document", "us-gov-west-1", "arn:aws-us-gov:ssm:us-gov-west-1:111122223333:document/example-document"],
+  ["example-document", "us-iso-east-1", undefined],
+])("asks for the document %s in %s by its name, and for its policy by its ARN", async (given, region, arn) => {
+  const { kind, open } = DATA.find((c) => c.kind === "ssm-document")!;
+  const { result, calls } = await stubbed(kind, open, given, region);
+  expect(calls.find((c) => c.command === "DescribeDocumentPermission")?.input.Name).toBe("example-document");
+  expect(calls.find((c) => c.command === "GetResourcePolicies")?.input.ResourceArn).toBe(arn);
+  expect(result.verdict).toBe(arn ? CLOSED : UNKNOWN);
+});
+
+it.each([
+  ["aws", "us-east-1"],
+  ["aws-us-gov", "us-gov-west-1"],
+  ["aws-cn", "eu-west-1"],
+])("says where CloudTrail records a change of a role in the partition %s", async (partition, region) => {
+  const { kind, open } = DATA.find((c) => c.kind === "resource-policy")!;
+  const { result } = await stubbed(kind, open, `arn:${partition}:iam::111122223333:role/example`, "eu-west-1");
+  expect(result.eventsRegion).toBe(region);
 });
 
 describe("the owner of a network interface", () => {
