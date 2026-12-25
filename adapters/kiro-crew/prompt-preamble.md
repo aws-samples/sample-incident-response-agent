@@ -14,9 +14,9 @@ Environment notes for this runtime:
   read-only AWS account. You do not need to know which; call the same tools either
   way. If a query returns nothing, treat it as a visibility gap, not proof of a
   clean environment.
-- The output schemas (indicator matrix, TTC coverage, timeline, triage report) and
-  the communication guidelines are loaded into your context as resources. Follow
-  them for structured output.
+- The output schemas (indicator matrix, TTC coverage, timeline, triage report), the
+  Amazon EKS checks, and the communication guidelines are loaded into your context as
+  resources. Follow them for structured output.
 - You must not modify AWS state or the local environment. This agent investigates
   with the read-only tools above and reads local files only; it does not write files
   or run commands. Do not offer or attempt actions outside that set; present all

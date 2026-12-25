@@ -10,6 +10,7 @@ a plain LLM chat with tool access) can consume it.
 workflow/
   system-prompt.md            # the six-phase system prompt (the core behavior)
   communication-guidelines.md # analyst vs stakeholder writing rules
+  eks-investigation.md        # checks for cases that involve an Amazon EKS cluster
   schemas/
     indicator-matrix.md       # Phase 3 output format
     ttc-coverage.md           # Phase 4 output format
@@ -79,7 +80,7 @@ as proof of a clean environment. Known limits the agent should surface:
 
 Load `system-prompt.md` as the system prompt for an agent that has the investigation
 tool server (`tools/`) attached. The prompt references the schema files by name; include the
-`schemas/` directory and `communication-guidelines.md` in the agent's context (the
-Kiro Crew adapter does this automatically).
+`schemas/` directory, `eks-investigation.md`, and `communication-guidelines.md` in the
+agent's context (the Kiro Crew adapter does this automatically).
 
 

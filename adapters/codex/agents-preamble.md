@@ -29,7 +29,8 @@ Environment notes for this runtime:
 - The one exception is reading this repository's reference files. The structured
   output formats referenced below (indicator matrix, TTC coverage, timeline, triage
   report) live under `workflow/schemas/`, and the communication guidelines are in
-  `workflow/communication-guidelines.md`. You may read those files to get the exact
+  `workflow/communication-guidelines.md`. For a case that involves Amazon EKS, read
+  `workflow/eks-investigation.md`. You may read those files to get the exact
   format. Where the methodology below says the agent "does not write files, run
   commands", that means you must not write files or run state-changing commands;
   reading these reference files is allowed.

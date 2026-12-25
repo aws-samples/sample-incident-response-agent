@@ -41,6 +41,15 @@ describe("catalog_lookup with Kubernetes audit events", () => {
     expect(techniques[0].kubernetesEvents).toBeUndefined();
   });
 
+  it("knows each resource that the guide sends to the lookup", () => {
+    const guide = readFileSync("workflow/eks-investigation.md", "utf-8").split("## Audit log and CloudTrail searches")[1].split("\n## ")[0];
+    const known = new Set(rows.flatMap((r) => r.events.map((e) => e.split(":")[1])));
+    const searches = [...guide.matchAll(/^\| `resource` ([a-z/, ]+?)( with .*?|; .*?)? \|(.*)$/gm)];
+    const named = searches.filter(([, , , why]) => !why.includes("no technique")).flatMap((m) => m[1].split(", "));
+    expect(named.length).toBeGreaterThan(20);
+    expect(named.filter((r) => !known.has(r))).toEqual([]);
+  });
+
   it("returns the condition of the row that matched", async () => {
     const { techniques } = await lookup({ event: "create:pods" });
     const escape = techniques.find((t) => t.id === "T1611");

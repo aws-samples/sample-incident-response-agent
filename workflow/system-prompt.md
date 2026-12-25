@@ -130,6 +130,10 @@ Progress through the phases in order; each builds on the previous one's output.
 When a later phase reveals new indicators, loop back before continuing forward.
 Reassess your strategy at each transition.
 
+If the case involves an Amazon EKS cluster, also follow `eks-investigation.md`. It names
+the checks for each phase, the links between the audit log and CloudTrail, and the
+identities that belong to Amazon EKS.
+
 ### Phase 1 — Case Intake
 
 Understand what is claimed and what you have to work with before investigating.
