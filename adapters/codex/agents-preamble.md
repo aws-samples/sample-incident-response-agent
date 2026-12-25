@@ -11,8 +11,9 @@ Environment notes for this runtime:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__query_state`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
-  `mcp__sec_tools__s3_access_search`, and `mcp__sec_tools__catalog_lookup`. Use them
-  for all evidence. The DNS, flow-log, and S3-access tools return data when the
+  `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__eks_audit_search`, and
+  `mcp__sec_tools__catalog_lookup`. Use them for all evidence. The DNS, flow-log,
+  S3-access, and EKS audit tools return data when the
   evidence includes those sources and report a visibility gap when it does not — a
   gap to surface, not proof of a clean environment. Do not rely on memory for
   CloudTrail event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.

@@ -9,7 +9,15 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { EvidenceBackend, EventQuery, AggregationMode, LogQuery } from "./types.js";
+import type {
+  AggregationMode,
+  EksAuditQuery,
+  EksAuditResult,
+  EventQuery,
+  EvidenceBackend,
+  LogQuery,
+} from "./types.js";
+import { AuditLogUnreadable } from "./eks-audit.js";
 import {
   techniquesForEvent,
   techniqueById,
@@ -45,7 +53,7 @@ const eventQueryShape = {
   region: z.string().optional().describe("Exact AWS region"),
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
   errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
-  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
+  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP/access key ID (the caller's, or one the call returned)"),
   limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
 };
 
@@ -339,5 +347,86 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       annotations: READ_ONLY_TOOL,
     },
     async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", args as LogQuery),
+  );
+
+  // --- eks_audit_search ----------------------------------------------------
+  server.registerTool(
+    "eks_audit_search",
+    {
+      title: "Search the Amazon EKS audit log",
+      description:
+        "Search the Kubernetes audit log of one Amazon EKS cluster: who called the Kubernetes " +
+        "API, from where, on what, and whether it was allowed. `accessKeyId` and `principalArn` " +
+        "link a caller to CloudTrail. In `sourceIPs` only the last address is certain, because a " +
+        "client can write the ones before it. `callers` lists who made the matching requests, also past " +
+        "`limit`. If there are more than 100, it has the 50 busiest and the 50 rarest, and `callersOmitted` " +
+        "counts the others. " +
+        "Routine events of EKS-managed identities and health checks are only counted, in " +
+        "`setAside`. Report what `notLogged` and `coverage` say as visibility gaps. Read-only. " +
+        "Empty or unavailable results are a visibility gap, not 'clean'.",
+      inputSchema: {
+        cluster: z.string().regex(/^[0-9A-Za-z][A-Za-z0-9_-]{0,99}$/).describe("EKS cluster name"),
+        since: z.string().optional().describe("Only events at/after this ISO 8601 time (live default: one hour before until)"),
+        until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
+        principal: z
+          .string()
+          .optional()
+          .describe("Substring match on the Kubernetes user name or IAM ARN, or an access key ID"),
+        sourceIP: z.string().optional().describe("Exact source IP address"),
+        verb: z.string().optional().describe("Exact verb, e.g. create, list, delete"),
+        resource: z
+          .string()
+          .optional()
+          .describe("Resource in lower case and plural, without its API group, e.g. secrets; pods/exec for one subresource"),
+        namespace: z.string().optional().describe("Exact namespace"),
+        mutatingOnly: z
+          .boolean()
+          .optional()
+          .describe("true = only changes and sessions into pods (exec, attach, port-forward); false = only reads"),
+        errorsOnly: z.boolean().optional().describe("true = only refused or failed requests (status 400 or higher)"),
+        contains: z
+          .string()
+          .optional()
+          .describe(
+            "Substring over object name, pod name, credential ID, path, user agent, command, and change, " +
+              "but not over what the answer withholds or cuts",
+          ),
+        includeManaged: z
+          .boolean()
+          .optional()
+          .describe("true = also return the events that are otherwise only counted in setAside"),
+        limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const query = args as EksAuditQuery;
+      // The audit log has verbs and resource names in lower case.
+      query.verb = query.verb?.trim().toLowerCase();
+      query.resource = query.resource?.trim().toLowerCase();
+      const base = { ...(await source(backend)), cluster: query.cluster };
+      let note = "The EKS audit log is not available for this cluster. Treat as a visibility gap.";
+      let result: EksAuditResult | null = null;
+      try {
+        result = (await backend.searchEksAudit?.(query)) ?? null;
+      } catch (err) {
+        if (!(err instanceof AuditLogUnreadable)) throw err;
+        note = err.message;
+      }
+      if (!result) {
+        return json({
+          ...base,
+          available: false,
+          note,
+          count: 0,
+          events: [],
+        });
+      }
+      // Empty fields are left out to keep long lists short.
+      const events = result.events.map((e) =>
+        Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null)),
+      );
+      return json({ ...base, available: true, ...result, count: events.length, events });
+    },
   );
 }

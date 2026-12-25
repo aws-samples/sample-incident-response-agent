@@ -50,7 +50,7 @@ export interface EventQuery {
   mutatingOnly?: boolean;
   /** Only events that failed (have an errorCode) when true. */
   errorsOnly?: boolean;
-  /** Free-text substring matched against eventName/principal/userAgent/IP. */
+  /** Free-text substring matched against eventName/principal/userAgent/IP/access key ID (used or issued). */
   contains?: string;
   /** Max results to return. */
   limit?: number;
@@ -111,6 +111,109 @@ export interface S3AccessLog {
   bytesSent: number | null;
   userAgent: string;
   raw: Record<string, unknown>;
+}
+
+/**
+ * An Amazon EKS audit-log event, reduced to named fields. Values of environment
+ * variables, tokens, and secrets are left out.
+ */
+export interface EksAuditEvent {
+  time: string; // ISO 8601
+  /** For pod sessions and calls through nodes/proxy: the time when they ended. */
+  endTime: string | null;
+  auditId: string;
+  /** Kubernetes user name. Null when the caller was not authenticated (status 401). */
+  user: string | null;
+  /** IAM callers only: the ARN and access key ID that CloudTrail also records. */
+  principalArn: string | null;
+  /** The ARN of the IAM role or user, in the form that eks-access-entries returns. */
+  roleArn: string | null;
+  accessKeyId: string | null;
+  /** Set when the caller acted as another user (kubectl --as), with the groups of that user. */
+  impersonatedUser: string | null;
+  /** Service account callers only: the pod the token was issued to, and the token's ID. */
+  podName: string | null;
+  credentialId: string | null;
+  /** serviceaccounts/token only: the credentialId that the calls with the new token carry. */
+  issuedCredentialId: string | null;
+  /**
+   * The last address is the one that connected. A client can set the ones before it to any value.
+   */
+  sourceIPs: string[];
+  userAgent: string;
+  verb: string;
+  /** Resource with its subresource, e.g. "secrets" or "pods/exec". */
+  resource: string | null;
+  /** Null for the core group. */
+  apiGroup: string | null;
+  namespace: string | null;
+  name: string | null;
+  path: string;
+  statusCode: number | null;
+  /** True for a dry run, which changed nothing. */
+  dryRun: true | null;
+  decision: string | null; // allow | forbid
+  /** The role binding or EKS access policy that allowed the call. */
+  allowedBy: string | null;
+  /** pods/exec and nodes/proxy only: the command, with most arguments withheld. */
+  command: string | null;
+  /** What a write set, without values that can hold a secret. */
+  change: Record<string, unknown> | null;
+}
+
+/** Filters for the EKS audit log. All optional except cluster; AND-combined. */
+export interface EksAuditQuery {
+  cluster: string;
+  since?: string;
+  until?: string;
+  /** Substring of the user name or ARN, or an access key ID. */
+  principal?: string;
+  sourceIP?: string;
+  verb?: string;
+  /** "pods/exec" for one subresource; "pods" for pods and all their subresources. */
+  resource?: string;
+  namespace?: string;
+  mutatingOnly?: boolean;
+  errorsOnly?: boolean;
+  /** Substring of the object name, pod name, path, user agent, command, or change. */
+  contains?: string;
+  /** Also return the events that are otherwise set aside. */
+  includeManaged?: boolean;
+  limit?: number;
+}
+
+/** Events that matched the query but were not returned. */
+export interface EksAuditSetAside {
+  /** Routine events of EKS-managed identities, and kubelet heartbeats. */
+  routine: number;
+  healthChecks: number;
+  /** Number of routine events for each user. */
+  users: Record<string, number>;
+}
+
+/** One identity, access key, and address with the number of matching requests. */
+export interface EksAuditCaller {
+  user: string | null;
+  principalArn: string | null;
+  accessKeyId: string | null;
+  sourceIP: string;
+  count: number;
+  first: string;
+  last: string;
+}
+
+export interface EksAuditResult {
+  coverage?: EvidenceCoverage;
+  /** What the log cannot answer about the events found. */
+  notLogged?: string[];
+  setAside?: EksAuditSetAside;
+  /** Matching requests, before `limit` is applied. */
+  matched: number;
+  /** Who made the matching requests, before `limit` is applied. */
+  callers: EksAuditCaller[];
+  /** For more than 100 callers: how many are left out between the busiest and the rarest. */
+  callersOmitted?: number;
+  events: EksAuditEvent[];
 }
 
 /** Filters for DNS / flow / S3-access queries. All optional; AND-combined. */
@@ -194,6 +297,8 @@ export interface EvidenceBackend {
   searchDnsQueries?(query: LogQuery): Promise<DnsQuery[]>;
   searchFlowLogs?(query: LogQuery): Promise<FlowLog[]>;
   searchS3AccessLogs?(query: LogQuery): Promise<S3AccessLog[]>;
+  /** Resolves to null when the backend has no audit log for the cluster. */
+  searchEksAudit?(query: EksAuditQuery): Promise<EksAuditResult | null>;
 
   /**
    * Query resource/identity state. `kind` selects the resource family:

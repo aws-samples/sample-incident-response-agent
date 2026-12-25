@@ -156,7 +156,7 @@ and reports progress; open **Profile card → Sessions** to watch the workers.
 > many read-only tool calls. In an interactive approval mode the bot asks before those
 > calls, which makes an autonomous run slow and prompt-heavy. Because every tool this
 > bot can reach is read-only (the agent denies file writes, shell, and reading `~/.aws`,
-> and all eight `sec-tools` are read-only), it is safe to run the bot in the most
+> and all nine `sec-tools` are read-only), it is safe to run the bot in the most
 > automatic approval mode your build offers so the investigation flows without
 > per-call prompts.file card → Sessions** to watch the workers.
 
@@ -164,7 +164,7 @@ and reports progress; open **Profile card → Sessions** to watch the workers.
 > many read-only tool calls. In an interactive approval mode the bot asks before those
 > calls, which makes an autonomous run slow and prompt-heavy. Because every tool this
 > bot can reach is read-only (the agent denies file writes, shell, and reading `~/.aws`,
-> and all eight `sec-tools` are read-only), it is safe to run the bot in the most
+> and all nine `sec-tools` are read-only), it is safe to run the bot in the most
 > automatic approval mode your build offers so the investigation flows without
 > per-call prompts.
 
@@ -185,11 +185,13 @@ whatever the backend holds:
 - **Route 53 Resolver DNS query logs** (`dns_search`).
 - **VPC Flow Logs** (`network_search`).
 - **S3 server access logs** (`s3_access_search`).
+- **Amazon EKS audit log** (`eks_audit_search`).
 - **Technique catalog** mapping events to TTC / MITRE ATT&CK (`catalog_lookup`).
 
-The bundled sample incident includes all of these except EC2 and EKS state. In live mode, DNS
-query logs, VPC Flow Logs, and S3 server access logs always return "not available", even if the
-account has them. The agent treats that as a visibility gap.
+The bundled sample incident includes all of these except EC2 state, EKS state, and the
+Amazon EKS audit log. In live mode, DNS query logs, VPC Flow Logs, and S3 server access logs
+always return "not available", even if the account has them. The agent treats that as a
+visibility gap.
 
 ---
 

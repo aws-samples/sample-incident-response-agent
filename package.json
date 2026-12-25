@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-cloudtrail": "^3.1158.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1160.0",
     "@aws-sdk/client-ec2": "^3.1158.0",
     "@aws-sdk/client-eks": "^3.1160.0",
     "@aws-sdk/client-guardduty": "^3.1158.0",

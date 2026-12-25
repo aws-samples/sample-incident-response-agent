@@ -52,7 +52,7 @@ severity, root cause, visibility gaps, and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with eight read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
   - `evidence_search`: search CloudTrail events
   - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
   - `query_state`: list IAM users, access keys, and roles, EC2 instances, S3 buckets, and Amazon EKS
@@ -61,6 +61,7 @@ severity, root cause, visibility gaps, and prioritized remediation.
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs
+  - `eks_audit_search`: search the Kubernetes audit log of an Amazon EKS cluster
   - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
@@ -160,6 +161,7 @@ example of the format):
 | `dns-queries.jsonl` | Amazon Route 53 Resolver query-log records, one per line | Optional |
 | `flow-logs.jsonl` | Amazon VPC Flow Log records, one per line | Optional |
 | `s3-access.jsonl` | Amazon S3 server access log records, one per line | Optional |
+| `eks-audit.jsonl` | Kubernetes audit events of one Amazon EKS cluster, one per line | Optional |
 
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
 shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required; any source you

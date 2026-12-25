@@ -7,9 +7,9 @@ Environment notes for this runtime:
 
 - Your investigation tools are provided by the `sec-tools` MCP server and are
   read-only: `evidence_search`, `evidence_aggregate`, `list_findings`,
-  `query_state`, `dns_search`, `network_search`, `s3_access_search`, and
-  `catalog_lookup`. Use them for all evidence; do not rely on memory for CloudTrail
-  event-to-technique mappings — call `catalog_lookup`.
+  `query_state`, `dns_search`, `network_search`, `s3_access_search`,
+  `eks_audit_search`, and `catalog_lookup`. Use them for all evidence; do not rely on
+  memory for CloudTrail event-to-technique mappings — call `catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
   way. If a query returns nothing, treat it as a visibility gap, not proof of a

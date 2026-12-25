@@ -52,6 +52,12 @@
         "eks:DescribePodIdentityAssociation"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "EksAuditLog",
+      "Effect": "Allow",
+      "Action": "logs:FilterLogEvents",
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/eks/*/cluster:*"
     }
   ]
 }

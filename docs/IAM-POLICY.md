@@ -24,6 +24,7 @@ Every action below maps to a specific call in the AWS backend
 | `query_state` (eks-clusters) | EKS `ListClusters`, `DescribeCluster` | `eks:ListClusters`, `eks:DescribeCluster` |
 | `query_state` (eks-access-entries) | EKS `ListAccessEntries`, `DescribeAccessEntry`, `ListAssociatedAccessPolicies` | `eks:ListAccessEntries`, `eks:DescribeAccessEntry`, `eks:ListAssociatedAccessPolicies` |
 | `query_state` (eks-pod-identity-associations) | EKS `ListPodIdentityAssociations`, `DescribePodIdentityAssociation` | `eks:ListPodIdentityAssociations`, `eks:DescribePodIdentityAssociation` |
+| `eks_audit_search` | CloudWatch Logs `FilterLogEvents`, EKS `DescribeCluster`, CloudTrail `LookupEvents` | `logs:FilterLogEvents`, `eks:DescribeCluster`, `cloudtrail:LookupEvents` |
 | All evidence tools (the `account` field) | STS `GetCallerIdentity` | None required |
 
 The tool server calls STS `GetCallerIdentity` once to report which account the
@@ -95,22 +96,34 @@ its read API and IAM action here.
         "eks:DescribePodIdentityAssociation"
       ],
       "Resource": "*"
+    },
+    {
+      "Sid": "EksAuditLog",
+      "Effect": "Allow",
+      "Action": "logs:FilterLogEvents",
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/eks/*/cluster:*"
     }
   ]
 }
 ```
 
-You can limit `iam:ListAccessKeys` and every EKS action except `eks:ListClusters` to
-specific resources. The policy uses `*` for them because during an investigation the agent
-needs to follow the evidence to whichever cluster or user it turns up. The other actions
-don't support resource-level permissions, so they require `"Resource": "*"`. All actions are
-read-only.
+`logs:FilterLogEvents` is limited to the log groups that Amazon EKS creates for its
+clusters. In AWS GovCloud (US) and the China Regions,
+replace `arn:aws:` with `arn:aws-us-gov:` or `arn:aws-cn:`. You can also limit
+`iam:ListAccessKeys` and every EKS action except `eks:ListClusters` to specific resources.
+The policy uses `*` for them because during an investigation the agent needs to follow the
+evidence to whichever cluster or user it turns up. The other actions don't support
+resource-level permissions, so they require `"Resource": "*"`. All actions are read-only.
+
+A log group that is encrypted with a customer managed key stays a visibility gap, unless you
+allow `kms:Decrypt` on that key. Limit it to CloudWatch Logs with the condition key
+`kms:ViaService` and the value `logs.<region>.amazonaws.com`.
 
 To limit the agent to one cluster, replace `*` in `EksReadOnly` with
 `arn:aws:eks:*:*:cluster/<name>`, `arn:aws:eks:*:*:access-entry/<name>/*`, and
-`arn:aws:eks:*:*:podidentityassociation/<name>/*`. `eks:ListClusters` needs `*`, so give it a
-statement of its own. Then name the cluster in each call, because `query_state` can't
-describe the other ones.
+`arn:aws:eks:*:*:podidentityassociation/<name>/*`, and put the name into the ARN of
+`EksAuditLog`. `eks:ListClusters` needs `*`, so give it a statement of its own. Then name the
+cluster in each call, because `query_state` can't describe the other ones.
 
 ## Applying it
 
@@ -145,7 +158,8 @@ export AWS_PROFILE=<profile-using-the-readonly-role>
   agent to inspect more resource types than this project currently queries, AWS
   provides `arn:aws:iam::aws:policy/ReadOnlyAccess` (or `SecurityAudit`). Those are
   far broader than needed for the tools here; the scoped policy above is the
-  least-privilege match for what the agent actually calls.
+  least-privilege match for what the agent actually calls. `SecurityAudit` doesn't allow
+  `logs:FilterLogEvents`, which `eks_audit_search` needs.
 - **Data events are not covered by this policy.** CloudTrail `LookupEvents` returns
   management events only. S3 object-level and Bedrock knowledge base data events are
   not retrievable through the live backend; investigate those from delivered logs
