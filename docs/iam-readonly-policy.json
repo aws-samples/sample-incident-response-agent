@@ -34,10 +34,168 @@
       "Resource": "*"
     },
     {
+      "Sid": "ExposureNetwork",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeAddresses",
+        "ec2:DescribeNetworkAcls",
+        "ec2:DescribeNetworkInterfaces",
+        "ec2:DescribeRouteTables",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeVpcBlockPublicAccessExclusions",
+        "ec2:DescribeVpcBlockPublicAccessOptions",
+        "ec2:GetManagedPrefixListEntries",
+        "elasticloadbalancing:DescribeListeners",
+        "elasticloadbalancing:DescribeLoadBalancerAttributes",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeTags",
+        "elasticloadbalancing:DescribeTargetGroupAttributes",
+        "elasticloadbalancing:DescribeTargetHealth"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureDatabases",
+      "Effect": "Allow",
+      "Action": [
+        "dms:DescribeReplicationInstances",
+        "kafka:DescribeClusterV2",
+        "rds:DescribeDBClusters",
+        "rds:DescribeDBInstances",
+        "rds:DescribeOptionGroups",
+        "redshift-serverless:GetWorkgroup",
+        "redshift:DescribeClusterSubnetGroups",
+        "redshift:DescribeClusters"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureWaf",
+      "Effect": "Allow",
+      "Action": [
+        "elasticloadbalancing:GetLoadBalancerWebACL",
+        "wafv2:GetIPSet",
+        "wafv2:GetRuleGroup",
+        "wafv2:GetWebACL",
+        "wafv2:GetWebACLForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureData",
+      "Effect": "Allow",
+      "Action": [
+        "access-analyzer:GetAnalyzedResource",
+        "access-analyzer:ListAnalyzers",
+        "access-analyzer:ListFindings",
+        "cloudfront:ListCloudFrontOriginAccessIdentities",
+        "ec2:DescribeImageAttribute",
+        "ec2:DescribeSnapshotAttribute",
+        "ec2:GetSnapshotBlockPublicAccessState",
+        "rds:DescribeDBClusterSnapshotAttributes",
+        "rds:DescribeDBSnapshotAttributes",
+        "s3:GetAccountPublicAccessBlock",
+        "s3:GetBucketAcl",
+        "s3:GetBucketLocation",
+        "s3:GetBucketOwnershipControls",
+        "s3:GetBucketPolicy",
+        "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock",
+        "ssm:DescribeDocumentPermission",
+        "ssm:GetResourcePolicies",
+        "ssm:GetServiceSetting"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureServices",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:BatchGetCollection",
+        "aoss:GetSecurityPolicy",
+        "aoss:ListSecurityPolicies",
+        "apprunner:DescribeService",
+        "cloudfront:GetDistribution",
+        "ec2:DescribeClientVpnEndpoints",
+        "ec2:DescribeVpcEndpoints",
+        "es:DescribeDomain",
+        "globalaccelerator:DescribeAccelerator",
+        "globalaccelerator:ListEndpointGroups",
+        "globalaccelerator:ListListeners",
+        "lambda:GetPolicy",
+        "lambda:ListFunctionUrlConfigs",
+        "lightsail:GetInstance",
+        "lightsail:GetRelationalDatabase",
+        "route53:ListHostedZonesByName",
+        "route53:ListResourceRecordSets",
+        "transfer:DescribeServer"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ExposureApiGateway",
+      "Effect": "Allow",
+      "Action": "apigateway:GET",
+      "Resource": [
+        "arn:aws:apigateway:*::/restapis",
+        "arn:aws:apigateway:*::/restapis/*/stages",
+        "arn:aws:apigateway:*::/restapis/*/deployments/*",
+        "arn:aws:apigateway:*::/apis",
+        "arn:aws:apigateway:*::/apis/*/stages",
+        "arn:aws:apigateway:*::/apis/*/routes",
+        "arn:aws:apigateway:*::/domainnames",
+        "arn:aws:apigateway:*::/domainnames/*/apimappings"
+      ]
+    },
+    {
+      "Sid": "ExposureList",
+      "Effect": "Allow",
+      "Action": [
+        "aoss:ListCollections",
+        "apprunner:ListServices",
+        "cloudfront:ListDistributions",
+        "ec2:DescribeImages",
+        "ec2:DescribeSnapshots",
+        "es:ListDomainNames",
+        "globalaccelerator:ListAccelerators",
+        "kafka:ListClustersV2",
+        "lambda:ListFunctions",
+        "lightsail:GetInstances",
+        "lightsail:GetRelationalDatabases",
+        "rds:DescribeDBClusterSnapshots",
+        "rds:DescribeDBSnapshots",
+        "redshift-serverless:ListWorkgroups",
+        "route53:ListHostedZones",
+        "ssm:ListDocuments",
+        "transfer:ListServers"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3ListBuckets",
       "Effect": "Allow",
       "Action": "s3:ListAllMyBuckets",
       "Resource": "*"
+    },
+    {
+      "Sid": "EksReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "eks:ListClusters",
+        "eks:DescribeCluster",
+        "eks:ListAccessEntries",
+        "eks:DescribeAccessEntry",
+        "eks:ListAssociatedAccessPolicies",
+        "eks:ListPodIdentityAssociations",
+        "eks:DescribePodIdentityAssociation"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EksAuditLog",
+      "Effect": "Allow",
+      "Action": "logs:FilterLogEvents",
+      "Resource": "arn:aws:logs:*:*:log-group:/aws/eks/*/cluster:*"
     }
   ]
 }

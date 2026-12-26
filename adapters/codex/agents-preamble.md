@@ -10,12 +10,14 @@ Environment notes for this runtime:
   read-only. Codex exposes them as `mcp__sec_tools__<tool>`:
   `mcp__sec_tools__evidence_search`, `mcp__sec_tools__evidence_aggregate`,
   `mcp__sec_tools__list_findings`, `mcp__sec_tools__query_state`,
+  `mcp__sec_tools__exposure_check`,
   `mcp__sec_tools__dns_search`, `mcp__sec_tools__network_search`,
-  `mcp__sec_tools__s3_access_search`, and `mcp__sec_tools__catalog_lookup`. Use them
-  for all evidence. The DNS, flow-log, and S3-access tools return data when the
+  `mcp__sec_tools__s3_access_search`, `mcp__sec_tools__eks_audit_search`, and
+  `mcp__sec_tools__catalog_lookup`. Use them for all evidence. The DNS, flow-log,
+  S3-access, and EKS audit tools return data when the
   evidence includes those sources and report a visibility gap when it does not — a
   gap to surface, not proof of a clean environment. Do not rely on memory for
-  CloudTrail event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
+  event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
   way. If a query returns nothing, treat it as a visibility gap, not proof of a clean
@@ -28,7 +30,8 @@ Environment notes for this runtime:
 - The one exception is reading this repository's reference files. The structured
   output formats referenced below (indicator matrix, TTC coverage, timeline, triage
   report) live under `workflow/schemas/`, and the communication guidelines are in
-  `workflow/communication-guidelines.md`. You may read those files to get the exact
+  `workflow/communication-guidelines.md`. For a case that involves Amazon EKS, read
+  `workflow/eks-investigation.md`. You may read those files to get the exact
   format. Where the methodology below says the agent "does not write files, run
   commands", that means you must not write files or run state-changing commands;
   reading these reference files is allowed.

@@ -58,6 +58,7 @@
     ]
   },
   "resources": [
+    "file://workflow/eks-investigation.md",
     "file://workflow/schemas/indicator-matrix.md",
     "file://workflow/schemas/ttc-coverage.md",
     "file://workflow/schemas/timeline.md",

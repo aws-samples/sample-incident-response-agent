@@ -48,8 +48,9 @@ You never hand-edit an agent JSON, and **no credentials are ever written into it
 
 ## Install the agent(s)
 
-Run from the repo root **after `npm run build`**. Pick the mode that matches your
-use:
+Run from the repo root **after `npm run build`**. After an update of this repository, repeat
+`npm install`, `npm run build`, and the same `install.sh` command. Pick the mode that matches
+your use:
 
 ```bash
 # Offline only — bundled evidence, no AWS. The default; works with no network
@@ -155,7 +156,7 @@ and reports progress; open **Profile card → Sessions** to watch the workers.
 > many read-only tool calls. In an interactive approval mode the bot asks before those
 > calls, which makes an autonomous run slow and prompt-heavy. Because every tool this
 > bot can reach is read-only (the agent denies file writes, shell, and reading `~/.aws`,
-> and all eight `sec-tools` are read-only), it is safe to run the bot in the most
+> and all ten `sec-tools` are read-only), it is safe to run the bot in the most
 > automatic approval mode your build offers so the investigation flows without
 > per-call prompts.file card → Sessions** to watch the workers.
 
@@ -163,7 +164,7 @@ and reports progress; open **Profile card → Sessions** to watch the workers.
 > many read-only tool calls. In an interactive approval mode the bot asks before those
 > calls, which makes an autonomous run slow and prompt-heavy. Because every tool this
 > bot can reach is read-only (the agent denies file writes, shell, and reading `~/.aws`,
-> and all eight `sec-tools` are read-only), it is safe to run the bot in the most
+> and all ten `sec-tools` are read-only), it is safe to run the bot in the most
 > automatic approval mode your build offers so the investigation flows without
 > per-call prompts.
 
@@ -179,15 +180,21 @@ Both the agent and the bot investigate through the read-only `sec-tools` tools o
 whatever the backend holds:
 
 - **CloudTrail** management and data events (`evidence_search`, `evidence_aggregate`).
-- **IAM / EC2 / S3 state** (`query_state`).
+- **IAM / EC2 / S3 / EKS state** (`query_state`).
 - **GuardDuty findings** (`list_findings`).
 - **Route 53 Resolver DNS query logs** (`dns_search`).
 - **VPC Flow Logs** (`network_search`).
 - **S3 server access logs** (`s3_access_search`).
+- **Amazon EKS audit log** (`eks_audit_search`).
+- **Settings that open a resource to the internet or share it** (`exposure_check`).
 - **Technique catalog** mapping events to TTC / MITRE ATT&CK (`catalog_lookup`).
 
-The bundled sample incident includes all of these. In live mode, a source the account
-doesn't have returns "not available", which the agent treats as a visibility gap.
+The bundled sample incident includes all of these except EC2 state, EKS state, and the
+Amazon EKS audit log. The EKS data is in `evidence/eks-incident/`. In live mode, DNS query
+logs, VPC Flow Logs, and S3 server access logs always return "not available", even if the
+account has them. The agent treats that as a visibility gap.
+The sample incident has no settings for `exposure_check` either. `evidence/eks-incident/`
+has the endpoint settings of its cluster.
 
 ---
 

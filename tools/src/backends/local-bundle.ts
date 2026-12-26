@@ -13,6 +13,7 @@
  *   dns-queries.jsonl        Route 53 Resolver query-log records        (optional)
  *   flow-logs.jsonl          VPC Flow Log records                       (optional)
  *   s3-access.jsonl          S3 server access log records               (optional)
+ *   eks-audit.jsonl          Amazon EKS audit log, one cluster          (optional)
  *
  * JSONL records are raw CloudTrail event JSON (the shape delivered to S3). This
  * backend normalizes them to CloudTrailEvent.
@@ -25,6 +26,9 @@ import type {
   AggregationMode,
   CloudTrailEvent,
   DnsQuery,
+  EksAuditEvent,
+  EksAuditQuery,
+  EksAuditResult,
   EventQuery,
   EvidenceBackend,
   FlowLog,
@@ -34,6 +38,17 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
+import { clusterAttributes } from "../eks-cluster.js";
+import { issuedKey } from "../issued-key.js";
+import {
+  auditCoverage,
+  auditEnabled,
+  auditLogChange,
+  filterEksAudit,
+  normalizeEksAudit,
+  type AuditLogChange,
+} from "../eks-audit.js";
+import type { ExposureFacts, ExposureKind, ListedFacts } from "../exposure.js";
 
 interface RawCloudTrailRecord {
   eventTime?: string;
@@ -125,7 +140,7 @@ function matches(ev: CloudTrailEvent, q: EventQuery, w: TimeWindow): boolean {
   if (q.mutatingOnly === false && ev.readOnly === false) return false;
   if (q.errorsOnly === true && !ev.errorCode) return false;
   if (q.contains) {
-    const hay = `${ev.eventName} ${ev.principal} ${ev.userAgent} ${ev.sourceIPAddress}`.toLowerCase();
+    const hay = `${ev.eventName} ${ev.principal} ${ev.userAgent} ${ev.sourceIPAddress} ${ev.accessKeyId} ${issuedKey(ev)}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;
   }
   return true;
@@ -228,12 +243,13 @@ export class LocalBundleBackend implements EvidenceBackend {
     const items = Array.isArray(raw) ? raw : Object.entries(raw).map(([id, v]) => ({ id, ...(v as object) }));
     for (const item of items as Record<string, unknown>[]) {
       const id = String(item.id ?? item.name ?? "");
-      if (selector && id !== selector) continue;
+      // Access keys are selected by user name, EKS access records by cluster name.
+      if (selector && ![id, item.userName, item.clusterName].includes(selector)) continue;
       list.push({
         kind,
         id,
         region: (item.region as string) ?? null,
-        attributes: item,
+        attributes: kind === "eks-clusters" ? clusterAttributes(item) : item,
       });
     }
     return list;
@@ -288,19 +304,82 @@ export class LocalBundleBackend implements EvidenceBackend {
     );
     return out.slice(0, query.limit ?? 100);
   }
+
+  /** A bundle holds the endpoint settings of its clusters and no network configuration. */
+  async exposureFacts(kind: ExposureKind, id: string): Promise<ExposureFacts | null> {
+    if (kind !== "eks-endpoint") return null;
+    const [cluster, another] = await this.queryState("eks-clusters", id);
+    if (another) throw new Error("The bundle holds more than one cluster with this name. Keep only the one of the case.");
+    const vpc = cluster?.attributes.resourcesVpcConfig as
+      | { endpointPublicAccess?: boolean; publicAccessCidrs?: string[] }
+      | undefined;
+    if (!vpc) return null;
+    return {
+      kind,
+      id,
+      readAt: (cluster.attributes.readAt as string) ?? null,
+      endpoint: { value: { publicAccess: vpc.endpointPublicAccess, cidrs: vpc.publicAccessCidrs } },
+      loadBalancers: { notRead: { call: "load balancers of the cluster", reason: "not in the evidence bundle" } },
+    };
+  }
+
+  async allExposureFacts(kind: ExposureKind): Promise<ListedFacts | null> {
+    if (kind !== "eks-endpoint") return null;
+    const ids = (await this.queryState("eks-clusters")).map((c) => c.id);
+    // A bundle without clusters doesn't mean that the account has none.
+    if (!ids.length) return null;
+    const checked = await Promise.all(ids.map((id) => this.exposureFacts(kind, id)));
+    return { total: ids.length, checked: checked.filter((f) => f !== null), notReached: ids.filter((_, i) => !checked[i]), missing: [] };
+  }
+
+  private eksAudit: EksAuditEvent[] | null = null;
+  private eksAuditUnreadable = 0;
+
+  async searchEksAudit(query: EksAuditQuery): Promise<EksAuditResult | null> {
+    const path = join(this.bundleRoot, "eks-audit.jsonl");
+    const clusters = await this.queryState("eks-clusters");
+    const cluster = clusters.find((c) => c.id === query.cluster);
+    if (!existsSync(path) || (clusters.length > 0 && !cluster)) return null;
+    if (clusters.length > 1) {
+      throw new Error("The bundle holds one audit log and more than one eks-clusters record. Keep only its cluster.");
+    }
+    this.eksAudit ??= readJsonlRaw(path, () => (this.eksAuditUnreadable += 1)).map(normalizeEksAudit);
+    let held: { fromMs: number; toMs: number } | undefined;
+    for (const e of this.eksAudit) {
+      const t = Date.parse(e.time);
+      if (Number.isNaN(t)) continue;
+      held = { fromMs: Math.min(held?.fromMs ?? t, t), toMs: Math.max(held?.toMs ?? t, t) };
+    }
+    if (!held) return null;
+    const w = resolveWindow(query);
+    const from = w.sinceMs ?? held.fromMs;
+    const to = w.untilMs ?? held.toMs;
+    const coverage = auditCoverage(from, to, {
+      held,
+      clusterUnconfirmed: !cluster,
+      unreadable: this.eksAuditUnreadable,
+      enabledNow: cluster ? auditEnabled(cluster.attributes) : null,
+      changes: this.loadEvents()
+        .map((e) => auditLogChange(e.raw, query.cluster))
+        .filter((c): c is AuditLogChange => c !== null),
+    });
+    return { ...(coverage ? { coverage } : {}), ...filterEksAudit(this.eksAudit, query, w) };
+  }
 }
 
 /** Read a JSONL file into raw objects (skips blank/malformed lines). */
-function readJsonlRaw(path: string): Record<string, unknown>[] {
+function readJsonlRaw(path: string, onMalformed?: () => void): Record<string, unknown>[] {
   if (!existsSync(path)) return [];
   const out: Record<string, unknown>[] = [];
   for (const line of readFileSync(path, "utf-8").split("\n")) {
     const t = line.trim();
     if (!t) continue;
     try {
-      out.push(JSON.parse(t) as Record<string, unknown>);
+      const record: unknown = JSON.parse(t);
+      if (record && typeof record === "object") out.push(record as Record<string, unknown>);
+      else onMalformed?.();
     } catch {
-      // skip malformed lines
+      onMalformed?.();
     }
   }
   return out;

@@ -1,0 +1,80 @@
+[
+  {
+    "AccountId": "111122223333",
+    "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/0123456789abcdef0123456789abcdef/finding/fedcba9876543210fedcba9876543210",
+    "CreatedAt": "2026-09-15T11:53:25.356Z",
+    "Description": "The default service account in EKS Cluster shop-prod was granted admin privileges. This may result in pods unintentionally launched with admin privileges. If this behavior is not expected, it may indicate a configuration mistake or that your credentials are compromised.",
+    "Id": "fedcba9876543210fedcba9876543210",
+    "Partition": "aws",
+    "Region": "us-east-1",
+    "Resource": {
+      "AccessKeyDetails": {
+        "AccessKeyId": "ASIAEXAMPLEHAXVRBB4W",
+        "PrincipalId": "AROAEXAMPLE6OPSSUPRT:jordan@example.com",
+        "UserName": "ops-support",
+        "UserType": "Role"
+      },
+      "EksClusterDetails": {
+        "Name": "shop-prod",
+        "Arn": "arn:aws:eks:us-east-1:111122223333:cluster/shop-prod",
+        "VpcId": "vpc-0abcdef1234567890",
+        "Status": "ACTIVE",
+        "Tags": [
+          {
+            "Key": "Environment",
+            "Value": "production"
+          }
+        ],
+        "CreatedAt": "2026-06-02T08:12:44.000000+00:00"
+      },
+      "KubernetesDetails": {
+        "KubernetesUserDetails": {
+          "Username": "arn:aws:sts::111122223333:assumed-role/ops-support/jordan-example.com",
+          "Uid": "aws-iam-authenticator:111122223333:AROAEXAMPLE6OPSSUPRT",
+          "Groups": [
+            "system:authenticated"
+          ],
+          "SessionName": [
+            "jordan@example.com"
+          ],
+          "ImpersonatedUser": {}
+        }
+      },
+      "ResourceType": "EKSCluster"
+    },
+    "SchemaVersion": "2.0",
+    "Service": {
+      "Action": {
+        "ActionType": "KUBERNETES_API_CALL",
+        "KubernetesApiCallAction": {
+          "RequestUri": "/apis/rbac.authorization.k8s.io/v1/clusterrolebindings",
+          "Verb": "create",
+          "SourceIps": [
+            "198.51.100.77"
+          ],
+          "UserAgent": "kubectl/v1.35.0 (linux/amd64) kubernetes/66452049",
+          "RemoteIpDetails": {
+            "IpAddressV4": "198.51.100.77"
+          },
+          "StatusCode": 201,
+          "Parameters": "{\"kind\":\"ClusterRoleBinding\",\"subjects\":[{\"kind\":\"ServiceAccount\",\"name\":\"default\",\"namespace\":\"tools\"}],\"roleRef\":{\"apiGroup\":\"rbac.authorization.k8s.io\",\"kind\":\"ClusterRole\",\"name\":\"cluster-admin\"},\"metadata\":{\"name\":\"tools-default-admin\",\"uid\":\"20c05ace-904e-4f7e-86ad-f494c555f383\",\"resourceVersion\":\"50601\",\"creationTimestamp\":\"2026-09-15T11:53:23Z\"}}"
+        }
+      },
+      "Archived": false,
+      "Count": 1,
+      "DetectorId": "0123456789abcdef0123456789abcdef",
+      "EventFirstSeen": "2026-09-15T11:53:23.459Z",
+      "EventLastSeen": "2026-09-15T11:53:23.464Z",
+      "ResourceRole": "TARGET",
+      "ServiceName": "guardduty",
+      "AdditionalInfo": {
+        "Value": "{}",
+        "Type": "default"
+      }
+    },
+    "Severity": 8.0,
+    "Title": "The default service account was granted admin privileges.",
+    "Type": "Policy:Kubernetes/AdminAccessToDefaultServiceAccount",
+    "UpdatedAt": "2026-09-15T11:53:25.356Z"
+  }
+]
