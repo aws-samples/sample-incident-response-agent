@@ -61,3 +61,24 @@ describe("scoreOutput", () => {
     expect(r.dimensions.communicationCompliance.pass).toBe(false);
   });
 });
+
+describe("scoreOutput for the EKS incident", () => {
+  const read = (...path: string[]) => readFileSync(join(EVAL_DIR, ...path), "utf-8");
+  const eksKey = JSON.parse(read("answer-keys", "eks-incident.json")) as AnswerKey;
+
+  it("passes the known-good report", () => {
+    expect(scoreOutput(eksKey, read("samples", "eks-incident-good.md")).pass).toBe(true);
+  });
+
+  it("fails a report that blames the responder and an EKS identity", () => {
+    const r = scoreOutput(eksKey, read("samples", "eks-incident-weak.md"));
+    expect(r.pass).toBe(false);
+    expect(r.dimensions.analyticalAccuracy.misses).toEqual(
+      expect.arrayContaining([
+        "did not mis-flag casey@example.com (critical)",
+        "did not mis-flag eks:az-poller (critical)",
+        "IOC cluster-backup (critical)",
+      ]),
+    );
+  });
+});

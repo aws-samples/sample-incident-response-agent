@@ -1,14 +1,14 @@
 {
   "metadata": {
     "generatedAt": "2026-08-21T19:02:28.411Z",
-    "provenance": "Derived from the Threat Technique Catalog for AWS. Only TLP:CLEAR techniques (those published on the public TTC site) are included. Supplemented with public MITRE ATT&CK skeleton entries where the TTC publishes no AWS-specific content.",
+    "provenance": "Derived from the Threat Technique Catalog for AWS. Only TLP:CLEAR techniques (those published on the public TTC site) are included. Supplemented with public MITRE ATT&CK skeleton entries where the TTC publishes no AWS-specific content. The Amazon EKS entries AT1668, T1190.A020, and T1496.A010 were added from their public pages on 2026-12-23, and the MITRE entries T1053.007, T1069, T1098.006, T1543, T1543.005, T1552.007, T1609, T1610, T1611, and T1613 for the Kubernetes events on the same day.",
     "license": "MIT-0",
     "attribution": "Threat Technique Catalog for AWS (https://aws-samples.github.io/threat-technique-catalog-for-aws/). Includes material from MITRE ATT&CK, (c) The MITRE Corporation; ATT&CK is a registered trademark of The MITRE Corporation.",
     "counts": {
-      "total": 85,
-      "awsTtc": 77,
-      "mitre": 8,
-      "withCloudtrailEvents": 40
+      "total": 98,
+      "awsTtc": 80,
+      "mitre": 18,
+      "withCloudtrailEvents": 41
     }
   },
   "techniques": [
@@ -121,6 +121,33 @@
       "source": "aws-ttc"
     },
     {
+      "id": "AT1668",
+      "name": "EKS Modification - Workload Integrity Degradation",
+      "tactics": [
+        {
+          "shortName": "lateral-movement",
+          "name": "Lateral Movement",
+          "id": "TA0008"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [
+        "Amazon Elastic Kubernetes Service (EKS)"
+      ],
+      "detection": "AWS Specific Content Amazon EKS control plane audit logs are the primary detection source for this technique. Monitor for update or patch operations on mutatingwebhookconfigurations, validatingwebhookconfigurations, and configmaps in system namespaces. Monitor for modifications to pod templates in deployments, statefulsets, or daemonsets that add unexpected init containers or volume mounts. If Amazon GuardDuty is configured with EKS Runtime Monitoring, findings related to unexpected process execution within containers or network connections to malicious IPs may be generated. This technique does not have unique CloudTrail management event API calls. The lateral movement occurs within the Kubernetes control plane, viewable with EKS control plane audit logging.",
+      "mitigation": "AWS Specific Content Apply least-privilege RBAC policies that restrict access to mutatingwebhookconfigurations, validatingwebhookconfigurations, and configmaps in system namespaces to only designated cluster administrators. Implement Kubernetes Network Policies to restrict pod-to-pod communication across namespaces, limiting communication within the cluster. In multi-tenant EKS environments, use namespace-level isolation with dedicated service accounts, network policies, and RBAC boundaries per tenant. Consider separate clusters for workloads with different trust levels. Implement IAM Roles for Service Accounts (IRSA) or EKS Pod Identity to scope AWS API permissions to individual workloads rather than relying on node-level IAM roles.",
+      "description": "A prerequisite for this technique is that a threat actor has already gained access to a running container within an Amazon EKS cluster and has obtained Kubernetes API credentials with permissions to modify cluster configuration resources. Threat actors may modify internal EKS cluster configuration, such as mutating admission webhooks, init containers in pod templates, or ConfigMaps, so that newly created pods are compromised at startup. This establishes persistence that survives individual container restarts and allows the threat actor to move laterally across namespaces as new workloads are deployed. In multi-tenant EKS environments, this technique enables the threat actor to compromise workloads belonging to other tenants within the same cluster.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1668.html",
+      "source": "aws-ttc"
+    },
+    {
       "id": "T1053",
       "name": "Scheduled Task/Job",
       "tactics": [
@@ -147,6 +174,36 @@
       "mitigation": "Review and restrict permissions to create scheduling rules and function triggers; alert on new rules created by unexpected identities.",
       "description": "Adversaries abuse task scheduling to gain execution and establish persistence. In cloud environments this includes scheduled event rules that re-invoke attacker code.",
       "mitreUrl": "https://attack.mitre.org/techniques/T1053",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1053.007",
+      "name": "Container Orchestration Job",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        },
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1053",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for new or changed CronJobs and for Jobs that no CronJob controller created.",
+      "mitigation": "Limit who can create Jobs and CronJobs, and use admission control to restrict their images and privileges.",
+      "description": "Adversaries schedule containers with the job function of a container orchestrator, such as a Kubernetes CronJob, to run code at set times or to stay in the cluster.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1053/007",
       "ttcUrl": null,
       "source": "mitre"
     },
@@ -194,6 +251,26 @@
       "mitreUrl": "https://attack.mitre.org/techniques/T1059/009",
       "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1059.009.html",
       "source": "aws-ttc"
+    },
+    {
+      "id": "T1069",
+      "name": "Permission Groups Discovery",
+      "tactics": [
+        {
+          "shortName": "discovery",
+          "name": "Discovery",
+          "id": "TA0007"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor for access reviews about the caller's own rights by identities that do not normally make them.",
+      "mitigation": "Grant each identity only the permissions it needs, so that a review shows little of use.",
+      "description": "Adversaries look for groups and permission settings to learn which accounts have elevated rights and what their own account may do.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1069",
+      "ttcUrl": null,
+      "source": "mitre"
     },
     {
       "id": "T1070",
@@ -544,6 +621,31 @@
       "source": "aws-ttc"
     },
     {
+      "id": "T1098.006",
+      "name": "Additional Container Cluster Roles",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1098",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for new or changed role bindings, above all bindings to cluster-admin or to a default service account, and CloudTrail for eks:CreateAccessEntry and eks:AssociateAccessPolicy.",
+      "mitigation": "Restrict who can create role bindings and Amazon EKS access entries, and review both regularly.",
+      "description": "Adversaries add roles or permissions to an account they control in a container cluster to keep access or to raise their privileges. In Amazon EKS this includes role bindings, access entries, and access policies.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1098/006",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
       "id": "T1098.A001",
       "name": "AWS Support Case Closure",
       "tactics": [
@@ -629,8 +731,8 @@
       "parentId": "T1136",
       "cloudtrailEvents": [],
       "awsServices": [],
-      "detection": "Monitor for newly created IAM users, especially with names designed to appear legitimate. Correlate creation with the creating identity, source IP, and subsequent policy attachments.",
-      "mitigation": "Restrict IAM user creation to a small set of trusted principals and alert on new-user creation outside approved workflows.",
+      "detection": "Monitor for newly created IAM users, especially with names designed to appear legitimate. Correlate creation with the creating identity, source IP, and subsequent policy attachments. In a Kubernetes cluster, monitor the audit log for new service accounts, and check which roles are bound to them afterwards.",
+      "mitigation": "Restrict IAM user creation to a small set of trusted principals and alert on new-user creation outside approved workflows. In a Kubernetes cluster, restrict who can create service accounts and role bindings.",
       "description": "Adversaries create an account to maintain access to victim systems. In cloud environments this includes creating IAM users that persist beyond the initial credential compromise.",
       "mitreUrl": "https://attack.mitre.org/techniques/T1136/001",
       "ttcUrl": null,
@@ -726,6 +828,28 @@
       "description": "AWS Specific Content A prerequisite for this technique is that an AWS resource has been configured with unrestricted or overly permissive VPC Security Groups, that there is a network path to the vpc-attached resource, and that there is an active listener A resource that has been configured to have unnecessarily overly permissive VPC security groups is susceptible to scanning, probing, and denial of service attempts against the resource. This configuration can also allow brute force logins to the resource and provides threat actors with the ability to continue attempted access without restriction.",
       "mitreUrl": null,
       "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1190.A019.html",
+      "source": "aws-ttc"
+    },
+    {
+      "id": "T1190.A020",
+      "name": "EKS",
+      "tactics": [
+        {
+          "shortName": "initial-access",
+          "name": "Initial Access",
+          "id": "TA0001"
+        }
+      ],
+      "parentId": "T1190",
+      "cloudtrailEvents": [],
+      "awsServices": [
+        "Amazon Elastic Kubernetes Service (EKS)"
+      ],
+      "detection": "AWS Specific Content You can use the Event history page in the AWS CloudTrail console to view the last 90 days of management events in an AWS Region for actions such as eks:DescribeCluster and eks:ListClusters originating from EKS node or ECS task IAM roles. A separate CloudTrail trail will give you an ongoing record of events in your AWS account past 90 days and can be configured to log events in multiple regions. If Amazon GuardDuty is configured within the AWS account with EKS Protection and GuardDuty EKS Runtime Monitoring enabled, findings such as Backdoor:EC2/C&CActivity.B (compromised node communicating with known C&C infrastructure), PrivilegeEscalation:Kubernetes/PrivilegedContainer (privileged container launched), and UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS (node credentials used from outside AWS) may be generated. Amazon EKS control plane logging (specifically the audit log type) provides visibility into Kubernetes API server activity. Key indicators of potential compromise include create operations on clusterrolebindings or rolebindings (privilege escalation), get or list operations on secrets (credential access), requests from system:anonymous or unexpected service accounts, and pod creation in kube-system or other system namespaces by non-system principals.",
+      "mitigation": "AWS Specific Content Enforce Pod Security Standards at the namespace level using the built-in Pod Security Admission controller by adding the label pod-security.kubernetes.io/enforce: restricted to namespace metadata. When applied, the Kubernetes API server rejects any pod that does not meet the restricted profile at admission time, before the pod is scheduled. The restricted profile prevents containers from running as root ( runAsNonRoot: true ), blocks privilege escalation ( allowPrivilegeEscalation: false ), drops all Linux capabilities, and disables access to the host network, host PID, and host filesystem. Apply the restricted profile to all production namespaces and use the baseline profile (pod-security.kubernetes.io/enforce: baseline) as a minimum for any namespace. See Pod Security Standards,and Amazon EKS Pod Security Admission. Implement IAM Roles for Service Accounts (IRSA) or EKS Pod Identity rather than relying on the node's instance profile for AWS API access. To limit pod access to IMDS, enforce IMDSv2 with HttpPutResponseHopLimit set to 1 (the default for EKS Auto Mode). Note that pods running with hostNetwork: true use the host’s network stack and will retain IMDS access for specific pods where required. Apply least-privilege IAM policies scoped to the specific resources each workload needs. Restrict pod creation permissions using RBAC. Principals that do not need to create pods should not have that permission. A principal with unrestricted pod creation may deploy a privileged pod with a hostPath volume mount, effectively gaining root access to the underlying note and any data being processed by other workloads on it. Implement Kubernetes Network Policies to restrict pod-to-pod communication and egress traffic to only what is required. Enable comprehensive logging: EKS control plane logging (all log types), VPC Flow Logs, CloudTrail with S3 data event logging, and GuardDuty with EKS Protection and EKS Runtime Monitoring.",
+      "description": "A prerequisite for this technique is that a threat actor has already identified and exploited an application-layer vulnerability in a containerized workload running on Amazon EKS, such as a file upload flaw, command injection, server-side request forgery (SSRF), or a compromised dependency in the software supply chain. Once inside a running container, the threat actor leverages the access available to that container to perform reconnaissance, access credentials, and move laterally within the cluster environment. In cases where a threat actor gains initial access to a container, the severity of the compromise depends on the security posture of the container workload. Specifically, containers running as root, with unrestricted access to the underlying node's instance metadata service (IMDS), or assigned overly permissive IAM roles at the note level rather than scoped pod-level roles, may provide the ability to access cluster secrets, retrieve temporary IAM credentials from the node's IMDS, and use those credentials to make API calls against other AWS services including Amazon S3. This technique is distinct from the existing EC2 Hosted Application Compromise (T1190.A016) sub-technique in that it specifically addresses container orchestration environments where the threat actor pivots through Kubernetes RBAC, service account tokens, and pod-level IAM permissions rather than directly through the EC2 instance.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1190.A020.html",
       "source": "aws-ttc"
     },
     {
@@ -1407,6 +1531,32 @@
       "source": "aws-ttc"
     },
     {
+      "id": "T1496.A010",
+      "name": "Compute Hijacking - EKS",
+      "tactics": [
+        {
+          "shortName": "impact",
+          "name": "Impact",
+          "id": "TA0040"
+        }
+      ],
+      "parentId": "T1496",
+      "cloudtrailEvents": [
+        "eks:CreateCluster",
+        "eks:CreateNodegroup",
+        "eks:UpdateNodegroupConfig"
+      ],
+      "awsServices": [
+        "Amazon Elastic Kubernetes Service (EKS)"
+      ],
+      "detection": "AWS Specific Content Amazon EKS control plane audit logs will show create operations on pods, deployments, or daemonsets by unexpected service accounts or principals. Monitor for pod creation with resource requests for high CPU or GPU allocations, particularly in namespaces not typically used for compute-intensive workloads. If Amazon GuardDuty is configured with EKS Protection, findings such as CryptoCurrency:EC2/BitcoinTool.B!DNS (DNS queries to cryptocurrency mining pools from EKS nodes) and Impact:Kubernetes/MaliciousIPCaller.Custom may be generated. GuardDuty EKS Runtime Monitoring can detect cryptomining processes running within containers. To confirm whether a threat actor is expanding compute capacity for mining, monitor for eks:CreateNodegroup and eks:UpdateNodegroupConfig calls that scale up node groups with unusually large instance types. Correlating these API calls with runtime process data from GuardDuty EKS Runtime Monitoring provides a stronger signal than API calls alone.",
+      "mitigation": "AWS Specific Content Enforce Pod Security Standards with the restricted profile by applying the label pod-security.kubernetes.io/enforce: restricted to namespace metadata. The Kubernetes API server will reject pods that do not meet the restricted profile at admission time, preventing privileged containers and host access. Restrict pod creation permissions using RBAC. Principals that do not need to create pods should not have that permission. A principal with unrestricted pod creation can deploy a privileged pod with a hostPath volume mount, effectively gaining root access to the underlying node. Implement resource quotas and limit ranges on namespaces to cap CPU and memory consumption per pod and per namespace. Apply least-privilege RBAC policies. Avoid granting cluster-admin to workload service accounts and restrict access to mutatingwebhookconfigurations and validatingwebhookconfigurations to only cluster administrators. Enable Amazon GuardDuty with EKS Protection and EKS Runtime Monitoring to detect cryptomining activity. Enable EKS control plane logging (all four log types) to provide visibility into Kubernetes API activity for investigation.",
+      "description": "A prerequisite for this technique is that a threat actor has already gained access to a running container within an Amazon EKS cluster or has obtained Kubernetes API credentials with permissions to create or modify workloads. Threat actors may deploy cryptomining containers within a compromised EKS cluster to hijack compute resources. After gaining initial access through an application-layer vulnerability, the threat actor escalates privileges within the cluster typically by accessing overly permissive service account tokens or creating new cluster role bindings and then deploys pods running cryptomining software. Threat actors may also modify cluster configuration using mutating admission webhooks, which can inject additional containers or environment variables into pods at admission time, so that newly created pods are compromised at startup. This establishes persistence that survives individual container restarts. The cost of the compute resources is attributed to the compromised account. This technique is related to the existing Compute Hijacking - ECS (T1496.A006) and Compute Hijacking - EC2 Use (T1496.A008) techniques. The distinction is that EKS compute hijacking involves Kubernetes-specific escalation paths RBAC abuse, cluster role bindings, webhook manipulation that are not present in EC2 or ECS hijacking scenarios.",
+      "mitreUrl": null,
+      "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A010.html",
+      "source": "aws-ttc"
+    },
+    {
       "id": "T1526",
       "name": "Cloud Service Discovery",
       "tactics": [
@@ -1439,8 +1589,8 @@
       "parentId": null,
       "cloudtrailEvents": [],
       "awsServices": [],
-      "detection": "Monitor for access to secret stores (for example Secrets Manager retrieval and enumeration) by identities that do not normally read secrets, especially following anomalous authentication.",
-      "mitigation": "Scope secret access to specific identities and resources, rotate secrets on suspected exposure, and alert on bulk secret enumeration.",
+      "detection": "Monitor for access to secret stores (for example Secrets Manager retrieval and enumeration) by identities that do not normally read secrets, especially following anomalous authentication. In a Kubernetes cluster, monitor the audit log for tokens that a caller requests for a service account, and follow the calls made with them.",
+      "mitigation": "Scope secret access to specific identities and resources, rotate secrets on suspected exposure, and alert on bulk secret enumeration. In a Kubernetes cluster, restrict create on serviceaccounts/token, and use tokens that expire soon.",
       "description": "Adversaries steal application access tokens and stored secrets to use them for authentication and lateral movement.",
       "mitreUrl": "https://attack.mitre.org/techniques/T1528",
       "ttcUrl": null,
@@ -1579,6 +1729,56 @@
       "source": "aws-ttc"
     },
     {
+      "id": "T1543",
+      "name": "Create or Modify System Process",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor for new or changed services, daemons, and their container counterparts.",
+      "mitigation": "Limit who can create or change services to administrators.",
+      "description": "Adversaries create or change system processes, such as services and daemons, to run code again and again.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1543",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1543.005",
+      "name": "Container Service",
+      "tactics": [
+        {
+          "shortName": "persistence",
+          "name": "Persistence",
+          "id": "TA0003"
+        },
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": "T1543",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for new or changed DaemonSets, and compare the caller with the tools that normally deploy them.",
+      "mitigation": "Limit who can create DaemonSets, and use admission control to refuse privileged containers.",
+      "description": "Adversaries create or change containers that run as services. In Kubernetes, a DaemonSet runs a container on every node, including nodes that are added later.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1543/005",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
       "id": "T1552",
       "name": "Unsecured Credentials",
       "tactics": [
@@ -1643,6 +1843,26 @@
       "mitreUrl": "https://attack.mitre.org/techniques/T1552/005",
       "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1552.005.html",
       "source": "aws-ttc"
+    },
+    {
+      "id": "T1552.007",
+      "name": "Container API",
+      "tactics": [
+        {
+          "shortName": "credential-access",
+          "name": "Credential Access",
+          "id": "TA0006"
+        }
+      ],
+      "parentId": "T1552",
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for get and list requests on secrets by users and service accounts that do not normally read them, above all across all namespaces.",
+      "mitigation": "Grant access to secrets by name and namespace, and do not mount service account tokens into pods that do not call the Kubernetes API.",
+      "description": "Adversaries gather credentials through the API of a container environment, for example by listing Kubernetes secrets.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1552/007",
+      "ttcUrl": null,
+      "source": "mitre"
     },
     {
       "id": "T1562",
@@ -2001,6 +2221,86 @@
       "mitreUrl": "https://attack.mitre.org/techniques/T1583/001",
       "ttcUrl": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1583.001.html",
       "source": "aws-ttc"
+    },
+    {
+      "id": "T1609",
+      "name": "Container Administration Command",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for requests on pods/exec and pods/attach, whatever their verb is, and compare the caller with the people and tools that normally open sessions.",
+      "mitigation": "Restrict the pods/exec and pods/attach permissions, and use admission control to refuse sessions into production namespaces.",
+      "description": "Adversaries use the administration service of a container environment, such as the Kubernetes API server or the kubelet, to run commands in a container.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1609",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1610",
+      "name": "Deploy Container",
+      "tactics": [
+        {
+          "shortName": "execution",
+          "name": "Execution",
+          "id": "TA0002"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for pods and workloads created by unexpected identities, in unusual namespaces, or from unknown images.",
+      "mitigation": "Restrict who can create workloads, and use admission control to limit images and pod settings.",
+      "description": "Adversaries deploy a container to run their own code or to avoid controls that apply to existing workloads.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1610",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1611",
+      "name": "Escape to Host",
+      "tactics": [
+        {
+          "shortName": "privilege-escalation",
+          "name": "Privilege Escalation",
+          "id": "TA0004"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for new pods that are privileged, share a host namespace, or mount a host path, and use runtime monitoring on the nodes.",
+      "mitigation": "Enforce the baseline or restricted Pod Security Standard, and block access from pods to the instance metadata service.",
+      "description": "Adversaries break out of a container to reach the node it runs on, for example through a privileged pod or a mounted host path.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1611",
+      "ttcUrl": null,
+      "source": "mitre"
+    },
+    {
+      "id": "T1613",
+      "name": "Container and Resource Discovery",
+      "tactics": [
+        {
+          "shortName": "discovery",
+          "name": "Discovery",
+          "id": "TA0007"
+        }
+      ],
+      "parentId": null,
+      "cloudtrailEvents": [],
+      "awsServices": [],
+      "detection": "Monitor the Kubernetes audit log for broad list requests by identities that do not normally make them.",
+      "mitigation": "Grant list permissions only where they are needed, and limit network access to the Kubernetes API endpoint.",
+      "description": "Adversaries list pods, nodes, workloads, and other resources in a container environment to plan their next steps.",
+      "mitreUrl": "https://attack.mitre.org/techniques/T1613",
+      "ttcUrl": null,
+      "source": "mitre"
     },
     {
       "id": "T1619",

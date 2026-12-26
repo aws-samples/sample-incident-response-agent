@@ -1,0 +1,270 @@
+{
+  "iam-users": [
+    {
+      "id": "casey",
+      "created": "2025-11-04T09:20:11+00:00"
+    },
+    {
+      "id": "jordan",
+      "created": "2025-03-18T14:02:37+00:00"
+    }
+  ],
+  "iam-access-keys": [
+    {
+      "id": "AKIAEXAMPLE9CW4T6RMB",
+      "userName": "casey",
+      "status": "Active",
+      "created": "2025-11-04T09:21:40+00:00"
+    },
+    {
+      "id": "AKIAEXAMPLE3HD9P2VUG",
+      "userName": "jordan",
+      "status": "Active",
+      "created": "2025-03-18T14:03:12+00:00"
+    }
+  ],
+  "iam-roles": [
+    {
+      "id": "cluster-backup",
+      "created": "2026-02-11T10:44:09+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:root"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deploy-pipeline",
+      "created": "2026-05-28T07:31:50+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "codebuild.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    },
+    {
+      "id": "incident-responder",
+      "created": "2025-11-04T09:25:02+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:user/casey"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ops-support",
+      "created": "2025-03-18T14:10:15+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:user/jordan"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-billing-export",
+      "created": "2026-06-02T09:03:27+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "pods.eks.amazonaws.com"
+            },
+            "Action": [
+              "sts:AssumeRole",
+              "sts:TagSession"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders-node",
+      "created": "2026-06-02T08:01:19+00:00",
+      "assumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    }
+  ],
+  "eks-clusters": [
+    {
+      "id": "shop-prod",
+      "region": "us-east-1",
+      "version": "1.37",
+      "status": "ACTIVE",
+      "createdAt": "2026-06-02T08:12:44+00:00",
+      "accessConfig": {
+        "authenticationMode": "API"
+      },
+      "logging": {
+        "clusterLogging": [
+          {
+            "types": [
+              "api",
+              "audit",
+              "authenticator"
+            ],
+            "enabled": true
+          },
+          {
+            "types": [
+              "controllerManager",
+              "scheduler"
+            ],
+            "enabled": false
+          }
+        ]
+      }
+    }
+  ],
+  "eks-access-entries": [
+    {
+      "id": "arn:aws:iam::111122223333:role/cluster-backup",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "STANDARD",
+      "kubernetesGroups": [],
+      "createdAt": "2026-09-15T11:53:25+00:00",
+      "accessPolicies": [
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arn:aws:iam::111122223333:role/deploy-pipeline",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "STANDARD",
+      "kubernetesGroups": [],
+      "createdAt": "2026-06-02T08:40:12+00:00",
+      "accessPolicies": [
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arn:aws:iam::111122223333:role/incident-responder",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "STANDARD",
+      "kubernetesGroups": [],
+      "createdAt": "2026-06-02T08:41:30+00:00",
+      "accessPolicies": [
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arn:aws:iam::111122223333:role/ops-support",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "STANDARD",
+      "kubernetesGroups": [],
+      "createdAt": "2026-06-02T08:40:55+00:00",
+      "accessPolicies": [
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        }
+      ]
+    },
+    {
+      "id": "arn:aws:iam::111122223333:role/orders-node",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "EC2_LINUX",
+      "kubernetesGroups": [
+        "system:nodes"
+      ],
+      "createdAt": "2026-06-02T08:22:07+00:00",
+      "accessPolicies": []
+    },
+    {
+      "id": "arn:aws:iam::111122223333:role/aws-service-role/eks.amazonaws.com/AWSServiceRoleForAmazonEKS",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "type": "STANDARD",
+      "kubernetesGroups": [
+        "eks:managed"
+      ],
+      "createdAt": "2026-06-02T08:16:31+00:00",
+      "accessPolicies": [
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEventPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        },
+        {
+          "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterInsightsPolicy",
+          "accessScope": {
+            "type": "cluster"
+          }
+        }
+      ]
+    }
+  ],
+  "eks-pod-identity-associations": [
+    {
+      "id": "a-0abcdef1234567890",
+      "clusterName": "shop-prod",
+      "region": "us-east-1",
+      "namespace": "orders",
+      "serviceAccount": "billing-export",
+      "roleArn": "arn:aws:iam::111122223333:role/orders-billing-export",
+      "createdAt": "2026-06-02T09:10:48+00:00"
+    }
+  ]
+}

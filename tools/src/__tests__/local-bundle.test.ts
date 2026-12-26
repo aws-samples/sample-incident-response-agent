@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { LocalBundleBackend } from "../backends/local-bundle.js";
@@ -123,5 +125,49 @@ describe("buildBackendFromEnv", () => {
     expect(() =>
       buildBackendFromEnv({ SEC_BACKEND: "aws" } as NodeJS.ProcessEnv),
     ).toThrow(/AWS_REGION/);
+  });
+});
+
+describe("the EKS audit log of a bundle", () => {
+  const logging = (enabled: boolean) => ({ clusterLogging: [{ types: ["audit"], enabled }] });
+  const cluster = { name: "shop", logging: logging(true), certificateAuthority: { data: "x" }, connectorConfig: { activationCode: "x" } };
+  const line = (time: string) => JSON.stringify({ auditID: time, verb: "list", requestURI: "/api", requestReceivedTimestamp: time });
+  const change = (eventTime: string, enabled: boolean) =>
+    JSON.stringify({ eventTime, eventName: "UpdateClusterConfig", requestParameters: { name: "shop", logging: logging(enabled) } });
+
+  async function withBundle<T>(files: Record<string, string>, use: (b: LocalBundleBackend) => Promise<T>): Promise<T> {
+    const dir = mkdtempSync(join(tmpdir(), "bundle-"));
+    const all = {
+      "eks-audit.jsonl": `${line("2026-09-14T15:00:00Z")}\n${line("2026-09-14T16:00:00Z")}`,
+      "account-state.json": JSON.stringify({ "eks-clusters": [cluster] }),
+      ...files,
+    };
+    for (const [name, text] of Object.entries(all)) writeFileSync(join(dir, name), text);
+    try {
+      return await use(new LocalBundleBackend(dir));
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  }
+
+  it.each<[string, Record<string, string>, string | undefined]>([
+    ["nothing when the log is complete", {}, undefined],
+    [
+      "that the log is off today",
+      { "account-state.json": JSON.stringify({ "eks-clusters": [{ ...cluster, logging: logging(false) }] }) },
+      "may have been off",
+    ],
+    [
+      "when the log was off",
+      { "cloudtrail-mgmt.jsonl": `${change("2026-09-14T15:20:00Z", false)}\n${change("2026-09-14T15:40:00Z", true)}` },
+      "was off from 2026-09-14T15:20:00.000Z to 2026-09-14T15:40:00.000Z",
+    ],
+    ["how many lines it can't read", { "eks-audit.jsonl": `${line("2026-09-14T15:00:00Z")}\n{"auditID":\nnull\n5` }, "not searched: 3"],
+    ["that nothing names the cluster", { "account-state.json": "{}" }, "nothing confirms"],
+  ])("says %s", async (_name, files, note) => {
+    const r = await withBundle(files, (b) => b.searchEksAudit({ cluster: "shop" }));
+    if (note) expect(r?.coverage?.note).toContain(note);
+    else expect(r).toMatchObject({ matched: 2 });
+    if (!note) expect(r?.coverage).toBeUndefined();
   });
 });

@@ -7,6 +7,8 @@
  *   - IAM ListUsers/ListAccessKeys/ListRoles
  *   - EC2 DescribeInstances
  *   - S3 ListBuckets
+ *   - EKS List and Describe calls     (clusters, access entries, pod identity associations)
+ *   - CloudWatch Logs FilterLogEvents (EKS audit log)
  *   - STS GetCallerIdentity          (which account the credentials belong to)
  *
  * This backend never calls a Create/Put/Delete/Update/Modify API. It is not an
@@ -40,12 +42,26 @@ import {
 } from "@aws-sdk/client-iam";
 import { EC2Client, paginateDescribeInstances } from "@aws-sdk/client-ec2";
 import { S3Client, paginateListBuckets } from "@aws-sdk/client-s3";
+import {
+  EKSClient,
+  DescribeAccessEntryCommand,
+  DescribeClusterCommand,
+  DescribePodIdentityAssociationCommand,
+  ListAssociatedAccessPoliciesCommand,
+  paginateListAccessEntries,
+  paginateListClusters,
+  paginateListPodIdentityAssociations,
+} from "@aws-sdk/client-eks";
+import { CloudWatchLogsClient, FilterLogEventsCommand } from "@aws-sdk/client-cloudwatch-logs";
 import { STSClient, GetCallerIdentityCommand } from "@aws-sdk/client-sts";
 
 import type {
   AggregationBucket,
   AggregationMode,
   CloudTrailEvent,
+  EksAuditEvent,
+  EksAuditQuery,
+  EksAuditResult,
   EventQuery,
   EvidenceBackend,
   EvidenceCoverage,
@@ -53,6 +69,21 @@ import type {
   SecurityFinding,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
+import { clusterAttributes } from "../eks-cluster.js";
+import { issuedKey } from "../issued-key.js";
+import {
+  AuditLines,
+  AuditLogUnreadable,
+  auditCoverage,
+  auditEnabled,
+  auditFilterPattern,
+  auditLogChange,
+  filterEksAudit,
+  LARGE_EVENTS_PATTERN,
+  longestGap,
+  normalizeEksAudit,
+  type AuditLogChange,
+} from "../eks-audit.js";
 
 interface ClientConfig {
   region: string;
@@ -118,7 +149,7 @@ function matches(ev: CloudTrailEvent, q: EventQuery, w: TimeWindow): boolean {
   if (q.mutatingOnly === false && ev.readOnly === false) return false;
   if (q.errorsOnly === true && !ev.errorCode) return false;
   if (q.contains) {
-    const hay = `${ev.eventName} ${ev.principal} ${ev.userAgent} ${ev.sourceIPAddress}`.toLowerCase();
+    const hay = `${ev.eventName} ${ev.principal} ${ev.userAgent} ${ev.sourceIPAddress} ${ev.accessKeyId} ${issuedKey(ev)}`.toLowerCase();
     if (!hay.includes(q.contains.toLowerCase())) return false;
   }
   return true;
@@ -143,6 +174,23 @@ const MAX_LOOKUP_PAGES = 200;
  * reused for the life of the process.
  */
 const OPEN_WINDOW_TTL_MS = 5 * 60 * 1000;
+/** Time after which an EKS audit search stops reading. Hosts often end a call after a minute. */
+const MAX_AUDIT_SEARCH_MS = 40 * 1000;
+/** Start of the window that is checked for any event at all. A running cluster logs every few seconds. */
+const AUDIT_PROBE_MS = 10 * 60 * 1000;
+/** How far back LookupEvents reaches. */
+const EVENT_HISTORY_MS = 90 * 24 * 60 * 60 * 1000;
+/** Events reach the log up to about a minute after the request. */
+const AUDIT_LOG_DELAY_MS = 2 * 60 * 1000;
+/** Amazon EKS delivers events to the log group within a few minutes. */
+const DELIVERY_MS = 5 * 60 * 1000;
+/** FilterLogEvents works with the Standard log class only. The class of a log group can't be changed. */
+const ESSENTIALS_LOG_CLASS =
+  "The log group of this cluster has the Essentials (formerly Infrequent Access) log class, which this tool " +
+  "can't read. A person can still search its events with CloudWatch Logs Insights. Report this as a visibility " +
+  "gap until that is done.";
+/** Default time window of an EKS audit search without `since`. */
+const DEFAULT_AUDIT_WINDOW_MS = 60 * 60 * 1000;
 
 export class AwsReadOnlyBackend implements EvidenceBackend {
   readonly name: string;
@@ -154,6 +202,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   private ec2: EC2Client;
   private s3: S3Client;
   private sts: STSClient;
+  private eks: EKSClient;
+  private logs: CloudWatchLogsClient;
   private accountPromise: Promise<string> | null = null;
   /**
    * Cached management-event window. Like the local-bundle backend, we fetch the
@@ -193,6 +243,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     this.ec2 = new EC2Client(c);
     this.s3 = new S3Client(c);
     this.sts = new STSClient(c);
+    this.eks = new EKSClient(c);
+    this.logs = new CloudWatchLogsClient(c);
   }
 
   /**
@@ -377,6 +429,158 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     return out;
   }
 
+  /**
+   * Search the audit log of one EKS cluster in CloudWatch Logs. Exact-match filters run on the
+   * server. The shared filter then applies the whole query in memory.
+   */
+  async searchEksAudit(query: EksAuditQuery): Promise<EksAuditResult | null> {
+    const w = resolveWindow(query);
+    const to = w.untilMs ?? Date.now();
+    const from = w.sinceMs ?? to - DEFAULT_AUDIT_WINDOW_MS;
+    const probeEnd = Math.min(from + AUDIT_PROBE_MS, to);
+    const filterPattern = auditFilterPattern(query);
+    const abortSignal = AbortSignal.timeout(MAX_AUDIT_SEARCH_MS);
+    const [loaded, probe, setting, large] = await Promise.all([
+      this.loadAudit(query.cluster, from, to, { filterPattern, abortSignal }),
+      this.loadAudit(query.cluster, from, probeEnd, { enough: 1, abortSignal }),
+      this.auditLogSetting(query.cluster, from, abortSignal),
+      // Without a filter, the first search returns the large events too.
+      filterPattern
+        ? this.loadAudit(query.cluster, from, to, { filterPattern: LARGE_EVENTS_PATTERN, abortSignal }).catch(() => null)
+        : undefined,
+    ]);
+    if (!loaded || !probe) {
+      const lastChange = setting.changes.sort((a, b) => a.time.localeCompare(b.time)).at(-1);
+      throw new AuditLogUnreadable(
+        `There is no log group /aws/eks/${query.cluster}/cluster in ${this.region}. ` +
+          (setting.noCluster
+            ? "No cluster of this name exists there now. Check the name and the Region."
+            : setting.enabledNow === null
+              ? "The log setting of the cluster could not be read."
+              : setting.enabledNow || lastChange
+                ? `The audit log is ${setting.enabledNow ? "on" : "off"} now, and the log group may have been deleted.`
+                : setting.changesUnread || from < Date.now() - EVENT_HISTORY_MS
+                  ? "The audit log is off, and CloudTrail could not show since when."
+                  : "The audit log is off, and CloudTrail shows no change of it since the start of the window.") +
+          (lastChange ? ` The log was switched ${lastChange.enabled ? "on" : "off"} at ${lastChange.time}.` : "") +
+          " Treat as a visibility gap.",
+      );
+    }
+    const unreadable = [...loaded.unreadable, ...(large?.unreadable ?? [])].sort((a, b) => a - b);
+    const coverage = auditCoverage(from, to, {
+      stoppedAt: loaded.stoppedAt,
+      unreadable: unreadable.length,
+      firstUnreadableMs: unreadable[0],
+      largeUnsearched: large === null || !!large?.stoppedAt,
+      gap: filterPattern || loaded.stoppedAt ? undefined : longestGap(loaded.events, from, Math.min(to, Date.now() - DELIVERY_MS)),
+      silentUntilMs: probe.inside || probe.stoppedAt || probe.unreadable.length ? undefined : probeEnd,
+      changesFromMs: Date.now() - EVENT_HISTORY_MS,
+      ...setting,
+    });
+    const events = [...loaded.events, ...(large?.events ?? [])];
+    const result = filterEksAudit(events, query, { sinceMs: from, untilMs: to }, probe.events);
+    if (w.sinceMs === undefined) {
+      const only = `No \`since\` was given, so only ${new Date(from).toISOString()} to ${new Date(to).toISOString()} was searched.`;
+      result.notLogged = [...(result.notLogged ?? []), only];
+    }
+    if (to > Date.now() - DELIVERY_MS) {
+      const late = "The log arrives with a delay of some minutes, so the newest events can be missing. Search again later.";
+      result.notLogged = [...(result.notLogged ?? []), late];
+    }
+    return { ...(coverage ? { coverage } : {}), ...result };
+  }
+
+  /**
+   * Load audit events, or return null when the cluster has no log group. The load ends after
+   * `enough` events inside the window. `stoppedAt` is set when the time limit ended it.
+   */
+  private async loadAudit(
+    cluster: string,
+    from: number,
+    to: number,
+    opts: { filterPattern?: string; enough?: number; abortSignal: AbortSignal },
+  ): Promise<{ events: EksAuditEvent[]; inside: number; unreadable: number[]; stoppedAt?: string } | null> {
+    const events: EksAuditEvent[] = [];
+    const deadline = Date.now() + MAX_AUDIT_SEARCH_MS;
+    let lastRead = from;
+    let inside = 0;
+    const lines = new AuditLines(!!opts.filterPattern);
+    let nextToken: string | undefined;
+    try {
+      do {
+        const resp = await this.logs.send(
+          new FilterLogEventsCommand({
+            logGroupName: `/aws/eks/${cluster}/cluster`,
+            logStreamNamePrefix: "kube-apiserver-audit-",
+            startTime: from,
+            // An event is logged a moment after the request that it describes.
+            endTime: to + AUDIT_LOG_DELAY_MS,
+            filterPattern: opts.filterPattern,
+            nextToken,
+          }),
+          { abortSignal: opts.abortSignal },
+        );
+        for (const e of resp.events ?? []) {
+          lastRead = Math.max(lastRead, e.timestamp ?? 0);
+          const raw = lines.add(e.message ?? "", e.logStreamName ?? "", e.timestamp ?? 0);
+          if (!raw) continue;
+          const event = normalizeEksAudit(raw);
+          events.push(event);
+          if (inWindow(event.time, { sinceMs: from, untilMs: to })) inside += 1;
+        }
+        nextToken = resp.nextToken;
+        if (inside >= (opts.enough ?? Infinity)) return { events, inside, unreadable: [] };
+      } while (nextToken && Date.now() < deadline);
+    } catch (err) {
+      const { name, message } = err as Error;
+      if (name === "ResourceNotFoundException") return null;
+      if (name === "ValidationException" && /only supported on the Standard log class/i.test(message)) {
+        throw new AuditLogUnreadable(ESSENTIALS_LOG_CLASS);
+      }
+      if (!opts.abortSignal.aborted) throw err;
+      nextToken ??= "";
+    }
+    const stoppedAt = nextToken !== undefined ? new Date(lastRead).toISOString() : undefined;
+    return { events, inside, unreadable: lines.unreadable(), stoppedAt };
+  }
+
+  /** The audit log setting today and its changes since `from`, as far as they can be read. */
+  private async auditLogSetting(
+    cluster: string,
+    from: number,
+    abortSignal: AbortSignal,
+  ): Promise<{ enabledNow: boolean | null; changes: AuditLogChange[]; noCluster?: boolean; changesUnread?: boolean }> {
+    const changes: AuditLogChange[] = [];
+    let enabledNow: boolean;
+    try {
+      const { cluster: c } = await this.eks.send(new DescribeClusterCommand({ name: cluster }), { abortSignal });
+      enabledNow = auditEnabled((c ?? {}) as Record<string, unknown>);
+    } catch (err) {
+      return { enabledNow: null, changes, noCluster: (err as Error).name === "ResourceNotFoundException" };
+    }
+    try {
+      let nextToken: string | undefined;
+      do {
+        const resp = await this.cloudtrail.send(
+          new LookupEventsCommand({
+            LookupAttributes: [{ AttributeKey: "EventName", AttributeValue: "UpdateClusterConfig" }],
+            StartTime: new Date(from),
+            NextToken: nextToken,
+          }),
+          { abortSignal },
+        );
+        for (const e of resp.Events ?? []) {
+          const change = auditLogChange(normalizeLookup(e).raw, cluster);
+          if (change) changes.push(change);
+        }
+        nextToken = resp.NextToken;
+      } while (nextToken);
+      return { enabledNow, changes };
+    } catch {
+      return { enabledNow, changes, changesUnread: true };
+    }
+  }
+
   async queryState(
     kind: string,
     selector?: string,
@@ -453,6 +657,63 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
             region: null,
             attributes: b as unknown as Record<string, unknown>,
           }));
+      }
+      case "eks-clusters": {
+        const names: string[] = selector ? [selector] : [];
+        if (!selector) {
+          for await (const page of paginateListClusters({ client: this.eks }, { include: ["all"] })) {
+            names.push(...(page.clusters ?? []));
+          }
+        }
+        const out: ResourceRecord[] = [];
+        for (const name of names) {
+          const { cluster } = await this.eks.send(new DescribeClusterCommand({ name }));
+          const attributes = clusterAttributes((cluster ?? {}) as Record<string, unknown>);
+          out.push({ kind: "eks-cluster", id: name, region: this.region, attributes });
+        }
+        return out;
+      }
+      case "eks-access-entries": {
+        if (!selector) throw new Error("Give the cluster name in selector.");
+        const out: ResourceRecord[] = [];
+        for await (const page of paginateListAccessEntries({ client: this.eks }, { clusterName: selector })) {
+          for (const principalArn of page.accessEntries ?? []) {
+            const key = { clusterName: selector, principalArn };
+            const [entry, policies] = await Promise.all([
+              this.eks.send(new DescribeAccessEntryCommand(key)),
+              this.eks.send(new ListAssociatedAccessPoliciesCommand(key)),
+            ]);
+            out.push({
+              kind: "eks-access-entry",
+              id: principalArn,
+              region: this.region,
+              attributes: { ...entry.accessEntry, accessPolicies: policies.associatedAccessPolicies ?? [] },
+            });
+          }
+        }
+        return out;
+      }
+      case "eks-pod-identity-associations": {
+        if (!selector) throw new Error("Give the cluster name in selector.");
+        const out: ResourceRecord[] = [];
+        for await (const page of paginateListPodIdentityAssociations(
+          { client: this.eks },
+          { clusterName: selector },
+        )) {
+          for (const { associationId } of page.associations ?? []) {
+            // The list leaves out the role, so each association is described.
+            const { association } = await this.eks.send(
+              new DescribePodIdentityAssociationCommand({ clusterName: selector, associationId }),
+            );
+            out.push({
+              kind: "eks-pod-identity-association",
+              id: associationId ?? "",
+              region: this.region,
+              attributes: { ...association },
+            });
+          }
+        }
+        return out;
       }
       default:
         return [];
