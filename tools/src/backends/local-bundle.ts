@@ -182,8 +182,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
     const w = resolveWindow(query);
     const all = this.loadEvents().filter((e) => matches(e, query, w));
-    const limit = query.limit ?? 100;
-    return all.slice(0, limit);
+    return query.limit === undefined ? all : all.slice(0, query.limit);
   }
 
   async aggregateEvents(
@@ -270,7 +269,7 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.sourceIP || d.srcAddr === query.sourceIP || d.srcInstance === query.sourceIP) &&
         (!query.contains || d.queryName.toLowerCase().includes(query.contains.toLowerCase())),
     );
-    return out.slice(0, query.limit ?? 100);
+    return query.limit === undefined ? out : out.slice(0, query.limit);
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
@@ -286,7 +285,7 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.action || f.action.toUpperCase() === query.action.toUpperCase()) &&
         (!needle || `${f.srcAddr} ${f.dstAddr} ${f.dstPort}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100);
+    return query.limit === undefined ? out : out.slice(0, query.limit);
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
@@ -302,7 +301,7 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!query.errorsOnly || (!!s.errorCode && s.errorCode !== "-")) &&
         (!needle || `${s.bucket} ${s.key} ${s.operation}`.toLowerCase().includes(needle)),
     );
-    return out.slice(0, query.limit ?? 100);
+    return query.limit === undefined ? out : out.slice(0, query.limit);
   }
 
   /** A bundle holds the endpoint settings of its clusters and no network configuration. */

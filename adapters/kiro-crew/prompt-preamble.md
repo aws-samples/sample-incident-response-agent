@@ -12,8 +12,9 @@ Environment notes for this runtime:
   memory for event-to-technique mappings — call `catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
-  way. If a query returns nothing, treat it as a visibility gap, not proof of a
-  clean environment.
+  way. A query that returns nothing is negative evidence only when the source was
+  available, the window covers the question, and the result was not truncated;
+  otherwise it is a visibility gap, not proof of a clean environment.
 - The output schemas (indicator matrix, TTC coverage, timeline, triage report), the
   Amazon EKS checks, and the communication guidelines are loaded into your context as
   resources. Follow them for structured output.

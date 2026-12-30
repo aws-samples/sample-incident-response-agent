@@ -19,7 +19,8 @@ For each tactic observed or considered:
 - **Status** — one of: `CONFIRMED`, `RULED OUT`, `VISIBILITY GAP`.
 - **Evidence** —
   - CONFIRMED: the specific events (with times/principals) that establish it.
-  - RULED OUT: the exact searches performed and that they returned zero results.
+  - RULED OUT: the exact searches performed and that they returned zero results,
+    from an available source, over a window that covers the question, not truncated.
   - VISIBILITY GAP: which log source is missing and what therefore cannot be
     determined.
 
@@ -29,8 +30,10 @@ For each tactic observed or considered:
   Do not omit a tactic simply because it was not observed — mark it RULED OUT with
   the search, or VISIBILITY GAP with the reason.
 - RULED OUT requires a real search. "Persistence RULED OUT — searched CreateUser,
-  CreateAccessKey, CreateRole, PutRolePolicy in window: 0 results" is valid;
-  "Persistence RULED OUT" alone is not.
+  CreateAccessKey, CreateRole, PutRolePolicy over the whole incident window: 0 results,
+  source available, not truncated" is valid; "Persistence RULED OUT" alone is not.
+- A 0 from an unavailable source, from a window that does not cover the question, or
+  from a truncated result is a VISIBILITY GAP, not RULED OUT.
 - Use `catalog_lookup` to resolve events to techniques rather than mapping from memory.
 
 ## Example
