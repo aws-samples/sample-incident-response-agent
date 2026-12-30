@@ -36,11 +36,11 @@
             "PublicIp": "3.88.222.215",
             "SecurityGroups": [
               {
-                "GroupId": "sg-0812280573df3ca7b",
+                "GroupId": "sg-0123456789abcdef0",
                 "GroupName": "example-build-runner-sg"
               }
             ],
-            "SubnetId": "subnet-0bb23425a577ba397",
+            "SubnetId": "subnet-0123456789abcdef0",
             "VpcId": "vpc-0a1b2c3d4e5f60718"
           }
         ],
@@ -79,7 +79,7 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:32:36.000Z",
       "EventLastSeen": "2026-08-28T16:33:06.000Z",
       "ServiceName": "guardduty",
@@ -205,11 +205,11 @@
             "PublicIp": "3.88.222.215",
             "SecurityGroups": [
               {
-                "GroupId": "sg-0812280573df3ca7b",
+                "GroupId": "sg-0123456789abcdef0",
                 "GroupName": "example-build-runner-sg"
               }
             ],
-            "SubnetId": "subnet-0bb23425a577ba397",
+            "SubnetId": "subnet-0123456789abcdef0",
             "VpcId": "vpc-0a1b2c3d4e5f60718"
           }
         ],
@@ -249,7 +249,7 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:25:44.000Z",
       "EventLastSeen": "2026-08-28T16:26:14.000Z",
       "ResourceRole": "TARGET",
@@ -287,7 +287,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -344,21 +344,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Cedar Park"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 30.5045,
-              "Lon": -97.8209
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.176.233.129",
+            "IpAddressV4": "203.0.113.10",
             "Organization": {
-              "Asn": "11427",
-              "AsnOrg": "Charter Communications Inc",
-              "Isp": "Spectrum",
-              "Org": "Spectrum"
+              "Asn": "64500",
+              "AsnOrg": "Example ISP",
+              "Isp": "Example ISP",
+              "Org": "Example ISP"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -369,7 +369,7 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:18:52.000Z",
       "EventLastSeen": "2026-08-28T16:19:22.000Z",
       "ResourceRole": "TARGET",
@@ -389,7 +389,7 @@
     "AccountId": "111122223333",
     "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/1ad0f4090db4d6525a2752af2489bd3c",
     "CreatedAt": "2026-08-28T16:12:00.000Z",
-    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following API:\n- s3.amazonaws.com: DeleteBucketReplication completed without error.\n\nThis API call was invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers this invocation suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The DeleteBucketReplication API has not been previously observed for this account.",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following API:\n- s3.amazonaws.com: DeleteBucketReplication completed without error.\n\nThis API call was invoked from 203.0.113.10 located in United States from Example ISP (ASN=64500).\n\nGuardDuty considers this invocation suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The DeleteBucketReplication API has not been previously observed for this account.",
     "Id": "1ad0f4090db4d6525a2752af2489bd3c",
     "Partition": "aws",
     "Region": "us-east-1",
@@ -411,21 +411,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Cedar Park"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 30.5045,
-              "Lon": -97.8209
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.176.233.129",
+            "IpAddressV4": "203.0.113.10",
             "Organization": {
-              "Asn": "11427",
-              "AsnOrg": "Charter Communications Inc",
-              "Isp": "Spectrum",
-              "Org": "Spectrum"
+              "Asn": "64500",
+              "AsnOrg": "Example ISP",
+              "Isp": "Example ISP",
+              "Org": "Example ISP"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -434,13 +434,13 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:12:00.000Z",
       "EventLastSeen": "2026-08-28T16:12:30.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , GenerateServiceLastAccessedDetails , BatchGetAccountStatus , SelectResourceConfig , DescribeRegions , ListDetectors , BatchGetCollection , ListPolicyStores\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , AWS Internal , aws-sdk-java\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AwsSecurityAudit , AWSServiceRoleForSecurityHub , AWSServiceRoleForAccessAnalyzer , OrthancRole\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"aws-internal , aws-cli , OTHER , browser , aws-sdk-js\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"GatedGardenInternalAudit , Admin , AWSServiceRoleForExampleControllerRoleInternal , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: PRIVATE\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"aws-sdk-go-v2\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AgentProvenanceExecRole\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard app/kiro-ide md/installer#exe sid/6df6d8af0728 md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , GenerateServiceLastAccessedDetails , BatchGetAccountStatus , SelectResourceConfig , DescribeRegions , ListDetectors , BatchGetCollection , ListPolicyStores\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 14618 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , AWS Internal , aws-sdk-java\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AwsSecurityAudit , AWSServiceRoleForSecurityHub , AWSServiceRoleForAccessAnalyzer , ExampleAppRole\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"aws-internal , aws-cli , OTHER , browser , aws-sdk-js\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"ExampleAuditRole , Admin , AWSServiceRoleForExampleController , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: PRIVATE\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"aws-sdk-go-v2\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"ExampleExecRole\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualUserAgentsAccountProfiling\":\"\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.36.40 md/awscrt#0.36.2 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.14.6 md/pyimpl#CPython m/Z,AQ,g,E,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "CloudTrailManagementEvent"
@@ -472,7 +472,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -529,21 +529,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Cedar Park"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 30.5045,
-              "Lon": -97.8209
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.176.233.129",
+            "IpAddressV4": "203.0.113.10",
             "Organization": {
-              "Asn": "11427",
-              "AsnOrg": "Charter Communications Inc",
-              "Isp": "Spectrum",
-              "Org": "Spectrum"
+              "Asn": "64500",
+              "AsnOrg": "Example ISP",
+              "Isp": "Example ISP",
+              "Org": "Example ISP"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -554,13 +554,13 @@
       },
       "Archived": false,
       "Count": 4,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:39:28.000Z",
       "EventLastSeen": "2026-08-28T16:39:58.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-deploy-artifacts- , example-config-backup- , example-prod-data-lake- , example-bedrock-kb-docs-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"AssumedRole\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,G,Z,b,W cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint asnNumber: 64501 asnOrg: Example Corp\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-deploy-artifacts- , example-config-backup- , example-prod-data-lake- , example-bedrock-kb-docs-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"AssumedRole\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,G,Z,b,W cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "S3DataEvents"
@@ -574,7 +574,7 @@
     "AccountId": "111122223333",
     "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/84d00d46193e98fc8152e6f8143e715a",
     "CreatedAt": "2026-08-28T16:53:12.000Z",
-    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: CreateKnowledgeBase completed with other exceptions.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base has not been previously observed for this account.\n- The organization Charter Communications Inc (ASN=11427) has not been previously observed for this account.\n- The CreateKnowledgeBase , CreateCollection APIs have not been previously observed for this account.",
+    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: CreateKnowledgeBase completed with other exceptions.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 203.0.113.10 located in United States from Example ISP (ASN=64500).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base has not been previously observed for this account.\n- The organization Example ISP (ASN=64500) has not been previously observed for this account.\n- The CreateKnowledgeBase , CreateCollection APIs have not been previously observed for this account.",
     "Id": "84d00d46193e98fc8152e6f8143e715a",
     "Partition": "aws",
     "Region": "us-east-1",
@@ -597,21 +597,21 @@
           "ErrorCode": "OTHER",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Cedar Park"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 30.5045,
-              "Lon": -97.8209
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.176.233.129",
+            "IpAddressV4": "203.0.113.10",
             "Organization": {
-              "Asn": "11427",
-              "AsnOrg": "Charter Communications Inc",
-              "Isp": "Spectrum",
-              "Org": "Spectrum"
+              "Asn": "64500",
+              "AsnOrg": "Example ISP",
+              "Isp": "Example ISP",
+              "Org": "Example ISP"
             }
           },
           "ServiceName": "bedrock.amazonaws.com",
@@ -620,13 +620,13 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:53:12.000Z",
       "EventLastSeen": "2026-08-28T16:53:42.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[CreateKnowledgeBase:Other Exceptions] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[CreateKnowledgeBase:Other Exceptions] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , ExampleAppRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleController , ExampleAuditRole , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"CreateKnowledgeBase , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,n,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock-agent.create-knowledge-base\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "CloudTrailManagementEvent"
@@ -640,7 +640,7 @@
     "AccountId": "111122223333",
     "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/e4d00d4619428b73a83a623dc7ce5358",
     "CreatedAt": "2026-08-28T16:46:20.000Z",
-    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: ListFoundationModels completed without error.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 72.176.233.129 located in United States from Spectrum (ASN=11427).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models has not been previously observed for this account.\n- The organization Charter Communications Inc (ASN=11427) has not been previously observed for this account.\n- The ListFoundationModels , CreateCollection APIs have not been previously observed for this account.",
+    "Description": "The IAM identity Admin (AssumedRole:AROAEXAMPLE0XI3IELNG6:operator-Example) invoked the following APIs:\n- bedrock.amazonaws.com: ListFoundationModels completed without error.\n- aoss.amazonaws.com: CreateCollection completed with other exceptions.\n\nOne or more API calls were invoked from 203.0.113.10 located in United States from Example ISP (ASN=64500).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity Admin has not been previously observed for this account.\n- The user agent aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models has not been previously observed for this account.\n- The organization Example ISP (ASN=64500) has not been previously observed for this account.\n- The ListFoundationModels , CreateCollection APIs have not been previously observed for this account.",
     "Id": "e4d00d4619428b73a83a623dc7ce5358",
     "Partition": "aws",
     "Region": "us-east-1",
@@ -662,21 +662,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Cedar Park"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 30.5045,
-              "Lon": -97.8209
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.176.233.129",
+            "IpAddressV4": "203.0.113.10",
             "Organization": {
-              "Asn": "11427",
-              "AsnOrg": "Charter Communications Inc",
-              "Isp": "Spectrum",
-              "Org": "Spectrum"
+              "Asn": "64500",
+              "AsnOrg": "Example ISP",
+              "Isp": "Example ISP",
+              "Org": "Example ISP"
             }
           },
           "ServiceName": "bedrock.amazonaws.com",
@@ -685,13 +685,13 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T16:46:20.000Z",
       "EventLastSeen": "2026-08-28T16:46:50.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[ListFoundationModels:success] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 11427 asnOrg: Charter Communications Inc\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"bedrock.amazonaws.com:[ListFoundationModels:success] , aoss.amazonaws.com:[CreateCollection:Other Exceptions]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , ExampleAppRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleController , ExampleAuditRole , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualAPIsUserIdentityProfiling\":\"ListFoundationModels , CreateCollection\",\"unusualASNsAccountProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 64500 asnOrg: Example ISP\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"Admin\",\"unusualUserTypesAccountProfiling\":\"\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/n,E,Z,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.list-foundation-models\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "CloudTrailManagementEvent"
@@ -723,7 +723,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:10:11Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -776,21 +776,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.137",
+            "IpAddressV4": "198.51.100.137",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -801,7 +801,7 @@
       },
       "Archived": false,
       "Count": 1,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:00:04.000Z",
       "EventLastSeen": "2026-08-28T17:00:34.000Z",
       "ResourceRole": "TARGET",
@@ -839,7 +839,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -896,21 +896,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.21.198.65",
+            "IpAddressV4": "198.51.100.65",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon.com",
-              "Org": "Amazon.com"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -921,7 +921,7 @@
       },
       "Archived": false,
       "Count": 2,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:27:32.000Z",
       "EventLastSeen": "2026-08-28T17:28:02.000Z",
       "ResourceRole": "TARGET",
@@ -959,7 +959,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:10:11Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -1012,21 +1012,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.141",
+            "IpAddressV4": "198.51.100.141",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1037,7 +1037,7 @@
       },
       "Archived": false,
       "Count": 1,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:55:00.000Z",
       "EventLastSeen": "2026-08-28T17:55:30.000Z",
       "ResourceRole": "TARGET",
@@ -1075,7 +1075,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -1132,21 +1132,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.141",
+            "IpAddressV4": "198.51.100.141",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1157,13 +1157,13 @@
       },
       "Archived": false,
       "Count": 4,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:48:08.000Z",
       "EventLastSeen": "2026-08-28T17:48:38.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"DeleteObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,Z,E,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-object]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"DeleteObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,Z,E,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-object]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "S3DataEvents"
@@ -1195,7 +1195,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -1252,21 +1252,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.21.198.65",
+            "IpAddressV4": "198.51.100.65",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon.com",
-              "Org": "Amazon.com"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1275,13 +1275,13 @@
       },
       "Archived": false,
       "Count": 1,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:34:24.000Z",
       "EventLastSeen": "2026-08-28T17:34:54.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[ListObjects:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"ListObjects\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/Z,E,b,g,C cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.list-objects-v2]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[ListObjects:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"ListObjects\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/Z,E,b,g,C cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.list-objects-v2]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "S3DataEvents"
@@ -1313,7 +1313,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -1370,21 +1370,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.141",
+            "IpAddressV4": "198.51.100.141",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1395,13 +1395,13 @@
       },
       "Archived": false,
       "Count": 4,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:20:40.000Z",
       "EventLastSeen": "2026-08-28T17:21:10.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup- , example-deploy-artifacts-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,Z,G,W,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[PutObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup- , example-deploy-artifacts-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/E,Z,G,W,b cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3.cp]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "S3DataEvents"
@@ -1433,7 +1433,7 @@
           "Type": "Destination",
           "CreatedAt": "2026-08-28T16:09:00Z",
           "Owner": {
-            "Id": "91a14adb8fa666c11633af6139524433ff2175530d2700e47e72ffa37d05c154"
+            "Id": "79a59df900b949e55d96a1e698fbacedfd6e09d98eacf8f8d5218e7cd47ef2be"
           },
           "Tags": [
             {
@@ -1490,21 +1490,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.141",
+            "IpAddressV4": "198.51.100.141",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1513,13 +1513,13 @@
       },
       "Archived": false,
       "Count": 4,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:41:16.000Z",
       "EventLastSeen": "2026-08-28T17:41:46.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[GetObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"GetObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,E,g,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.get-object]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[GetObject:success]\"},\"authenticationMethod\":\"AuthHeader\",\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutObject\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"frequentProfiledASNsBucketProfiling\":\"\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledBucketsAccountProfiling\":\"cloudtrail-awslogs-111122223333-example0-example-do-not-delete\",\"frequentProfiledBucketsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"cloudtrail.amazonaws.com\",\"frequentProfiledUserNamesBucketProfiling\":\"\",\"frequentProfiledUserTypesAccountProfiling\":\"AWSService\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"\",\"infrequentProfiledASNsBucketProfiling\":\"\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledBucketsAccountProfiling\":\"\",\"infrequentProfiledBucketsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"\",\"infrequentProfiledUserNamesBucketProfiling\":\"\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyAvgAPIsUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsBucketUserIdentityProfiling\":\"\",\"numberOfHistoricalDailyMaxAPIsUserIdentityProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsBucketProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledBucketsAccountProfiling\":\"\",\"rareProfiledBucketsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"\",\"rareProfiledUserNamesBucketProfiling\":\"\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"numberOfPast24HoursAPIsBucketProfiling\":\"\",\"numberOfPast24HoursAPIsBucketUserIdentityProfiling\":\"\",\"numberOfPast24HoursAPIsUserIdentityProfiling\":\"\",\"unusualAPIsAccountProfiling\":\"GetObject\",\"unusualAPIsUserIdentityProfiling\":\"\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsBucketProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"\",\"unusualBucketsAccountProfiling\":\"example-prod-data-lake- , example-config-backup-\",\"unusualBucketsUserIdentityProfiling\":\"\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserNamesBucketProfiling\":\"\",\"unusualUserTypesAccountProfiling\":\"IAMUser\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,E,g,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.get-object]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "S3DataEvents"
@@ -1533,7 +1533,7 @@
     "AccountId": "111122223333",
     "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/70d00da40b4c728f5279dc8d3d73fc71",
     "CreatedAt": "2026-08-28T17:06:56.000Z",
-    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- s3.amazonaws.com: DeleteBucketReplication, DeleteBucketCors, DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 52.94.133.141 located in United States from Amazon Office (ASN=16509).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- s3.amazonaws.com: DeleteBucketReplication, DeleteBucketCors, DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 198.51.100.141 located in United States from Example Corp (ASN=64501).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
     "Id": "70d00da40b4c728f5279dc8d3d73fc71",
     "Partition": "aws",
     "Region": "us-east-1",
@@ -1555,21 +1555,21 @@
           "CallerType": "Remote IP",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "52.94.133.141",
+            "IpAddressV4": "198.51.100.141",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon Office",
-              "Org": "Amazon Office"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "s3.amazonaws.com",
@@ -1578,13 +1578,13 @@
       },
       "Archived": false,
       "Count": 8,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:06:56.000Z",
       "EventLastSeen": "2026-08-28T17:07:26.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success , DeleteBucketCors:success , DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,b,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"s3.amazonaws.com:[DeleteBucketReplication:success , DeleteBucketCors:success , DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , ExampleAppRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleController , ExampleAuditRole , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"DeleteBucketReplication , DeleteBucketCors , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 64501 asnOrg: Example Corp\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"[aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/g,b,E,Z cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-replication]\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "CloudTrailManagementEvent"
@@ -1598,7 +1598,7 @@
     "AccountId": "111122223333",
     "Arn": "arn:aws:guardduty:us-east-1:111122223333:detector/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/finding/92d00da40b51714d07615195ad724dd1",
     "CreatedAt": "2026-08-28T17:13:48.000Z",
-    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- cloudtrail.amazonaws.com: StopLogging completed with other exceptions.\n- s3.amazonaws.com: DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 52.94.133.141 located in United States from Amazon Office (ASN=16509).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
+    "Description": "The IAM identity ci-deploy-svc (IAMUser:AIDAEXAMPLE03ZKLCP4EW) invoked the following APIs:\n- cloudtrail.amazonaws.com: StopLogging completed with other exceptions.\n- s3.amazonaws.com: DeleteBucketLifecycle, DeleteBucketWebsite completed without error.\n\nOne or more API calls were invoked from 198.51.100.141 located in United States from Example Corp (ASN=64501).\n\nGuardDuty considers these invocations suspicious because:\n- The IAM identity ci-deploy-svc has not been previously observed for this account.\n- The user agent [aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#s3api.delete-bucket-lifecycle] has not been previously observed for this account.\n- The StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite APIs have not been previously observed for this account.",
     "Id": "92d00da40b51714d07615195ad724dd1",
     "Partition": "aws",
     "Region": "us-east-1",
@@ -1621,21 +1621,21 @@
           "ErrorCode": "OTHER",
           "RemoteIpDetails": {
             "City": {
-              "CityName": "Ashburn"
+              "CityName": "Example City"
             },
             "Country": {
               "CountryName": "United States"
             },
             "GeoLocation": {
-              "Lat": 39.0469,
-              "Lon": -77.4903
+              "Lat": 0.0,
+              "Lon": 0.0
             },
-            "IpAddressV4": "72.21.198.65",
+            "IpAddressV4": "198.51.100.65",
             "Organization": {
-              "Asn": "16509",
-              "AsnOrg": "Amazon.com, Inc.",
-              "Isp": "Amazon.com",
-              "Org": "Amazon.com"
+              "Asn": "64501",
+              "AsnOrg": "Example Corp",
+              "Isp": "Example Corp",
+              "Org": "Example Corp"
             }
           },
           "ServiceName": "cloudtrail.amazonaws.com",
@@ -1644,13 +1644,13 @@
       },
       "Archived": false,
       "Count": 5,
-      "DetectorId": "f4cf7a4fa656df93816777581249b980",
+      "DetectorId": "12abc34d567e8fa901bc2d34eexample",
       "EventFirstSeen": "2026-08-28T17:13:48.000Z",
       "EventLastSeen": "2026-08-28T17:14:18.000Z",
       "ResourceRole": "TARGET",
       "ServiceName": "guardduty",
       "AdditionalInfo": {
-        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"cloudtrail.amazonaws.com:[StopLogging:Other Exceptions] , s3.amazonaws.com:[DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc. asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , OrthancRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleControllerRoleInternal , GatedGardenInternalAudit , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 16509 asnOrg: Amazon.com, Inc.\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#cloudtrail.stop-logging\",\"userAgentCategory\":\"aws-cli\"}}",
+        "Value": "{\"anomalies\":{\"anomalousAPIs\":\"cloudtrail.amazonaws.com:[StopLogging:Other Exceptions] , s3.amazonaws.com:[DeleteBucketLifecycle:success , DeleteBucketWebsite:success]\"},\"profiledBehavior\":{\"frequentProfiledAPIsAccountProfiling\":\"PutEvaluations , BatchGetResourceConfig , GenerateCredentialReport , BatchGetAccountStatus , SelectResourceConfig , GenerateServiceLastAccessedDetails , ListPublishingDestinations , ListPolicyStores , ListIPSets , ListFilters\",\"frequentProfiledAPIsUserIdentityProfiling\":\"\",\"frequentProfiledASNsAccountProfiling\":\"asnNumber: 64501 asnOrg: Example Corp asnNumber: 14618 asnOrg: Amazon.com, Inc.\",\"frequentProfiledASNsUserIdentityProfiling\":\"\",\"frequentProfiledUserAgentsAccountProfiling\":\"AWS Service , aws-sdk-java , Botocore\",\"frequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"frequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForConfig , AWSServiceRoleForSecurityHub , ExampleAppRole , AWSServiceRoleForAccessAnalyzer , AwsSecurityAudit\",\"frequentProfiledUserTypesAccountProfiling\":\"ASSUMED_ROLE\",\"infrequentProfiledAPIsAccountProfiling\":\"\",\"infrequentProfiledAPIsUserIdentityProfiling\":\"\",\"infrequentProfiledASNsAccountProfiling\":\"asnNumber: 65534 asnOrg: Amazon VPC Endpoint\",\"infrequentProfiledASNsUserIdentityProfiling\":\"\",\"infrequentProfiledUserAgentsAccountProfiling\":\"AWS Internal , aws-internal\",\"infrequentProfiledUserAgentsUserIdentityProfiling\":\"\",\"infrequentProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForExampleController , ExampleAuditRole , ExampleRole-DO-NOT-DELETE , AWSServiceRoleForResourceExplorer\",\"infrequentProfiledUserTypesAccountProfiling\":\"\",\"rareProfiledAPIsAccountProfiling\":\"\",\"rareProfiledAPIsUserIdentityProfiling\":\"\",\"rareProfiledASNsAccountProfiling\":\"\",\"rareProfiledASNsUserIdentityProfiling\":\"\",\"rareProfiledUserAgentsAccountProfiling\":\"\",\"rareProfiledUserAgentsUserIdentityProfiling\":\"\",\"rareProfiledUserNamesAccountProfiling\":\"AWSServiceRoleForAmazonInspector2\",\"rareProfiledUserTypesAccountProfiling\":\"\"},\"unusualBehavior\":{\"isUnusualUserIdentity\":\"true\",\"unusualAPIsAccountProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualAPIsUserIdentityProfiling\":\"StopLogging , DeleteBucketLifecycle , DeleteBucketWebsite\",\"unusualASNsAccountProfiling\":\"\",\"unusualASNsUserIdentityProfiling\":\"asnNumber: 64501 asnOrg: Example Corp\",\"unusualUserAgentsAccountProfiling\":\"aws-cli\",\"unusualUserAgentsUserIdentityProfiling\":\"aws-cli\",\"unusualUserNamesAccountProfiling\":\"ci-deploy-svc\",\"unusualUserTypesAccountProfiling\":\"IAM_USER\"},\"userAgent\":{\"fullUserAgent\":\"aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,g,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#cloudtrail.stop-logging\",\"userAgentCategory\":\"aws-cli\"}}",
         "Type": "default"
       },
       "FeatureName": "CloudTrailManagementEvent"
