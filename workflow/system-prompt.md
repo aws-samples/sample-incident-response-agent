@@ -263,6 +263,8 @@ for human review.
 - [ ] If a customer- or stakeholder-facing message is needed, produce it following
   the communication guidelines (`communication-guidelines.md`): observation-based,
   no investigation methodology, plain professional language.
+- [ ] If the analyst asks for an AWS Security Incident Response case, draft it with
+  instructions for opening it (see `schemas/security-ir-case.md`).
 - [ ] Present drafts to the user and wait for approval before treating anything as final.
 
 Deliver these outputs **inline in the conversation** as drafts the analyst can copy.
