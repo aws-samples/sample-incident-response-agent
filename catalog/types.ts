@@ -6,6 +6,9 @@
  *   - "aws-ttc": Threat Technique Catalog for AWS enrichment (public, TLP:CLEAR only)
  *   - "mitre":   public MITRE ATT&CK skeleton for techniques the TTC does not
  *                publish AWS-specific content for
+ *
+ * A second file, kubernetes-events.json, maps events of the Kubernetes audit log to the
+ * same techniques.
  */
 
 export type CatalogSource = "aws-ttc" | "mitre";
@@ -19,6 +22,18 @@ export interface TechniqueTactic {
   id: string;
 }
 
+/** One row of kubernetes-events.json: audit events that can belong to a technique. */
+export interface KubernetesEvents {
+  /** Technique id */
+  id: string;
+  /** "verb:resource" or "verb:resource/subresource", as in an eks_audit_search event */
+  events: string[];
+  /** Short condition, when the events belong to the technique only in some cases */
+  when?: string;
+  /** Public page that supports the row */
+  source: string;
+}
+
 export interface Technique {
   /** Technique id, e.g. "T1098.001" or AWS sub-technique "T1496.A007" */
   id: string;
@@ -30,6 +45,8 @@ export interface Technique {
   parentId: string | null;
   /** CloudTrail event names in "service:ApiCall" form (may be empty) */
   cloudtrailEvents: string[];
+  /** Kubernetes audit events, from kubernetes-events.json (absent when there are none) */
+  kubernetesEvents?: Omit<KubernetesEvents, "id">[];
   /** AWS services referenced (may be empty) */
   awsServices: string[];
   /** Plain-text detection guidance (HTML stripped), may be empty */

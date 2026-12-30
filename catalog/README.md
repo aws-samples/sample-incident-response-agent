@@ -1,7 +1,7 @@
 # Threat Technique Catalog (public)
 
-Maps AWS CloudTrail event names to threat techniques and tactics, with detection
-and mitigation guidance. The investigation tools use this to classify observed
+Maps AWS CloudTrail events and Kubernetes audit events to threat techniques and tactics,
+with detection and mitigation guidance. The investigation tools use this to classify observed
 activity, and the evaluation suite uses it to check technique/tactic mapping.
 
 The data file is [`ttc.json`](./ttc.json), a generated snapshot of the public
@@ -19,6 +19,24 @@ Each technique entry carries a `source` field:
 `aws-ttc` entries contain only content published in the public
 [Threat Technique Catalog for AWS](https://aws-samples.github.io/threat-technique-catalog-for-aws/)
 (TLP:CLEAR). Deprecated and candidate techniques are excluded.
+
+## Kubernetes events
+
+[`kubernetes-events.json`](./kubernetes-events.json) maps events of the Kubernetes audit log
+to techniques in `ttc.json`. This repository maintains the mapping. Keep the `mitre` entries
+that it uses when you replace the snapshot. Each row has these fields:
+
+| field | description |
+|-------|-------------|
+| `id` | Technique id from `ttc.json`. A technique can have several rows. |
+| `events[]` | `verb:resource` or `verb:resource/subresource`, the fields of an `eks_audit_search` event |
+| `when` | Short condition, if the events belong to the technique only in some cases (optional) |
+| `source` | Public page that names the action or the kind of object |
+
+An event can map to several techniques. The details of the event show which of them apply.
+
+The Threat Technique Catalog for AWS still uses `T1562`, `T1562.007`, and `T1562.008`, which
+MITRE ATT&CK now lists as `T1685`, `T1686.001`, and `T1685.002`.
 
 ## License and attribution
 
@@ -66,11 +84,12 @@ npm run build
 # Summary grouped by tactic
 npm run catalog:list
 
-# Only techniques with CloudTrail event mappings
+# Only techniques with event mappings
 npm run catalog:list -- --events
 
-# Look up techniques for a CloudTrail event
+# Look up techniques for a CloudTrail event or a Kubernetes audit event
 npm run catalog:list -- --event iam:CreateAccessKey
+npm run catalog:list -- --event create:clusterrolebindings
 
 # Look up a technique by id (includes detection + mitigation)
 npm run catalog:list -- --id T1496.A007
@@ -82,6 +101,7 @@ Programmatic use:
 import { techniquesForEvent, techniqueById } from "./catalog/load.js";
 
 techniquesForEvent("bedrock:InvokeModel"); // -> [T1496.A007]
+techniquesForEvent("get:pods/exec");       // -> [T1609]
 techniqueById("T1098.001");                // -> Additional Cloud Credentials
 ```
 
@@ -90,6 +110,7 @@ techniqueById("T1098.001");                // -> Additional Cloud Credentials
 ```
 catalog/
   ttc.json               # the bundled public catalog
+  kubernetes-events.json # Kubernetes audit events and their techniques
   types.ts               # Technique / Catalog types
   load.ts                # loader + lookup helpers
   list.ts                # catalog:list reader

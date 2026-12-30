@@ -62,7 +62,8 @@ aws sts get-caller-identity --profile <your-profile>
 
 Whichever model you choose, we recommend the same thing: **give the principal the
 agent runs as read-only permissions only** (the policy in `iam-readonly-policy.json`,
-or an equivalent such as the AWS managed `ReadOnlyAccess` / `SecurityAudit` policy).
+or an equivalent such as the AWS managed `ReadOnlyAccess` / `SecurityAudit` policy;
+`SecurityAudit` needs `logs:FilterLogEvents` in addition for the Amazon EKS audit log).
 The models below differ in how you obtain and refresh credentials.
 
 ### 1. Assume a dedicated read-only investigation role (recommended)
@@ -207,8 +208,9 @@ them. Never commit them; never paste them into chat.
 
 Whichever model you choose, the principal Incident Response Agent runs as should carry **only** the
 read-only actions the tool server calls. The exact policy — one CloudTrail read, three
-GuardDuty reads, three IAM `List*` reads, one EC2 describe, one S3 list — is documented
-and provided as an attachable JSON file:
+GuardDuty reads, three IAM `List*` reads, one EC2 describe, one S3 list, seven Amazon
+EKS reads, one CloudWatch Logs read — is documented and provided as an attachable JSON
+file:
 
 - [`IAM-POLICY.md`](./IAM-POLICY.md) — the policy, the tool→API→action mapping, and
   boundaries (data events, region scope).

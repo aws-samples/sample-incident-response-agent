@@ -9,8 +9,17 @@
 
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { EvidenceBackend, EventQuery, AggregationMode, LogQuery } from "./types.js";
+import type {
+  AggregationMode,
+  EksAuditQuery,
+  EksAuditResult,
+  EventQuery,
+  EvidenceBackend,
+  LogQuery,
+} from "./types.js";
+import { AuditLogUnreadable } from "./eks-audit.js";
 import {
+  NO_MAPPING,
   techniquesForEvent,
   techniqueById,
   techniquesForTactic,
@@ -45,7 +54,7 @@ const eventQueryShape = {
   region: z.string().optional().describe("Exact AWS region"),
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
   errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
-  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP"),
+  contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP/access key ID (the caller's, or one the call returned)"),
   limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
 };
 
@@ -180,12 +189,23 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       title: "Query resource / identity state",
       description:
         "Query current resource and identity state. kinds: iam-users, iam-access-keys " +
-        "(requires selector=username), iam-roles, ec2-instances, s3-buckets. Read-only.",
+        "(requires selector=username), iam-roles, ec2-instances, s3-buckets, eks-clusters " +
+        "(endpoint access, log settings), eks-access-entries and eks-pod-identity-associations " +
+        "(both require selector=cluster name). Read-only.",
       inputSchema: {
         kind: z
-          .enum(["iam-users", "iam-access-keys", "iam-roles", "ec2-instances", "s3-buckets"])
+          .enum([
+            "iam-users",
+            "iam-access-keys",
+            "iam-roles",
+            "ec2-instances",
+            "s3-buckets",
+            "eks-clusters",
+            "eks-access-entries",
+            "eks-pod-identity-associations",
+          ])
           .describe("Resource family to query"),
-        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys)"),
+        selector: z.string().optional().describe("Optional id/name filter (username for iam-access-keys, cluster name for the eks kinds)"),
         region: z.string().optional().describe("Not used yet. Live EC2 results come from the server's configured AWS_REGION"),
       },
       annotations: READ_ONLY_TOOL,
@@ -197,7 +217,19 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         region?: string;
       };
       const records = await backend.queryState(kind, selector, region);
-      return json({ ...(await source(backend)), kind, count: records.length, records });
+      const base = { ...(await source(backend)), kind, count: records.length };
+      if (!kind.startsWith("eks-")) return json({ ...base, records });
+      const notes = [
+        records.length
+          ? ""
+          : "No record was found. Check the name and the Region. An evidence bundle may not contain this kind.",
+        kind === "eks-access-entries"
+          ? "Only access entries are listed. The aws-auth ConfigMap, if authenticationMode includes CONFIG_MAP, and an " +
+            "OIDC identity provider of the cluster can admit more users."
+          : "",
+      ];
+      const note = notes.filter(Boolean).join(" ");
+      return json({ ...base, ...(note ? { note } : {}), records });
     },
   );
 
@@ -208,10 +240,18 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       title: "Look up threat techniques (TTC / MITRE)",
       description:
         "Map evidence to threat techniques using the public catalog. Provide exactly one " +
-        "of: event (CloudTrail event -> techniques), techniqueId, or tacticId (e.g. TA0003). " +
-        "Returns technique id, name, tactics, CloudTrail events, detection/mitigation, and refs.",
+        "of: event (CloudTrail or Kubernetes audit event -> techniques), techniqueId, or tacticId " +
+        "(e.g. TA0003). Returns technique id, name, tactics, events, detection/mitigation, and refs. " +
+        "Several techniques for one event are candidates. `when` in `kubernetesEvents` says in which " +
+        "case one applies.",
       inputSchema: {
-        event: z.string().optional().describe("CloudTrail event, e.g. iam:CreateAccessKey"),
+        event: z
+          .string()
+          .optional()
+          .describe(
+            "CloudTrail event, e.g. iam:CreateAccessKey, or verb:resource of an eks_audit_search event, " +
+              "e.g. create:clusterrolebindings or get:pods/exec",
+          ),
         techniqueId: z.string().optional().describe("Technique id, e.g. T1496.A007"),
         tacticId: z.string().optional().describe("MITRE tactic id, e.g. TA0003"),
       },
@@ -223,7 +263,10 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         techniqueId?: string;
         tacticId?: string;
       };
-      if (event) return json({ query: { event }, techniques: techniquesForEvent(event) });
+      if (event) {
+        const techniques = techniquesForEvent(event);
+        return json({ query: { event }, ...(techniques.length ? {} : { note: NO_MAPPING }), techniques });
+      }
       if (techniqueId) {
         const t = techniqueById(techniqueId);
         return json({ query: { techniqueId }, technique: t ?? null });
@@ -316,5 +359,86 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       annotations: READ_ONLY_TOOL,
     },
     async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", args as LogQuery),
+  );
+
+  // --- eks_audit_search ----------------------------------------------------
+  server.registerTool(
+    "eks_audit_search",
+    {
+      title: "Search the Amazon EKS audit log",
+      description:
+        "Search the Kubernetes audit log of one Amazon EKS cluster: who called the Kubernetes " +
+        "API, from where, on what, and whether it was allowed. `accessKeyId` and `principalArn` " +
+        "link a caller to CloudTrail. In `sourceIPs` only the last address is certain, because a " +
+        "client can write the ones before it. `callers` lists who made the matching requests, also past " +
+        "`limit`. If there are more than 100, it has the 50 busiest and the 50 rarest, and `callersOmitted` " +
+        "counts the others. " +
+        "Routine events of EKS-managed identities and health checks are only counted, in " +
+        "`setAside`. Report what `notLogged` and `coverage` say as visibility gaps. Read-only. " +
+        "Empty or unavailable results are a visibility gap, not 'clean'.",
+      inputSchema: {
+        cluster: z.string().regex(/^[0-9A-Za-z][A-Za-z0-9_-]{0,99}$/).describe("EKS cluster name"),
+        since: z.string().optional().describe("Only events at/after this ISO 8601 time (live default: one hour before until)"),
+        until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
+        principal: z
+          .string()
+          .optional()
+          .describe("Substring match on the Kubernetes user name or IAM ARN, or an access key ID"),
+        sourceIP: z.string().optional().describe("Exact source IP address"),
+        verb: z.string().optional().describe("Exact verb, e.g. create, list, delete"),
+        resource: z
+          .string()
+          .optional()
+          .describe("Resource in lower case and plural, without its API group, e.g. secrets; pods/exec for one subresource"),
+        namespace: z.string().optional().describe("Exact namespace"),
+        mutatingOnly: z
+          .boolean()
+          .optional()
+          .describe("true = only changes and sessions into pods (exec, attach, port-forward); false = only reads"),
+        errorsOnly: z.boolean().optional().describe("true = only refused or failed requests (status 400 or higher)"),
+        contains: z
+          .string()
+          .optional()
+          .describe(
+            "Substring over object name, pod name, credential ID, path, user agent, command, and change, " +
+              "but not over what the answer withholds or cuts",
+          ),
+        includeManaged: z
+          .boolean()
+          .optional()
+          .describe("true = also return the events that are otherwise only counted in setAside"),
+        limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const query = args as EksAuditQuery;
+      // The audit log has verbs and resource names in lower case.
+      query.verb = query.verb?.trim().toLowerCase();
+      query.resource = query.resource?.trim().toLowerCase();
+      const base = { ...(await source(backend)), cluster: query.cluster };
+      let note = "The EKS audit log is not available for this cluster. Treat as a visibility gap.";
+      let result: EksAuditResult | null = null;
+      try {
+        result = (await backend.searchEksAudit?.(query)) ?? null;
+      } catch (err) {
+        if (!(err instanceof AuditLogUnreadable)) throw err;
+        note = err.message;
+      }
+      if (!result) {
+        return json({
+          ...base,
+          available: false,
+          note,
+          count: 0,
+          events: [],
+        });
+      }
+      // Empty fields are left out to keep long lists short.
+      const events = result.events.map((e) =>
+        Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null)),
+      );
+      return json({ ...base, available: true, ...result, count: events.length, events });
+    },
   );
 }

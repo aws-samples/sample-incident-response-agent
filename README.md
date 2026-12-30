@@ -52,15 +52,17 @@ severity, root cause, visibility gaps, and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with eight read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
   - `evidence_search`: search CloudTrail events
   - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
-  - `query_state`: list IAM users, access keys, and roles, EC2 instances, and S3 buckets
+  - `query_state`: list IAM users, access keys, and roles, EC2 instances, S3 buckets, and Amazon EKS
+    clusters with their access entries and pod identity associations
   - `list_findings`: list Amazon GuardDuty findings
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs
-  - `catalog_lookup`: map CloudTrail events to TTC and MITRE ATT&CK techniques
+  - `eks_audit_search`: search the Kubernetes audit log of an Amazon EKS cluster
+  - `catalog_lookup`: map CloudTrail and Kubernetes audit events to TTC and MITRE ATT&CK techniques
 
   The DNS, flow-log, and S3-access tools return data when the evidence bundle includes
   those sources. A backend that doesn't provide a source (the live AWS backend does not
@@ -76,7 +78,8 @@ severity, root cause, visibility gaps, and prioritized remediation.
   with detection and mitigation guidance.
 - **Sample evidence** (`evidence/sample-incident/`): a scrubbed, multi-stage incident
   you can investigate offline. All account IDs, access keys, and IP addresses in it are
-  placeholders or reserved documentation values.
+  placeholders or reserved documentation values. A second one,
+  `evidence/eks-incident/`, covers an Amazon EKS cluster.
 - **Evaluation** (`evaluation/`): an expert answer key and a scorer that grades an
   investigation report on four dimensions.
 - **Host adapters** (`adapters/`): setup for Kiro Crew (`adapters/kiro-crew/`) and the
@@ -159,12 +162,15 @@ example of the format):
 | `dns-queries.jsonl` | Amazon Route 53 Resolver query-log records, one per line | Optional |
 | `flow-logs.jsonl` | Amazon VPC Flow Log records, one per line | Optional |
 | `s3-access.jsonl` | Amazon S3 server access log records, one per line | Optional |
+| `eks-audit.jsonl` | Kubernetes audit events of one Amazon EKS cluster, one per line | Optional |
 
 The `.jsonl` files hold one raw JSON record per line — for CloudTrail, the same event
 shape delivered to Amazon S3. Only `cloudtrail-mgmt.jsonl` is required; any source you
 leave out is reported as a visibility gap during the investigation rather than causing
 an error, and malformed lines are skipped. Compare any file against
-[evidence/sample-incident/](./evidence/sample-incident/) for the exact shape.
+[evidence/sample-incident/](./evidence/sample-incident/) for the exact shape. For
+`eks-audit.jsonl` and the EKS records in `account-state.json`, use
+[evidence/eks-incident/](./evidence/eks-incident/).
 
 CloudTrail delivered to S3 arrives as gzipped JSON with the events under a `Records`
 array. To turn an export into `cloudtrail-mgmt.jsonl` (one event per line), for example
@@ -351,7 +357,7 @@ tools/          MCP tool server: read-only investigation tools and backends
 bin/            sec-tools-server.sh: launcher to use as the MCP server command
 workflow/       Six-phase methodology prompt, output schemas, communication guidelines
 catalog/        Technique catalog (TLP:CLEAR) and its loader
-evidence/       Bundled sample incident (scrubbed, offline)
+evidence/       Bundled sample incidents (scrubbed, offline)
 evaluation/     Answer key and scorer
 adapters/       Host adapters: Kiro Crew, OpenAI Codex CLI
 AGENTS.md       Codex project instructions (generated from workflow/system-prompt.md)
@@ -369,6 +375,8 @@ docs/           Architecture, authentication, IAM policy
 - [evaluation/README.md](./evaluation/README.md): the scoring rubric
 - [evidence/sample-incident/README.md](./evidence/sample-incident/README.md): the
   sample incident and its expected findings
+- [evidence/eks-incident/README.md](./evidence/eks-incident/README.md): the Amazon EKS
+  sample incident
 
 ## Safety
 

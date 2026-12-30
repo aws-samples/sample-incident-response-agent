@@ -63,3 +63,43 @@ describe("LocalBundleBackend findings (raw GuardDuty shape)", () => {
     expect(cc!.severity).toBeGreaterThanOrEqual(7);
   });
 });
+
+describe("LocalBundleBackend EKS sources", () => {
+  const eks = () => new LocalBundleBackend(join(SAMPLE, "..", "eks-incident"));
+
+  it("reports no audit log for a bundle or a cluster without one", async () => {
+    expect(await backend().searchEksAudit({ cluster: "shop-prod" })).toBeNull();
+    expect(await eks().searchEksAudit({ cluster: "other" })).toBeNull();
+  });
+
+  it("says when the bundle covers only part of the window", async () => {
+    const search = (since: string, until: string) => eks().searchEksAudit({ cluster: "shop-prod", since, until });
+    expect((await search("2026-09-15T09:30:00Z", "2026-09-15T12:20:00Z"))?.coverage).toBeUndefined();
+    for (const [since, until] of [["2026-09-01", "2026-09-30"], ["2026-09-01", "2026-09-15T12:20:00Z"], ["2026-09-15T09:30:00Z", "2026-09-30"]]) {
+      expect((await search(since, until))?.coverage?.note).toContain("only");
+    }
+  });
+
+  it("follows the access key of a role binding from the audit log to CloudTrail", async () => {
+    const bindings = await eks().searchEksAudit({
+      cluster: "shop-prod",
+      resource: "clusterrolebindings",
+      verb: "create",
+    });
+    expect(bindings!.events.map((e) => e.name)).toEqual(["node-maint-admin", "tools-default-admin"]);
+    const key = bindings!.events[0].accessKeyId!;
+    const calls = await eks().searchEvents({ contains: key });
+    expect(calls.map((e) => e.eventName)).toContain("CreateAccessEntry");
+    // The first one is the AssumeRole call that returned the key.
+    expect(calls[0].eventName).toBe("AssumeRole");
+    expect(calls[0].accessKeyId).toBe("AKIAEXAMPLE3HD9P2VUG");
+  });
+
+  it("lists access entries and pod identity associations by cluster name", async () => {
+    const entries = await eks().queryState("eks-access-entries", "shop-prod");
+    expect(entries.map((e) => e.id)).toContain("arn:aws:iam::111122223333:role/cluster-backup");
+    expect(await eks().queryState("eks-pod-identity-associations", "shop-prod")).not.toHaveLength(0);
+    expect(await eks().queryState("eks-pod-identity-associations", "other")).toHaveLength(0);
+    expect(await eks().queryState("iam-access-keys", "jordan")).toHaveLength(1);
+  });
+});

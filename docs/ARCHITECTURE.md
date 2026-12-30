@@ -18,7 +18,8 @@ consumers, not the foundation.
                     v
           Investigation tool server          (tools/)  — MCP, read-only
    evidence_search | evidence_aggregate | query_state | list_findings
-   dns_search | network_search | s3_access_search | catalog_lookup
+   dns_search | network_search | s3_access_search | eks_audit_search
+   catalog_lookup
                     |
         +-----------+-----------+
         v                       v
@@ -33,11 +34,11 @@ consumers, not the foundation.
 - **Workflow** (`workflow/`) defines *how* the agent investigates: the six phases,
   the structured output schemas, and the communication guidelines. It is runtime-
   neutral text.
-- **Tool server** (`tools/`) is an MCP server exposing eight read-only tools. It is
+- **Tool server** (`tools/`) is an MCP server exposing nine read-only tools. It is
   backend-agnostic: the tools call an `EvidenceBackend` interface, not AWS directly.
 - **Backends** implement that interface. `local-bundle` reads a scrubbed evidence
   export; `aws-readonly` calls live read APIs. Selection is environment-driven.
-- **Catalog** (`catalog/`) maps CloudTrail events to TTC / MITRE ATT&CK
+- **Catalog** (`catalog/`) maps CloudTrail and Kubernetes audit events to TTC / MITRE ATT&CK
   techniques with detection and mitigation guidance.
 - **Adapters** (`adapters/kiro-crew/`, `adapters/codex/`) wire the tool server and
   the workflow prompt into a specific host.
@@ -67,7 +68,7 @@ for an explicit choice.
 ## Safety model
 
 - **Read-only API calls.** The `aws-readonly` backend imports only read
-  API commands (`LookupEvents`, `Describe*`, `List*`, `Get*`, and STS
+  API commands (`LookupEvents`, `FilterLogEvents`, `Describe*`, `List*`, `Get*`, and STS
   `GetCallerIdentity`). It has no code path that changes account state. The
   enforcement boundary is IAM: use the least-privilege read-only policy in
   [IAM-POLICY.md](./IAM-POLICY.md).
@@ -93,6 +94,12 @@ environment. Known limits:
 - **Network telemetry (VPC Flow Logs)** — not read by the tool server. Treat network
   activity, such as data leaving the account, as a visibility gap unless you check it
   separately.
+- **Amazon EKS audit log** — read from CloudWatch Logs. Amazon EKS writes it only while the
+  cluster has the `audit` log type enabled. A search stops after 40 seconds; the result
+  then includes a `coverage` note. The note also says when the log was off. The tool can't
+  read a log group of the Essentials (formerly Infrequent Access) log class. A person can
+  search it with CloudWatch Logs Insights. The tool returns named fields and leaves out
+  request bodies, because these can hold environment variable values and tokens.
 - **Automated findings** (`list_findings`) — empty if no GuardDuty detector is
   enabled. In live mode it returns up to 50 findings per detector in the configured
   region.

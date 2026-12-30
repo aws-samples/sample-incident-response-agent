@@ -1,0 +1,377 @@
+[
+  {
+    "id": "T1053.007",
+    "events": [
+      "create:cronjobs",
+      "update:cronjobs",
+      "patch:cronjobs"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1053/007/"
+  },
+  {
+    "id": "T1053.007",
+    "events": [
+      "create:jobs"
+    ],
+    "when": "no CronJob controller created the job",
+    "source": "https://attack.mitre.org/techniques/T1053/007/"
+  },
+  {
+    "id": "T1069",
+    "events": [
+      "create:selfsubjectaccessreviews",
+      "create:selfsubjectrulesreviews"
+    ],
+    "source": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-finding-types-eks-audit-logs.html"
+  },
+  {
+    "id": "T1070",
+    "events": [
+      "delete:events",
+      "deletecollection:events"
+    ],
+    "source": "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Delete%20K8S%20events/"
+  },
+  {
+    "id": "T1098.006",
+    "events": [
+      "create:clusterrolebindings",
+      "update:clusterrolebindings",
+      "patch:clusterrolebindings",
+      "create:rolebindings",
+      "update:rolebindings",
+      "patch:rolebindings"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1098/006/"
+  },
+  {
+    "id": "T1098.006",
+    "events": [
+      "update:clusterroles",
+      "patch:clusterroles",
+      "update:roles",
+      "patch:roles"
+    ],
+    "when": "a role that is already bound gains rights",
+    "source": "https://attack.mitre.org/techniques/T1098/006/"
+  },
+  {
+    "id": "T1098.006",
+    "events": [
+      "create:clusterroles",
+      "create:roles"
+    ],
+    "when": "the role has strong rights and is then bound, or its labels add it to an aggregated role",
+    "source": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-finding-types-eks-audit-logs.html"
+  },
+  {
+    "id": "T1098.006",
+    "events": [
+      "create:configmaps",
+      "update:configmaps",
+      "patch:configmaps"
+    ],
+    "when": "the config map is `aws-auth` in `kube-system`",
+    "source": "https://docs.aws.amazon.com/eks/latest/userguide/auth-configmap.html"
+  },
+  {
+    "id": "T1136.001",
+    "events": [
+      "create:serviceaccounts"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1136/001/"
+  },
+  {
+    "id": "T1485",
+    "events": [
+      "delete:deployments",
+      "deletecollection:deployments",
+      "delete:persistentvolumeclaims",
+      "deletecollection:persistentvolumeclaims",
+      "delete:persistentvolumes",
+      "deletecollection:persistentvolumes"
+    ],
+    "when": "the deletion is not part of a release or a cleanup",
+    "source": "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Data%20destruction/"
+  },
+  {
+    "id": "T1485",
+    "events": [
+      "delete:namespaces"
+    ],
+    "when": "the deletion is not part of a release or a cleanup",
+    "source": "https://kubernetes.io/docs/tasks/administer-cluster/namespaces/"
+  },
+  {
+    "id": "T1496.A010",
+    "events": [
+      "create:pods",
+      "create:deployments",
+      "create:daemonsets"
+    ],
+    "when": "the image, or the requested CPU or GPU in the raw event, points to mining",
+    "source": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/T1496.A010.html"
+  },
+  {
+    "id": "T1528",
+    "events": [
+      "create:serviceaccounts/token"
+    ],
+    "when": "the caller is neither a node nor the control plane",
+    "source": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  {
+    "id": "T1543.005",
+    "events": [
+      "create:daemonsets",
+      "update:daemonsets",
+      "patch:daemonsets"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1543/005/"
+  },
+  {
+    "id": "T1552.007",
+    "events": [
+      "get:secrets",
+      "list:secrets"
+    ],
+    "when": "the caller does not normally read these secrets",
+    "source": "https://attack.mitre.org/detectionstrategies/DET0198/"
+  },
+  {
+    "id": "T1552.007",
+    "events": [
+      "watch:secrets"
+    ],
+    "when": "the caller does not normally watch secrets",
+    "source": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  {
+    "id": "T1552.007",
+    "events": [
+      "get:pods/log"
+    ],
+    "when": "the log can hold credentials",
+    "source": "https://attack.mitre.org/detectionstrategies/DET0198/"
+  },
+  {
+    "id": "T1562",
+    "events": [
+      "patch:pods",
+      "delete:pods",
+      "deletecollection:pods",
+      "update:deployments",
+      "patch:deployments",
+      "delete:deployments",
+      "deletecollection:deployments"
+    ],
+    "when": "the pod or workload belongs to a security or monitoring tool",
+    "source": "https://attack.mitre.org/detectionstrategies/DET0497/"
+  },
+  {
+    "id": "T1562",
+    "events": [
+      "delete:daemonsets",
+      "deletecollection:daemonsets"
+    ],
+    "when": "the workload belongs to a security or monitoring tool",
+    "source": "https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/"
+  },
+  {
+    "id": "T1562",
+    "events": [
+      "delete:mutatingwebhookconfigurations",
+      "deletecollection:mutatingwebhookconfigurations",
+      "update:mutatingwebhookconfigurations",
+      "patch:mutatingwebhookconfigurations",
+      "delete:validatingwebhookconfigurations",
+      "deletecollection:validatingwebhookconfigurations",
+      "update:validatingwebhookconfigurations",
+      "patch:validatingwebhookconfigurations"
+    ],
+    "when": "the webhook enforces a security policy",
+    "source": "https://attack.mitre.org/detectionstrategies/DET0497/"
+  },
+  {
+    "id": "T1609",
+    "events": [
+      "create:pods/exec",
+      "get:pods/exec"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1609/"
+  },
+  {
+    "id": "T1609",
+    "events": [
+      "create:pods/attach",
+      "get:pods/attach"
+    ],
+    "when": "the session takes input (`stdin` in the raw event)",
+    "source": "https://attack.mitre.org/techniques/T1609/"
+  },
+  {
+    "id": "T1609",
+    "events": [
+      "create:nodes/proxy",
+      "get:nodes/proxy"
+    ],
+    "when": "`path` opens a session in a container (`run`, `exec`, or `attach` after `/proxy/`)",
+    "source": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  {
+    "id": "T1610",
+    "events": [
+      "create:pods",
+      "create:deployments",
+      "create:daemonsets",
+      "create:statefulsets",
+      "create:replicasets",
+      "create:replicationcontrollers",
+      "create:jobs",
+      "create:cronjobs"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1610/"
+  },
+  {
+    "id": "T1610",
+    "events": [
+      "update:pods",
+      "patch:pods",
+      "update:deployments",
+      "patch:deployments",
+      "update:daemonsets",
+      "patch:daemonsets",
+      "update:statefulsets",
+      "patch:statefulsets",
+      "update:replicasets",
+      "patch:replicasets",
+      "update:replicationcontrollers",
+      "patch:replicationcontrollers",
+      "update:cronjobs",
+      "patch:cronjobs"
+    ],
+    "when": "the change brings a new container, image, or command",
+    "source": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-finding-types-eks-audit-logs.html"
+  },
+  {
+    "id": "T1610",
+    "events": [
+      "update:pods/ephemeralcontainers",
+      "patch:pods/ephemeralcontainers"
+    ],
+    "source": "https://attack.mitre.org/techniques/T1610/"
+  },
+  {
+    "id": "T1611",
+    "events": [
+      "create:pods",
+      "update:pods/ephemeralcontainers",
+      "patch:pods/ephemeralcontainers"
+    ],
+    "when": "`change.nodeAccess` shows privileged mode, a host namespace, a host path, or a strong capability",
+    "source": "https://attack.mitre.org/techniques/T1611/"
+  },
+  {
+    "id": "T1611",
+    "events": [
+      "create:deployments",
+      "update:deployments",
+      "patch:deployments",
+      "create:daemonsets",
+      "update:daemonsets",
+      "patch:daemonsets",
+      "create:statefulsets",
+      "update:statefulsets",
+      "patch:statefulsets",
+      "create:replicasets",
+      "update:replicasets",
+      "patch:replicasets",
+      "create:replicationcontrollers",
+      "update:replicationcontrollers",
+      "patch:replicationcontrollers",
+      "create:cronjobs",
+      "update:cronjobs",
+      "patch:cronjobs",
+      "create:jobs"
+    ],
+    "when": "`change.nodeAccess` shows privileged mode, a host namespace, a host path, or a strong capability that is new",
+    "source": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-finding-types-eks-audit-logs.html"
+  },
+  {
+    "id": "T1611",
+    "events": [
+      "create:persistentvolumes"
+    ],
+    "when": "`change.nodeAccess` shows a host path",
+    "source": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+  },
+  {
+    "id": "T1613",
+    "events": [
+      "get:pods",
+      "list:pods",
+      "get:nodes",
+      "list:nodes",
+      "get:deployments",
+      "list:deployments"
+    ],
+    "source": "https://attack.mitre.org/detectionstrategies/DET0490/"
+  },
+  {
+    "id": "T1613",
+    "events": [
+      "get:clusterroles",
+      "list:clusterroles",
+      "get:roles",
+      "list:roles",
+      "get:clusterrolebindings",
+      "list:clusterrolebindings",
+      "get:rolebindings",
+      "list:rolebindings",
+      "get:serviceaccounts",
+      "list:serviceaccounts"
+    ],
+    "source": "https://microsoft.github.io/Threat-Matrix-for-Kubernetes/techniques/Access%20the%20K8S%20API%20server/"
+  },
+  {
+    "id": "AT1668",
+    "events": [
+      "update:mutatingwebhookconfigurations",
+      "patch:mutatingwebhookconfigurations",
+      "update:validatingwebhookconfigurations",
+      "patch:validatingwebhookconfigurations"
+    ],
+    "when": "the change does not come from the tool that owns the webhook",
+    "source": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1668.html"
+  },
+  {
+    "id": "AT1668",
+    "events": [
+      "create:mutatingwebhookconfigurations"
+    ],
+    "when": "the new webhook is not part of a known installation",
+    "source": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1668.html"
+  },
+  {
+    "id": "AT1668",
+    "events": [
+      "update:configmaps",
+      "patch:configmaps"
+    ],
+    "when": "the config map is in a system namespace such as `kube-system`, and new pods use it (not `aws-auth`)",
+    "source": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1668.html"
+  },
+  {
+    "id": "AT1668",
+    "events": [
+      "update:deployments",
+      "patch:deployments",
+      "update:statefulsets",
+      "patch:statefulsets",
+      "update:daemonsets",
+      "patch:daemonsets"
+    ],
+    "when": "the change adds an init container or a volume mount",
+    "source": "https://aws-samples.github.io/threat-technique-catalog-for-aws/Techniques/AT1668.html"
+  }
+]

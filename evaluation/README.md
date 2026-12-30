@@ -10,9 +10,12 @@ and runs offline with deterministic, reproducible scoring.
 evaluation/
   answer-keys/
     sample-incident.json    # expert answer key for the sample incident
+    eks-incident.json       # expert answer key for the Amazon EKS incident
   samples/
     sample-incident-good.md   # a strong triage report (should PASS)
     sample-incident-weak.md   # a poor triage report (should FAIL)
+    eks-incident-good.md      # the same pair for the Amazon EKS incident
+    eks-incident-weak.md
   types.ts                  # answer-key + score types
   score.ts                  # the scorer (npm run evaluate)
   __tests__/score.test.ts   # locks in scorer behavior
