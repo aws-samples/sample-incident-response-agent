@@ -18,6 +18,8 @@ import type {
   LogQuery,
 } from "./types.js";
 import { AuditLogUnreadable } from "./eks-audit.js";
+import { EXPOSURE_KINDS } from "./exposure-kinds.js";
+import { judgeAll, judgeExposure, type ExposureKind } from "./exposure.js";
 import {
   NO_MAPPING,
   techniquesForEvent,
@@ -439,6 +441,62 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null)),
       );
       return json({ ...base, available: true, ...result, count: events.length, events });
+    },
+  );
+
+  // --- exposure_check ------------------------------------------------------
+  server.registerTool(
+    "exposure_check",
+    {
+      title: "Check exposure to the internet",
+      description:
+        "Check whether a resource can be reached from the internet, who can use it then, and who data is " +
+        "shared with. Returns a verdict, each step of the path and what it lets in, any reads that failed, " +
+        "and what the tool doesn't check. The verdict describes the configuration at `readAt`, not at " +
+        "the time of the incident. In an evidence bundle, that is the time of the export. An answer " +
+        "without an ID has short rows, and a check with the ID has the steps. To date a change, count " +
+        "the events by eventName with evidence_aggregate, and search each name that is also in " +
+        "`changeEvents` with evidence_search. Set `since` in both to a time before the incident, and no " +
+        "filter besides eventName and the time. If the answer names an `eventsRegion`, the events are " +
+        "recorded there, and the live backend searches only its own AWS_REGION: an empty result from " +
+        "another Region is a visibility gap. Read-only. The tool reads settings and tests no connection. " +
+        "`unknown` is a visibility gap, never 'not exposed'.",
+      inputSchema: {
+        kind: z
+          .enum(EXPOSURE_KINDS)
+          .describe(
+            "Kind of resource. resource-policy covers KMS keys, queues, topics, secrets, IAM roles, repositories, " +
+              "file systems, and tables. network-interface also finds the owner of a public IP address",
+          ),
+        id: z
+          .string()
+          .min(1)
+          .optional()
+          .describe(
+            "Name or ID. An ARN for resource-policy, msk-cluster, app-runner-service, and global-accelerator. " +
+              "The full name for dns-record. Without it, the tool checks up to 200 resources of the kind in the Region, and buckets of all Regions",
+          ),
+        after: z.string().min(1).optional().describe("Without an ID only: the `next` of the answer before, to go on with the resources behind it"),
+      },
+      annotations: READ_ONLY_TOOL,
+    },
+    async (args) => {
+      const { kind, id, after } = args as { kind: ExposureKind; id?: string; after?: string };
+      const base = { ...(await source(backend)), kind, id };
+      if (!id) {
+        const all = await backend.allExposureFacts?.(kind, after);
+        if (all) return json({ ...base, available: true, ...judgeAll(kind, all) });
+      }
+      const facts = (id && (await backend.exposureFacts?.(kind, id))) || null;
+      if (!facts) {
+        return json({
+          ...base,
+          available: false,
+          verdict: "unknown",
+          note: "This backend holds no configuration for the resource. Treat as a visibility gap.",
+        });
+      }
+      return json({ ...base, available: true, ...judgeExposure(facts) });
     },
   );
 }

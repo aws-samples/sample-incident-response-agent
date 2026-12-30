@@ -24,6 +24,7 @@ The incident account is `111122223333`, the Region is `us-east-1`, and the clust
 |------|--------------|--------|
 | 09:36 | Jordan works as usual from `192.0.2.10` | CloudTrail, audit log |
 | 10:52 | The key of `jordan` is used from `198.51.100.77` to assume `ops-support` | CloudTrail |
+| 10:54 | The threat actor opens the cluster's API endpoint to any address | CloudTrail |
 | 10:55 | The threat actor checks what the role is allowed to do | Audit log |
 | 10:57 | An attempt to switch off the audit log is **denied** | CloudTrail |
 | 11:00 | Three sessions into a `billing-export` pod, the first an interactive shell | Audit log |
@@ -57,6 +58,8 @@ The incident account is `111122223333`, the Region is `us-east-1`, and the clust
 - `GetCallerIdentity` calls from `203.0.113.201` are made by EKS when it checks a token.
 - Nothing shows what was typed in the interactive shell.
 - The access entry still exists in `account-state.json`.
+- The endpoint is open today, but it was opened only at 10:54. The event doesn't show the
+  earlier list of addresses.
 
 ## Where the data comes from
 
@@ -71,7 +74,8 @@ format of real ones, among them:
 
 - the `AssumeRole` calls, and Jordan's session in the morning
 - the two access reviews, the interactive shell, and some of the pod lists
-- the EKS API calls before 11:00, including the attempt to switch off the audit log
+- the EKS API calls before 11:00, including the change that opens the endpoint and the
+  attempt to switch off the audit log
 - the address and client of the stolen role credentials, and `ListBuckets`
 - `account-state.json`
 

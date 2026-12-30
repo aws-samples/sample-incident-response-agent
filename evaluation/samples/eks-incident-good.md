@@ -38,6 +38,8 @@ Indicator matrix classification:
 Timeline (UTC):
 - 10:52 `AssumeRole` to `ops-support` with Jordan's key, then `ListClusters`,
   `DescribeCluster`, `ListAccessEntries`.
+- 10:54:40 `UpdateClusterConfig` opened the cluster's API endpoint to `0.0.0.0/0`. The event
+  doesn't show which addresses were allowed before.
 - 10:55 Access reviews in the cluster.
 - 10:57 `UpdateClusterConfig` to switch off the audit log. Denied.
 - 11:00 to 11:02 Three `pods/exec` sessions into a `billing-export` pod. The first was an
@@ -60,6 +62,8 @@ TTC / MITRE coverage:
 - Credential Access (T1552.007): CONFIRMED.
 - Persistence (T1098.006): CONFIRMED (two bindings, one access entry).
 - Defense Evasion (T1562.008): RULED OUT. The attempt was denied and the log continued.
+- Defense Evasion (T1562.007): CONFIRMED. `UpdateClusterConfig` opened the cluster's API
+  endpoint to `0.0.0.0/0` at 10:54:40. It was still open at the time of the export.
 - Collection (T1530): VISIBILITY GAP. The bundle has no S3 data events.
 - Use of `cluster-backup`: none observed in the audit log or CloudTrail in the window.
 
@@ -86,6 +90,7 @@ IMMEDIATE
    deny until the stolen session has expired.
 4. Preserve evidence from the pods `billing-export-7c9d8f6b54-x2k9q` and `node-agent`, then
    remove them.
+5. Limit the public endpoint of `shop-prod` to known addresses, or turn it off.
 
 SHORT-TERM
 - Rotate every secret in the cluster.

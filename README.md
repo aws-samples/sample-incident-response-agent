@@ -52,12 +52,14 @@ severity, root cause, visibility gaps, and prioritized remediation.
 
 ## What's in the box
 
-- **Investigation tools** (`tools/`): an MCP server with nine read-only tools:
+- **Investigation tools** (`tools/`): an MCP server with ten read-only tools:
   - `evidence_search`: search CloudTrail events
   - `evidence_aggregate`: count CloudTrail events by principal, IP, event, region, or service
   - `query_state`: list IAM users, access keys, and roles, EC2 instances, S3 buckets, and Amazon EKS
     clusters with their access entries and pod identity associations
   - `list_findings`: list Amazon GuardDuty findings
+  - `exposure_check`: check whether a resource can be reached from the internet, or is shared
+    with other accounts, for [these kinds of resource](docs/IAM-POLICY.md#what-exposure_check-needs-for-each-kind)
   - `dns_search`: search Amazon Route 53 Resolver DNS query logs
   - `network_search`: search Amazon VPC Flow Logs
   - `s3_access_search`: search Amazon S3 server access logs

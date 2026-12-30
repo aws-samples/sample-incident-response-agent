@@ -48,6 +48,7 @@ import {
   normalizeEksAudit,
   type AuditLogChange,
 } from "../eks-audit.js";
+import type { ExposureFacts, ExposureKind, ListedFacts } from "../exposure.js";
 
 interface RawCloudTrailRecord {
   eventTime?: string;
@@ -302,6 +303,33 @@ export class LocalBundleBackend implements EvidenceBackend {
         (!needle || `${s.bucket} ${s.key} ${s.operation}`.toLowerCase().includes(needle)),
     );
     return out.slice(0, query.limit ?? 100);
+  }
+
+  /** A bundle holds the endpoint settings of its clusters and no network configuration. */
+  async exposureFacts(kind: ExposureKind, id: string): Promise<ExposureFacts | null> {
+    if (kind !== "eks-endpoint") return null;
+    const [cluster, another] = await this.queryState("eks-clusters", id);
+    if (another) throw new Error("The bundle holds more than one cluster with this name. Keep only the one of the case.");
+    const vpc = cluster?.attributes.resourcesVpcConfig as
+      | { endpointPublicAccess?: boolean; publicAccessCidrs?: string[] }
+      | undefined;
+    if (!vpc) return null;
+    return {
+      kind,
+      id,
+      readAt: (cluster.attributes.readAt as string) ?? null,
+      endpoint: { value: { publicAccess: vpc.endpointPublicAccess, cidrs: vpc.publicAccessCidrs } },
+      loadBalancers: { notRead: { call: "load balancers of the cluster", reason: "not in the evidence bundle" } },
+    };
+  }
+
+  async allExposureFacts(kind: ExposureKind): Promise<ListedFacts | null> {
+    if (kind !== "eks-endpoint") return null;
+    const ids = (await this.queryState("eks-clusters")).map((c) => c.id);
+    // A bundle without clusters doesn't mean that the account has none.
+    if (!ids.length) return null;
+    const checked = await Promise.all(ids.map((id) => this.exposureFacts(kind, id)));
+    return { total: ids.length, checked: checked.filter((f) => f !== null), notReached: ids.filter((_, i) => !checked[i]), missing: [] };
   }
 
   private eksAudit: EksAuditEvent[] | null = null;
