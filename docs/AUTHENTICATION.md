@@ -257,7 +257,8 @@ Two properties of live mode are worth knowing before a real run:
   lever is the **time window**: scoping a query with `since`/`until` to the incident
   window (for example a one- or two-hour span) fetches a small slice and returns in
   seconds. Without a window, the backend falls back to a rolling lookback
-  (`SEC_LOOKBACK_DAYS`, default 14) bounded by a page cap; a broad, unscoped scan over
+  (`SEC_LOOKBACK_DAYS`, default 14), shown in the `window` field of each result,
+  bounded by a page cap; a broad, unscoped scan over
   a busy account can be slow and may hit that cap. When it does, the results include a
   `coverage` warning naming the time range that wasn't loaded, so the agent can narrow
   its search instead of treating missing events as absent. **Recommendation: state the
