@@ -217,6 +217,11 @@ export AWS_PROFILE=<your-profile>
 npm start
 ```
 
+`list_findings` pages through the GuardDuty findings of the Region, up to
+`SEC_GUARDDUTY_MAX_FINDINGS` (default 2000). It reads finding IDs 50 per `ListFindings`
+call and details 50 per `GetFindings` call, so 2000 findings take 40 calls of each. When
+the cap is reached, the result has `truncated: true` and a note.
+
 The agent can do whatever its credentials allow. We recommend least-privilege,
 read-only credentials; with a read-only IAM policy, AWS denies any write. The tool
 server reads credentials from the standard AWS credential chain. Credential values are

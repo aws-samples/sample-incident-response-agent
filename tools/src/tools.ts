@@ -244,6 +244,15 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         ...(await source(backend)),
         ...readGaps(backend, "findings", "findings"),
         ...counts,
+        // The backend stopped at its cap: `total` counts only the findings it read.
+        ...(all.capped
+          ? {
+              truncated: true,
+              note:
+                `Only the first ${all.length} findings were read (cap: SEC_GUARDDUTY_MAX_FINDINGS). ` +
+                "More exist. Treat findings past the cap as a visibility gap, or raise the cap.",
+            }
+          : {}),
         findings: items,
       });
     },

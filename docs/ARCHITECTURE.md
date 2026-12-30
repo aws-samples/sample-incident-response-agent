@@ -111,8 +111,9 @@ environment. Known limits:
   the configured region, or buckets in all regions, and stops after 40 seconds. The answer
   lists what it did not check. The offline bundle has the settings of EKS endpoints only.
 - **Automated findings** (`list_findings`) — empty if no GuardDuty detector is
-  enabled. In live mode it returns up to 50 findings per detector in the configured
-  region.
+  enabled. In live mode it pages through the findings of the configured region, up to
+  `SEC_GUARDDUTY_MAX_FINDINGS` (default 2000); past the cap the result has
+  `truncated: true` and a note.
 
 ## Sample data
 
