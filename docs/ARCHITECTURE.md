@@ -50,7 +50,11 @@ consumers, not the foundation.
 3. Each tool call goes through the selected backend to either the local bundle or
    live read-only AWS APIs.
    Every evidence result includes `account`, the AWS account ID the evidence comes
-   from. The agent checks it against the case scope before investigating.
+   from. When an evidence bundle holds more than one account, `accounts` also lists
+   each one with its number of events. The agent checks them against the case scope
+   before investigating. For an evidence bundle, a missing file makes its source
+   `available: false`, and lines that could not be read are counted in `skippedLines`
+   with a `note`.
 4. `catalog_lookup` resolves observed events to techniques/tactics.
 5. The agent produces a triage assessment against the output schemas, presented as a
    draft for analyst review.

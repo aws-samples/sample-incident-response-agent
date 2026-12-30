@@ -15,6 +15,7 @@ import type {
   EksAuditResult,
   EventQuery,
   EvidenceBackend,
+  LocalSource,
   LogQuery,
 } from "./types.js";
 import { AuditLogUnreadable } from "./eks-audit.js";
@@ -51,9 +52,41 @@ async function windowField(backend: EvidenceBackend, q: EventQuery) {
   return { window: windowBounds(resolveWindow(q)) };
 }
 
-/** Fields every evidence result starts with: where the evidence comes from. */
+/**
+ * Fields every evidence result starts with: where the evidence comes from. When the
+ * evidence holds more than one account, `accounts` lists them all; `account` stays the
+ * one with the most events.
+ */
 async function source(backend: EvidenceBackend) {
-  return { backend: backend.name, account: await backend.account() };
+  const base = { backend: backend.name, account: await backend.account() };
+  const accounts = (await backend.accounts?.()) ?? [];
+  if (accounts.length < 2) return base;
+  return {
+    ...base,
+    accounts,
+    accountsNote:
+      `The evidence holds events from ${accounts.length} accounts. \`account\` is the one with the most ` +
+      "events. Check each account against the case scope.",
+  };
+}
+
+/**
+ * What the files of an offline source could not give: missing or non-JSON files and
+ * lines left out. Empty when nothing is missing, so normal results stay unchanged.
+ */
+function readGaps(backend: EvidenceBackend, kind: LocalSource, what: string) {
+  const g = backend.sourceGaps?.(kind);
+  if (!g) return {};
+  const notes = [
+    ...g.missing.map((f) => `${f} is not in the evidence bundle, so ${what} from it are not searched.`),
+    ...g.unreadable.map((f) => `${f} could not be read as JSON, so ${what} from it are not searched.`),
+    ...(g.skippedLines ? [`${g.skippedLines} line(s) could not be read and were left out.`] : []),
+  ];
+  if (!notes.length) return {};
+  return {
+    ...(g.skippedLines ? { skippedLines: g.skippedLines } : {}),
+    note: `${notes.join(" ")} Treat what is missing as a visibility gap.`,
+  };
 }
 
 /** Results a search returns when the query sets no `limit`. */
@@ -120,6 +153,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         ...(await source(backend)),
         ...(await windowField(backend, query)),
         ...(await coverageField(backend, query)),
+        ...readGaps(backend, "cloudtrail", "CloudTrail events"),
         ...counts,
         events: items,
       });
@@ -150,6 +184,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         ...(await source(backend)),
         ...(await windowField(backend, query)),
         ...(await coverageField(backend, query)),
+        ...readGaps(backend, "cloudtrail", "CloudTrail events"),
         mode,
         buckets,
       });
@@ -207,6 +242,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const { items, ...counts } = cut(filtered, a.limit);
       return json({
         ...(await source(backend)),
+        ...readGaps(backend, "findings", "findings"),
         ...counts,
         findings: items,
       });
@@ -248,8 +284,9 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         region?: string;
       };
       const records = await backend.queryState(kind, selector, region);
+      const gaps = readGaps(backend, "state", "records");
       const base = { ...(await source(backend)), kind, count: records.length };
-      if (!kind.startsWith("eks-")) return json({ ...base, records });
+      if (!kind.startsWith("eks-")) return json({ ...base, ...gaps, records });
       const notes = [
         records.length
           ? ""
@@ -325,6 +362,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
   async function logResult<T>(
     fn: ((q: LogQuery) => Promise<T[]>) | undefined,
     sourceName: string,
+    kind: LocalSource,
     q: LogQuery,
   ) {
     const base = await source(backend);
@@ -340,9 +378,24 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       });
     }
     const { limit, ...query } = q;
-    const { items, ...counts } = cut(await fn(query), limit);
+    const all = await fn(query);
+    // An offline bundle without the file of this source cannot answer for it.
+    const missing = backend.sourceGaps?.(kind).missing ?? [];
+    if (missing.length) {
+      return json({
+        ...base,
+        available: false,
+        note: `${missing.join(", ")} is not in the evidence bundle. Treat ${sourceName} as a visibility gap.`,
+        count: 0,
+        total: 0,
+        truncated: false,
+        records: [],
+      });
+    }
+    const { items, ...counts } = cut(all, limit);
     const window = windowBounds(resolveWindow(query));
-    return json({ ...base, available: true, window, ...counts, records: items });
+    const gaps = readGaps(backend, kind, `${sourceName} records`);
+    return json({ ...base, available: true, window, ...gaps, ...counts, records: items });
   }
 
   // --- dns_search ----------------------------------------------------------
@@ -357,7 +410,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       inputSchema: logQueryShape,
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchDnsQueries?.bind(backend), "DNS query logs", args as LogQuery),
+    async (args) => logResult(backend.searchDnsQueries?.bind(backend), "DNS query logs", "dns", args as LogQuery),
   );
 
   // --- network_search ------------------------------------------------------
@@ -375,7 +428,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       },
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchFlowLogs?.bind(backend), "VPC Flow Logs", args as LogQuery),
+    async (args) => logResult(backend.searchFlowLogs?.bind(backend), "VPC Flow Logs", "flow", args as LogQuery),
   );
 
   // --- s3_access_search ----------------------------------------------------
@@ -393,7 +446,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       },
       annotations: READ_ONLY_TOOL,
     },
-    async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", args as LogQuery),
+    async (args) => logResult(backend.searchS3AccessLogs?.bind(backend), "S3 server access logs", "s3", args as LogQuery),
   );
 
   // --- eks_audit_search ----------------------------------------------------

@@ -33,9 +33,11 @@ import type {
   EvidenceBackend,
   FlowLog,
   LogQuery,
+  LocalSource,
   ResourceRecord,
   S3AccessLog,
   SecurityFinding,
+  SourceGaps,
 } from "../types.js";
 import { resolveWindow, inWindow, type TimeWindow } from "../time-window.js";
 import { clusterAttributes } from "../eks-cluster.js";
@@ -113,21 +115,15 @@ function accountOf(ev: CloudTrailEvent): string | null {
   return ARN_ACCOUNT.exec(ui.arn ?? "")?.[1] ?? null;
 }
 
-function readJsonl(path: string): RawCloudTrailRecord[] {
-  if (!existsSync(path)) return [];
-  const text = readFileSync(path, "utf-8");
-  const out: RawCloudTrailRecord[] = [];
-  for (const line of text.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed) continue;
-    try {
-      out.push(JSON.parse(trimmed) as RawCloudTrailRecord);
-    } catch {
-      // skip malformed lines rather than failing the whole investigation
-    }
-  }
-  return out;
-}
+/** The files each source reads. */
+const SOURCE_FILES: Record<LocalSource, string[]> = {
+  cloudtrail: ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"],
+  findings: ["findings.json"],
+  state: ["account-state.json"],
+  dns: ["dns-queries.jsonl"],
+  flow: ["flow-logs.jsonl"],
+  s3: ["s3-access.jsonl"],
+};
 
 function matches(ev: CloudTrailEvent, q: EventQuery, w: TimeWindow): boolean {
   if (!inWindow(ev.eventTime, w)) return false;
@@ -151,15 +147,59 @@ export class LocalBundleBackend implements EvidenceBackend {
   private events: CloudTrailEvent[] | null = null;
   private findings: SecurityFinding[] | null = null;
   private state: Record<string, unknown> | null = null;
+  /** What each file read so far could not give. */
+  private fileGaps = new Map<string, { missing: boolean; skippedLines: number; unreadable: boolean }>();
 
   constructor(private readonly bundleRoot: string) {
     this.name = `local-bundle:${bundleRoot}`;
   }
 
+  /**
+   * Read one JSONL file of the bundle. Lines that are not a JSON object are left out
+   * and counted, and a missing file is noted, so the tools can say so.
+   */
+  private readLines(file: string): Record<string, unknown>[] {
+    const path = join(this.bundleRoot, file);
+    let skippedLines = 0;
+    const records = readJsonlRaw(path, () => (skippedLines += 1));
+    this.fileGaps.set(file, { missing: !existsSync(path), skippedLines, unreadable: false });
+    return records;
+  }
+
+  /** Read one JSON file of the bundle, or return `empty` when it is missing or not JSON. */
+  private readJson<T>(file: string, empty: T): T {
+    const path = join(this.bundleRoot, file);
+    const missing = !existsSync(path);
+    let value = empty;
+    let unreadable = false;
+    if (!missing) {
+      try {
+        value = JSON.parse(readFileSync(path, "utf-8")) as T;
+      } catch {
+        unreadable = true;
+      }
+    }
+    this.fileGaps.set(file, { missing, skippedLines: 0, unreadable });
+    return value;
+  }
+
+  /** Files of a source that are missing or not JSON, and lines left out, as far as read. */
+  sourceGaps(source: LocalSource): SourceGaps {
+    const gaps: SourceGaps = { missing: [], unreadable: [], skippedLines: 0 };
+    for (const file of SOURCE_FILES[source]) {
+      const g = this.fileGaps.get(file);
+      if (!g) continue;
+      if (g.missing) gaps.missing.push(file);
+      if (g.unreadable) gaps.unreadable.push(file);
+      gaps.skippedLines += g.skippedLines;
+    }
+    return gaps;
+  }
+
   private loadEvents(): CloudTrailEvent[] {
     if (this.events) return this.events;
-    const mgmt = readJsonl(join(this.bundleRoot, "cloudtrail-mgmt.jsonl"));
-    const data = readJsonl(join(this.bundleRoot, "cloudtrail-data.jsonl"));
+    const mgmt = this.readLines("cloudtrail-mgmt.jsonl") as RawCloudTrailRecord[];
+    const data = this.readLines("cloudtrail-data.jsonl") as RawCloudTrailRecord[];
     this.events = [...mgmt, ...data]
       .map(normalize)
       .sort((a, b) => a.eventTime.localeCompare(b.eventTime));
@@ -177,6 +217,18 @@ export class LocalBundleBackend implements EvidenceBackend {
     let max = 0;
     for (const [a, n] of counts) if (n > max) [best, max] = [a, n];
     return best;
+  }
+
+  /** Every account in the bundle's events with its number of events, the most events first. */
+  async accounts(): Promise<{ account: string; events: number }[]> {
+    const counts = new Map<string, number>();
+    for (const e of this.loadEvents()) {
+      const a = accountOf(e);
+      if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([account, events]) => ({ account, events }))
+      .sort((x, y) => y.events - x.events || x.account.localeCompare(y.account));
   }
 
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {
@@ -212,19 +264,15 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   async listFindings(region?: string): Promise<SecurityFinding[]> {
     if (this.findings === null) {
-      const p = join(this.bundleRoot, "findings.json");
-      const raw = existsSync(p) ? (JSON.parse(readFileSync(p, "utf-8")) as unknown[]) : [];
-      this.findings = raw.map(normalizeFinding);
+      const raw = this.readJson<unknown>("findings.json", []);
+      this.findings = (Array.isArray(raw) ? raw : []).map(normalizeFinding);
     }
     return region ? this.findings.filter((f) => f.region === region) : this.findings;
   }
 
   private loadState(): Record<string, unknown> {
     if (this.state) return this.state;
-    const p = join(this.bundleRoot, "account-state.json");
-    this.state = existsSync(p)
-      ? (JSON.parse(readFileSync(p, "utf-8")) as Record<string, unknown>)
-      : {};
+    this.state = this.readJson<Record<string, unknown>>("account-state.json", {});
     return this.state;
   }
 
@@ -260,7 +308,7 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
     if (this.dns === null) {
-      this.dns = readJsonlRaw(join(this.bundleRoot, "dns-queries.jsonl")).map(normalizeDns);
+      this.dns = this.readLines("dns-queries.jsonl").map(normalizeDns);
     }
     const w = resolveWindow(query);
     const out = this.dns.filter(
@@ -274,7 +322,7 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
     if (this.flows === null) {
-      this.flows = readJsonlRaw(join(this.bundleRoot, "flow-logs.jsonl")).map(normalizeFlow);
+      this.flows = this.readLines("flow-logs.jsonl").map(normalizeFlow);
     }
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
@@ -290,7 +338,7 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
     if (this.s3access === null) {
-      this.s3access = readJsonlRaw(join(this.bundleRoot, "s3-access.jsonl")).map(normalizeS3Access);
+      this.s3access = this.readLines("s3-access.jsonl").map(normalizeS3Access);
     }
     const w = resolveWindow(query);
     const needle = query.contains?.toLowerCase();
