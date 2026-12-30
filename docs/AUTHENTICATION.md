@@ -216,7 +216,8 @@ EKS reads, one CloudWatch Logs read, and the reads of `exposure_check` — is do
 file:
 
 - [`IAM-POLICY.md`](./IAM-POLICY.md) — the policy, the tool→API→action mapping, and
-  boundaries (data events, region scope).
+  boundaries (data events, region scope, and the extra us-east-1 `LookupEvents` call
+  for global-service events).
 - [`iam-readonly-policy.json`](./iam-readonly-policy.json) — the standalone file for
   `aws iam create-policy`.
 

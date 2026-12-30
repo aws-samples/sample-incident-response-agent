@@ -20,7 +20,8 @@
  *   - LookupEvents returns management events only. S3 and Bedrock DATA events are
  *     not retrievable here; they live in a trail's S3 logs or CloudTrail Lake, and
  *     this server reads them only from an offline bundle.
- *   - LookupEvents covers the last 90 days and is region-scoped.
+ *   - LookupEvents covers the last 90 days and is region-scoped. The configured region
+ *     is searched, plus us-east-1, where global-service events are recorded.
  *   - EC2 instances and GuardDuty findings come from the configured region only.
  *     GuardDuty returns at most 50 findings per detector.
  */
@@ -110,6 +111,7 @@ function principalOf(ui: Record<string, unknown> | undefined): string {
 
 function normalizeLookup(ev: {
   CloudTrailEvent?: string;
+  EventId?: string;
   EventName?: string;
   EventTime?: Date;
   Username?: string;
@@ -134,6 +136,7 @@ function normalizeLookup(ev: {
     principal: principalOf(ui) === "unknown" ? (ev.Username ?? "unknown") : principalOf(ui),
     accessKeyId: (ui?.accessKeyId as string) ?? null,
     recipientAccountId: (parsed.recipientAccountId as string) ?? null,
+    eventId: ev.EventId ?? (parsed.eventID as string) ?? null,
     raw: parsed,
   };
 }
@@ -167,7 +170,14 @@ interface LoadedWindow {
   requestedEnd: string;
   /** False when the page cap stopped the load before CloudTrail ran out of events. */
   complete: boolean;
+  /** When the page cap was hit: the time from which every searched Region is complete. */
+  loadedFrom?: string;
+  /** Regions that could not be searched, in plain words. */
+  gaps: string[];
 }
+
+/** The Region where CloudTrail records global-service events (IAM, STS, ConsoleLogin, CloudFront). */
+const GLOBAL_EVENTS_REGION = "us-east-1";
 
 /** Default lookback window for the one-time CloudTrail load (days). */
 const DEFAULT_LOOKBACK_DAYS = 14;
@@ -204,6 +214,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   private readonly region: string;
   private readonly lookbackDays: number;
   private cloudtrail: CloudTrailClient;
+  /** CloudTrail in us-east-1, when the configured Region is another one. */
+  private globalCloudtrail: CloudTrailClient | null;
   private guardduty: GuardDutyClient;
   private iam: IAMClient;
   private ec2: EC2Client;
@@ -247,6 +259,13 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     const c = { region: config.region, retryMode: "adaptive", maxAttempts: 8 };
     this.clientConfig = c;
     this.cloudtrail = new CloudTrailClient(c);
+    // shortcut: only the aws partition has us-east-1; GovCloud and China Regions search
+    // their own Region only. Add their global-event Region if that is needed.
+    const commercial = !/^(us-gov-|cn-|us-iso)/.test(config.region);
+    this.globalCloudtrail =
+      commercial && config.region !== GLOBAL_EVENTS_REGION
+        ? new CloudTrailClient({ ...c, region: GLOBAL_EVENTS_REGION })
+        : null;
     this.guardduty = new GuardDutyClient(c);
     this.iam = new IAMClient(c);
     this.ec2 = new EC2Client(c);
@@ -303,27 +322,39 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     const end = new Date(w.untilMs ?? now);
 
     const p = (async () => {
-      const events: CloudTrailEvent[] = [];
-      let nextToken: string | undefined;
-      let pages = 0;
-      let capped = false;
-      do {
-        const resp = await this.cloudtrail.send(
-          new LookupEventsCommand({
-            StartTime: start,
-            EndTime: end,
-            MaxResults: 50,
-            NextToken: nextToken,
-          }),
+      // Global-service events (IAM, STS, ConsoleLogin, CloudFront) are recorded in
+      // us-east-1, so search it too. If it can't be read, the home Region still answers.
+      const [home, global] = await Promise.all([
+        this.lookup(this.cloudtrail, this.region, start, end),
+        this.globalCloudtrail
+          ? this.lookup(this.globalCloudtrail, GLOBAL_EVENTS_REGION, start, end).catch((err: Error) => err)
+          : null,
+      ]);
+      const gaps: string[] = [];
+      const loads = [home];
+      if (global instanceof Error) {
+        gaps.push(
+          `CloudTrail in ${GLOBAL_EVENTS_REGION} could not be searched (${global.name}: ${global.message}), so ` +
+            `global-service events such as IAM, STS, and ConsoleLogin are NOT included. Treat their absence as a ` +
+            `visibility gap, and allow cloudtrail:LookupEvents in ${GLOBAL_EVENTS_REGION}.`,
         );
-        for (const raw of resp.Events ?? []) events.push(normalizeLookup(raw));
-        nextToken = resp.NextToken;
-        pages += 1;
-        if (pages >= MAX_LOOKUP_PAGES) {
-          capped = true;
-          break;
-        }
-      } while (nextToken);
+      } else if (global) loads.push(global);
+      // The same event can be returned by both Regions; keep it once.
+      const seen = new Set<string>();
+      const events: CloudTrailEvent[] = [];
+      for (const e of loads.flatMap((l) => l.events)) {
+        const id = e.eventId;
+        if (id && seen.has(id)) continue;
+        if (id) seen.add(id);
+        events.push(e);
+      }
+      const capped = loads.some((l) => l.capped);
+      // When a load was capped, events older than its oldest loaded event are missing.
+      const cappedFrom = loads
+        .filter((l) => l.capped)
+        .map((l) => l.events.reduce((m, e) => (e.eventTime < m ? e.eventTime : m), end.toISOString()))
+        .sort()
+        .at(-1);
       events.sort((a, b) => a.eventTime.localeCompare(b.eventTime));
       const scope = query.since || query.until ? "requested window" : `last ${this.lookbackDays}d`;
       // eslint-disable-next-line no-console
@@ -340,6 +371,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
         requestedStart: start.toISOString(),
         requestedEnd: end.toISOString(),
         complete: !capped,
+        ...(cappedFrom ? { loadedFrom: cappedFrom } : {}),
+        gaps,
       };
     })();
     const entry = { loadedAt: now, promise: p };
@@ -359,21 +392,44 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
    */
   async coverage(query: EventQuery): Promise<EvidenceCoverage> {
     const lw = await this.loadWindow(query);
-    if (lw.complete) {
-      return { complete: true, requestedStart: lw.requestedStart, requestedEnd: lw.requestedEnd };
-    }
-    const loadedFrom = lw.events[0]?.eventTime ?? lw.requestedEnd;
+    const window = { requestedStart: lw.requestedStart, requestedEnd: lw.requestedEnd };
+    if (lw.complete && !lw.gaps.length) return { complete: true, ...window };
+    if (lw.complete) return { complete: false, ...window, note: lw.gaps.join(" ") };
+    const loadedFrom = lw.loadedFrom ?? lw.events[0]?.eventTime ?? lw.requestedEnd;
     return {
       complete: false,
-      requestedStart: lw.requestedStart,
-      requestedEnd: lw.requestedEnd,
+      ...window,
       loadedFrom,
-      note:
+      note: [
         `Partial evidence: the CloudTrail page cap was reached, so only events from ` +
-        `${loadedFrom} to ${lw.requestedEnd} were loaded. Events between ` +
-        `${lw.requestedStart} and ${loadedFrom} are NOT included. Treat missing results ` +
-        `in that range as a visibility gap, and narrow since/until to cover it.`,
+          `${loadedFrom} to ${lw.requestedEnd} were loaded. Events between ` +
+          `${lw.requestedStart} and ${loadedFrom} are NOT included. Treat missing results ` +
+          `in that range as a visibility gap, and narrow since/until to cover it.`,
+        ...lw.gaps,
+      ].join(" "),
     };
+  }
+
+  /** Page through LookupEvents in one Region, up to the page cap. */
+  private async lookup(
+    client: CloudTrailClient,
+    region: string,
+    start: Date,
+    end: Date,
+  ): Promise<{ events: CloudTrailEvent[]; capped: boolean }> {
+    const events: CloudTrailEvent[] = [];
+    let nextToken: string | undefined;
+    let pages = 0;
+    do {
+      const resp = await client.send(
+        new LookupEventsCommand({ StartTime: start, EndTime: end, MaxResults: 50, NextToken: nextToken }),
+      );
+      for (const raw of resp.Events ?? []) events.push({ ...normalizeLookup(raw), lookupRegion: region });
+      nextToken = resp.NextToken;
+      pages += 1;
+      if (pages >= MAX_LOOKUP_PAGES) return { events, capped: true };
+    } while (nextToken);
+    return { events, capped: false };
   }
 
   async searchEvents(query: EventQuery): Promise<CloudTrailEvent[]> {

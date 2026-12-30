@@ -375,7 +375,14 @@ export AWS_PROFILE=<profile-using-the-readonly-role>
   not retrievable through the live backend; investigate those from delivered logs
   (an evidence bundle, CloudTrail Lake, or a log store).
 - **Region scope.** `LookupEvents` is region-scoped. Set `AWS_REGION` to the region
-  under investigation; repeat per region for multi-region incidents.
+  under investigation; repeat per region for multi-region incidents. CloudTrail records
+  global-service events (IAM, AWS STS, `ConsoleLogin`, CloudFront) in us-east-1, so when
+  `AWS_REGION` is another commercial Region the server also calls `LookupEvents` in
+  us-east-1 and merges the results; each event's `lookupRegion` says which Region
+  returned it. The policy above allows this (`"Resource": "*"`, no Region condition).
+  If a service control policy or an `aws:RequestedRegion` condition denies us-east-1,
+  searches still answer from `AWS_REGION` and carry a `coverage` note that the global
+  events are missing.
 - **No write path exists.** If a future contribution adds a tool that needs a new
   read action, update this policy and the table above together. The agent must never
   require a write, delete, or modify action.
