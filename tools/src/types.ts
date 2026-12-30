@@ -28,6 +28,10 @@ export interface CloudTrailEvent {
   accessKeyId: string | null;
   /** Account id the event was recorded in. */
   recipientAccountId: string | null;
+  /** Live backend: CloudTrail's event ID, used to drop an event two Regions both return. */
+  eventId?: string | null;
+  /** Live backend: the Region whose CloudTrail event history returned the event. */
+  lookupRegion?: string;
   /** Original raw record, backend-specific shape. */
   raw: Record<string, unknown>;
 }

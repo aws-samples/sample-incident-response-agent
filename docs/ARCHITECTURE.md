@@ -84,7 +84,9 @@ The agent treats missing telemetry as a visibility gap, never as proof of a clea
 environment. Known limits:
 
 - **CloudTrail management events** — region-scoped via the live backend, ~90 days of
-  history through `LookupEvents`. A single query loads at most 10,000 events; if a
+  history through `LookupEvents`. The configured Region is searched, plus us-east-1 for
+  global-service events (IAM, AWS STS, `ConsoleLogin`); if us-east-1 can't be read, the
+  result carries a `coverage` note. A single query loads at most 10,000 events per Region; if a
   window holds more, the result includes a `coverage` warning naming the time range
   that wasn't loaded. The offline bundle contains whatever was exported.
 - **CloudTrail data events** (S3 object-level, Bedrock knowledge base) — only exist
