@@ -119,7 +119,7 @@ async function blockedInbound(
   if (on.value.off) return { value: false };
   const exclusions = await read("ec2:DescribeVpcBlockPublicAccessExclusions", () =>
     all(
-      byToken((NextToken) => ec2.send(new DescribeVpcBlockPublicAccessExclusionsCommand({ NextToken })), (p) => p.NextToken),
+      byToken((NextToken) => ec2.send(new DescribeVpcBlockPublicAccessExclusionsCommand({ NextToken, MaxResults: 1000 })), (p) => p.NextToken),
       (p) => p.VpcBlockPublicAccessExclusions,
     ),
   );
