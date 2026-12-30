@@ -184,11 +184,17 @@ const DEFAULT_LOOKBACK_DAYS = 14;
 /** Hard cap on pages fetched during the one-time load (50 events/page). */
 const MAX_LOOKUP_PAGES = 200;
 /**
- * How long a window that ends at "now" (no `until`) is reused before it is reloaded
- * to pick up newer events. Fixed windows (with `until`) never change, so they are
- * reused for the life of the process.
+ * How long a window that can still change is reused before it is reloaded to pick up
+ * newer events. That is a window that ends at "now" (no `until`), or one that ended
+ * less than SETTLED_MS before it was loaded.
  */
 const OPEN_WINDOW_TTL_MS = 5 * 60 * 1000;
+/**
+ * CloudTrail event history shows most events within about 15 minutes of the call.
+ * A window that ended at least this long before it was loaded is taken as final and
+ * reused for the life of the process; a later window gets the TTL above.
+ */
+const SETTLED_MS = 15 * 60 * 1000;
 /** Time after which an EKS audit search stops reading. Hosts often end a call after a minute. */
 const MAX_AUDIT_SEARCH_MS = 40 * 1000;
 /** Time limit for one answer of exposure_check, also for a list. */
@@ -239,9 +245,11 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
    * incident window loads only that slice, and repeated queries over the same
    * window reuse the cache. A query with no `until` (or no bounds at all) ends at
    * "now"; its key uses "open" in place of the end time so repeated open-ended
-   * queries share one load, refreshed after OPEN_WINDOW_TTL_MS.
+   * queries share one load, refreshed after OPEN_WINDOW_TTL_MS. A window that ended
+   * less than SETTLED_MS before its load is refreshed the same way, because CloudTrail
+   * can still deliver events for it.
    */
-  private windowCache = new Map<string, { loadedAt: number; promise: Promise<LoadedWindow> }>();
+  private windowCache = new Map<string, { loadedAt: number; settled: boolean; promise: Promise<LoadedWindow> }>();
 
   constructor(config: ClientConfig) {
     this.region = config.region;
@@ -315,9 +323,11 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
       `${w.sinceMs !== undefined ? new Date(w.sinceMs).toISOString() : `lookback:${this.lookbackDays}d`}|` +
       `${openEnded ? "open" : new Date(w.untilMs as number).toISOString()}`;
     const cached = this.windowCache.get(cacheKey);
-    if (cached && (!openEnded || now - cached.loadedAt < OPEN_WINDOW_TTL_MS)) {
+    if (cached && (cached.settled || now - cached.loadedAt < OPEN_WINDOW_TTL_MS)) {
       return cached.promise;
     }
+    // Late events can still arrive for a window that ended a short time ago.
+    const settled = !openEnded && (w.untilMs as number) <= now - SETTLED_MS;
     const start = new Date(w.sinceMs ?? now - this.lookbackDays * 24 * 60 * 60 * 1000);
     const end = new Date(w.untilMs ?? now);
 
@@ -375,7 +385,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
         gaps,
       };
     })();
-    const entry = { loadedAt: now, promise: p };
+    const entry = { loadedAt: now, settled, promise: p };
     this.windowCache.set(cacheKey, entry);
     // Don't cache failures (e.g. expired credentials); the next query retries.
     p.catch(() => {

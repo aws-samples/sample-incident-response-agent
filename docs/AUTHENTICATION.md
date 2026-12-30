@@ -252,7 +252,10 @@ Two properties of live mode are worth knowing before a real run:
   keep queries fast, the backend fetches the relevant **time window once**, caches it
   in memory, and answers every subsequent search and aggregation from that cache — so
   cost is paid once per window, not per query. A window with no end time (no `until`)
-  ends at "now"; it is reused for five minutes, then reloaded to pick up newer events. It also uses the AWS SDK's **adaptive
+  ends at "now"; it is reused for five minutes, then reloaded to pick up newer events.
+  CloudTrail can deliver events up to about 15 minutes late, so a window that ended
+  less than 15 minutes before it was loaded is also reloaded after five minutes; an
+  older window is final and is fetched once and reused for the life of the server. It also uses the AWS SDK's **adaptive
   retry** mode to pace requests under the service limit. The single biggest speed
   lever is the **time window**: scoping a query with `since`/`until` to the incident
   window (for example a one- or two-hour span) fetches a small slice and returns in

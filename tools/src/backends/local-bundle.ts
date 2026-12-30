@@ -17,9 +17,12 @@
  *
  * JSONL records are raw CloudTrail event JSON (the shape delivered to S3). This
  * backend normalizes them to CloudTrailEvent.
+ *
+ * Each file is read once and kept in memory. It is read again when its modification
+ * time or size changes, so a bundle that is still being filled gives current answers.
  */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type {
   AggregationBucket,
@@ -197,7 +200,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   private loadEvents(): CloudTrailEvent[] {
-    if (this.events) return this.events;
+    if (!this.changed("events", ["cloudtrail-mgmt.jsonl", "cloudtrail-data.jsonl"]) && this.events) return this.events;
     const mgmt = this.readLines("cloudtrail-mgmt.jsonl") as RawCloudTrailRecord[];
     const data = this.readLines("cloudtrail-data.jsonl") as RawCloudTrailRecord[];
     this.events = [...mgmt, ...data]
@@ -263,7 +266,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async listFindings(region?: string): Promise<SecurityFinding[]> {
-    if (this.findings === null) {
+    if (this.changed("findings", ["findings.json"]) || this.findings === null) {
       const raw = this.readJson<unknown>("findings.json", []);
       this.findings = (Array.isArray(raw) ? raw : []).map(normalizeFinding);
     }
@@ -271,7 +274,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   private loadState(): Record<string, unknown> {
-    if (this.state) return this.state;
+    if (!this.changed("state", ["account-state.json"]) && this.state) return this.state;
     this.state = this.readJson<Record<string, unknown>>("account-state.json", {});
     return this.state;
   }
@@ -307,7 +310,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   private s3access: S3AccessLog[] | null = null;
 
   async searchDnsQueries(query: LogQuery): Promise<DnsQuery[]> {
-    if (this.dns === null) {
+    if (this.changed("dns", ["dns-queries.jsonl"]) || this.dns === null) {
       this.dns = this.readLines("dns-queries.jsonl").map(normalizeDns);
     }
     const w = resolveWindow(query);
@@ -321,7 +324,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchFlowLogs(query: LogQuery): Promise<FlowLog[]> {
-    if (this.flows === null) {
+    if (this.changed("flows", ["flow-logs.jsonl"]) || this.flows === null) {
       this.flows = this.readLines("flow-logs.jsonl").map(normalizeFlow);
     }
     const w = resolveWindow(query);
@@ -337,7 +340,7 @@ export class LocalBundleBackend implements EvidenceBackend {
   }
 
   async searchS3AccessLogs(query: LogQuery): Promise<S3AccessLog[]> {
-    if (this.s3access === null) {
+    if (this.changed("s3access", ["s3-access.jsonl"]) || this.s3access === null) {
       this.s3access = this.readLines("s3-access.jsonl").map(normalizeS3Access);
     }
     const w = resolveWindow(query);
@@ -381,6 +384,28 @@ export class LocalBundleBackend implements EvidenceBackend {
 
   private eksAudit: EksAuditEvent[] | null = null;
   private eksAuditUnreadable = 0;
+  /** Modification time and size of the files behind each cached source, when it was read. */
+  private stamps = new Map<string, string>();
+
+  /**
+   * True when the files behind a cached source changed (or appeared, or went away) since
+   * it was last read, so the source is read again. Records the new state.
+   */
+  private changed(key: string, files: string[]): boolean {
+    const stamp = files
+      .map((f) => {
+        try {
+          const s = statSync(join(this.bundleRoot, f));
+          return `${s.mtimeMs}:${s.size}`;
+        } catch {
+          return "-";
+        }
+      })
+      .join("|");
+    if (this.stamps.get(key) === stamp) return false;
+    this.stamps.set(key, stamp);
+    return true;
+  }
 
   async searchEksAudit(query: EksAuditQuery): Promise<EksAuditResult | null> {
     const path = join(this.bundleRoot, "eks-audit.jsonl");
@@ -389,6 +414,10 @@ export class LocalBundleBackend implements EvidenceBackend {
     if (!existsSync(path) || (clusters.length > 0 && !cluster)) return null;
     if (clusters.length > 1) {
       throw new Error("The bundle holds one audit log and more than one eks-clusters record. Keep only its cluster.");
+    }
+    if (this.changed("eksAudit", ["eks-audit.jsonl"])) {
+      this.eksAudit = null;
+      this.eksAuditUnreadable = 0;
     }
     this.eksAudit ??= readJsonlRaw(path, () => (this.eksAuditUnreadable += 1)).map(normalizeEksAudit);
     let held: { fromMs: number; toMs: number } | undefined;
