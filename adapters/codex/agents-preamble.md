@@ -20,8 +20,9 @@ Environment notes for this runtime:
   event-to-technique mappings — call `mcp__sec_tools__catalog_lookup`.
 - The tool server is configured for either the bundled offline evidence or a live,
   read-only AWS account. You do not need to know which; call the same tools either
-  way. If a query returns nothing, treat it as a visibility gap, not proof of a clean
-  environment. Determine tool availability by calling the tool, not by assuming it is
+  way. A query that returns nothing is negative evidence only when the source was
+  available, the window covers the question, and the result was not truncated;
+  otherwise it is a visibility gap, not proof of a clean environment. Determine tool availability by calling the tool, not by assuming it is
   unavailable.
 - This is a read-only investigation. You recommend remediation; you do not perform
   it. Do not propose or attempt any action that changes state: no AWS CLI or SDK

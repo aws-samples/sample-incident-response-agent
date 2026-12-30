@@ -437,8 +437,7 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     // filter contract as the local backend.
     const w = resolveWindow(query);
     const all = (await this.loadWindow(query)).events.filter((e) => matches(e, query, w));
-    const limit = query.limit ?? 100;
-    return all.slice(0, limit);
+    return query.limit === undefined ? all : all.slice(0, query.limit);
   }
 
   async aggregateEvents(

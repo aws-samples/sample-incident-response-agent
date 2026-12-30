@@ -58,7 +58,7 @@ export interface EventQuery {
   errorsOnly?: boolean;
   /** Free-text substring matched against eventName/principal/userAgent/IP/access key ID (used or issued). */
   contains?: string;
-  /** Max results to return. */
+  /** Max results to return. All matches when unset; the tools apply their own default. */
   limit?: number;
 }
 

@@ -42,6 +42,18 @@ async function source(backend: EvidenceBackend) {
   return { backend: backend.name, account: await backend.account() };
 }
 
+/** Results a search returns when the query sets no `limit`. */
+const DEFAULT_LIMIT = 100;
+
+/**
+ * Cut a result list to `limit`. `total` counts the matches before the cut, and
+ * `truncated` says whether any were left out, so a short list is never read as complete.
+ */
+function cut<T>(all: T[], limit: number | undefined) {
+  const items = all.slice(0, limit ?? DEFAULT_LIMIT);
+  return { count: items.length, total: all.length, truncated: items.length < all.length, items };
+}
+
 function json(data: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
 }
@@ -57,7 +69,7 @@ const eventQueryShape = {
   mutatingOnly: z.boolean().optional().describe("true = only write events; false = only read events"),
   errorsOnly: z.boolean().optional().describe("true = only events that failed (have an errorCode)"),
   contains: z.string().optional().describe("Free-text substring over eventName/principal/userAgent/IP/access key ID (the caller's, or one the call returned)"),
-  limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+  limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100). `total` and `truncated` show what was left out"),
 };
 
 /**
@@ -82,17 +94,19 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       description:
         "Search CloudTrail events (management and, for the local bundle, data events) " +
         "with combinable filters. Returns matching normalized events, plus the `account` " +
-        "the evidence comes from (check it against the case scope). Read-only.",
+        "the evidence comes from (check it against the case scope). `total` counts all " +
+        "matches and `truncated` is true when `limit` left some out. Read-only.",
       inputSchema: eventQueryShape,
       annotations: READ_ONLY_TOOL,
     },
     async (args) => {
-      const events = await backend.searchEvents(args as EventQuery);
+      const { limit, ...query } = args as EventQuery;
+      const { items, ...counts } = cut(await backend.searchEvents(query), limit);
       return json({
         ...(await source(backend)),
-        ...(await coverageField(backend, args as EventQuery)),
-        count: events.length,
-        events,
+        ...(await coverageField(backend, query)),
+        ...counts,
+        events: items,
       });
     },
   );
@@ -174,12 +188,11 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       );
       // Highest severity first, so the most important alerts surface at the top.
       filtered.sort((x, y) => y.severity - x.severity);
-      const limited = filtered.slice(0, a.limit ?? 100);
+      const { items, ...counts } = cut(filtered, a.limit);
       return json({
         ...(await source(backend)),
-        total: all.length,
-        count: limited.length,
-        findings: limited,
+        ...counts,
+        findings: items,
       });
     },
   );
@@ -284,14 +297,14 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     until: z.string().optional().describe("Only records at/before this ISO 8601 time"),
     contains: z.string().optional().describe("Substring filter (see each tool for what it matches)"),
     sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)"),
-    limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100)"),
+    limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100). `total` and `truncated` show what was left out"),
   };
 
   /**
    * Run a log-source search when the backend provides it, or return a clear
    * visibility-gap note when it does not (e.g. the live AWS backend has no such
-   * source today). An empty-but-available source returns count 0, which the agent
-   * treats as a visibility gap, not proof of nothing.
+   * source today). An available source returns `total` and `truncated`, so the agent
+   * can tell a complete empty result from a cut one.
    */
   async function logResult<T>(
     fn: ((q: LogQuery) => Promise<T[]>) | undefined,
@@ -305,11 +318,14 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         available: false,
         note: `${sourceName} is not available from this backend. Treat as a visibility gap.`,
         count: 0,
+        total: 0,
+        truncated: false,
         records: [],
       });
     }
-    const records = await fn(q);
-    return json({ ...base, available: true, count: records.length, records });
+    const { limit, ...query } = q;
+    const { items, ...counts } = cut(await fn(query), limit);
+    return json({ ...base, available: true, ...counts, records: items });
   }
 
   // --- dns_search ----------------------------------------------------------
@@ -440,7 +456,15 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const events = result.events.map((e) =>
         Object.fromEntries(Object.entries(e).filter(([, v]) => v !== null)),
       );
-      return json({ ...base, available: true, ...result, count: events.length, events });
+      return json({
+        ...base,
+        available: true,
+        ...result,
+        count: events.length,
+        total: result.matched,
+        truncated: events.length < result.matched,
+        events,
+      });
     },
   );
 
