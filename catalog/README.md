@@ -35,6 +35,16 @@ that it uses when you replace the snapshot. Each row has these fields:
 
 An event can map to several techniques. The details of the event show which of them apply.
 
+## CloudTrail event names
+
+Each `cloudtrailEvents` entry is `<service prefix>:<eventName>` in the form CloudTrail records
+it, so a lookup with the event of a search result finds it. A few entries of the snapshot are
+changed from the source to that form; `metadata.provenance` lists them. Keep those changes
+when you replace the snapshot. Where CloudTrail's event name differs from the API name, the
+CloudTrail name is used (for example `s3:PutBucketLifecycle` for the
+`PutBucketLifecycleConfiguration` API). `signin:SwitchRole` maps to both `T1199.A002` and
+`T1538`; both are candidates.
+
 The Threat Technique Catalog for AWS still uses `T1562`, `T1562.007`, and `T1562.008`, which
 MITRE ATT&CK now lists as `T1685`, `T1686.001`, and `T1685.002`.
 
