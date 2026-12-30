@@ -1,7 +1,7 @@
 {
   "metadata": {
     "generatedAt": "2026-08-21T19:02:28.411Z",
-    "provenance": "Derived from the Threat Technique Catalog for AWS. Only TLP:CLEAR techniques (those published on the public TTC site) are included. Supplemented with public MITRE ATT&CK skeleton entries where the TTC publishes no AWS-specific content. The Amazon EKS entries AT1668, T1190.A020, and T1496.A010 were added from their public pages on 2026-12-23, and the MITRE entries T1053.007, T1069, T1098.006, T1543, T1543.005, T1552.007, T1609, T1610, T1611, and T1613 for the Kubernetes events on the same day.",
+    "provenance": "Derived from the Threat Technique Catalog for AWS. Only TLP:CLEAR techniques (those published on the public TTC site) are included. Supplemented with public MITRE ATT&CK skeleton entries where the TTC publishes no AWS-specific content. The Amazon EKS entries AT1668, T1190.A020, and T1496.A010 were added from their public pages on 2026-12-23, and the MITRE entries T1053.007, T1069, T1098.006, T1543, T1543.005, T1552.007, T1609, T1610, T1611, and T1613 for the Kubernetes events on the same day. On 2026-12-30 these cloudtrailEvents names were changed to the event source prefix and event name that CloudTrail records: cloudwatch:DeleteLogGroup, cloudwatch:DeleteLogStream, and cloudwatch:PutRetentionPolicy to logs:...; cognito:SignUp and cognito:ForgotPassword to cognito-idp:...; sso-directory:CreatePermissionSet to sso:CreatePermissionSet; sts:SwitchRole to signin:SwitchRole; s3:PutBucketLifecycleConfiguration to s3:PutBucketLifecycle; and rds:CopySnapshot to rds:CopyDBSnapshot, with rds:CopyDBClusterSnapshot added.",
     "license": "MIT-0",
     "attribution": "Threat Technique Catalog for AWS (https://aws-samples.github.io/threat-technique-catalog-for-aws/). Includes material from MITRE ATT&CK, (c) The MITRE Corporation; ATT&CK is a registered trademark of The MITRE Corporation.",
     "counts": {
@@ -607,7 +607,7 @@
         "sso:AttachManagedPolicyToPermissionSet",
         "sso-directory:CreateGroup",
         "sso-directory:AddMemberToGroup",
-        "sso-directory:CreatePermissionSet"
+        "sso:CreatePermissionSet"
       ],
       "awsServices": [
         "AWS Identity and Access Management (IAM)",
@@ -910,7 +910,7 @@
         "sts:AssumeRoleWithSAML",
         "sts:AssumeRoleWithWebIdentity",
         "sso:Federate",
-        "sts:SwitchRole"
+        "signin:SwitchRole"
       ],
       "awsServices": [
         "AWS Security Token Service (STS)",
@@ -1065,7 +1065,7 @@
       ],
       "parentId": "T1485",
       "cloudtrailEvents": [
-        "s3:PutBucketLifecycleConfiguration"
+        "s3:PutBucketLifecycle"
       ],
       "awsServices": [
         "Amazon Simple Storage Service (S3)"
@@ -1236,7 +1236,8 @@
       ],
       "parentId": "T1486",
       "cloudtrailEvents": [
-        "rds:CopySnapshot",
+        "rds:CopyDBSnapshot",
+        "rds:CopyDBClusterSnapshot",
         "rds:DeleteDBSnapshot"
       ],
       "awsServices": [
@@ -1369,8 +1370,8 @@
       ],
       "parentId": "T1496",
       "cloudtrailEvents": [
-        "cognito:SignUp",
-        "cognito:ForgotPassword",
+        "cognito-idp:SignUp",
+        "cognito-idp:ForgotPassword",
         "sns:Publish"
       ],
       "awsServices": [
@@ -1933,9 +1934,9 @@
         "cloudtrail:StopLogging",
         "cloudtrail:UpdateTrail",
         "cloudtrail:PutEventSelectors",
-        "cloudwatch:DeleteLogGroup",
-        "cloudwatch:DeleteLogStream",
-        "cloudwatch:PutRetentionPolicy"
+        "logs:DeleteLogGroup",
+        "logs:DeleteLogStream",
+        "logs:PutRetentionPolicy"
       ],
       "awsServices": [
         "AWS CloudTrail",
