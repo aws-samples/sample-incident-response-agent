@@ -239,6 +239,19 @@ export interface LogQuery {
   limit?: number;
 }
 
+/** A source of an offline evidence bundle. */
+export type LocalSource = "cloudtrail" | "findings" | "state" | "dns" | "flow" | "s3";
+
+/** What the files of one source could not give. */
+export interface SourceGaps {
+  /** Files that are not in the bundle. */
+  missing: string[];
+  /** JSON files that could not be parsed. */
+  unreadable: string[];
+  /** JSONL lines that are not a JSON object and were left out. */
+  skippedLines: number;
+}
+
 /** A generic resource/state snapshot returned by state queries. */
 export interface ResourceRecord {
   kind: string; // e.g. "iam-user", "iam-access-key", "s3-bucket", "ec2-instance"
@@ -284,6 +297,15 @@ export interface EvidenceBackend {
    * determined. Never throws.
    */
   account(): Promise<string>;
+
+  /** Optional: every account the evidence holds, with its number of events, the most first. */
+  accounts?(): Promise<{ account: string; events: number }[]>;
+
+  /**
+   * Optional, offline bundles: files of a source that are missing or not JSON, and
+   * lines left out. Call it after a query of that source.
+   */
+  sourceGaps?(source: LocalSource): SourceGaps;
 
   /** Search CloudTrail evidence. */
   searchEvents(query: EventQuery): Promise<CloudTrailEvent[]>;

@@ -212,7 +212,9 @@ Understand what is claimed and what you have to work with before investigating.
 - [ ] Confirm the evidence comes from the account in scope. Every tool result reports
   the `account` its evidence comes from. If that account differs from the account(s)
   in scope, stop: this is the blocker for the phase (see "Blocked phase"). Name both
-  accounts, and do not analyze the out-of-scope evidence.
+  accounts, and do not analyze the out-of-scope evidence. When a result also lists
+  `accounts`, the evidence holds more than one account: name the ones out of scope and
+  do not analyze their events.
 - [ ] Extract and record every indicator of compromise (IOC) from the report:
   access key IDs, IAM usernames/roles, source IPs, user agents, instance IDs,
   regions, timestamps.
