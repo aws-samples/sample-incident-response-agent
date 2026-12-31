@@ -20,6 +20,7 @@ import type {
 import { AuditLogUnreadable } from "./eks-audit.js";
 import { EXPOSURE_KINDS } from "./exposure-kinds.js";
 import { judgeAll, judgeExposure, type ExposureKind } from "./exposure.js";
+import { resolveWindow, windowBounds } from "./time-window.js";
 import {
   NO_MAPPING,
   techniquesForEvent,
@@ -35,6 +36,19 @@ async function coverageField(backend: EvidenceBackend, q: EventQuery) {
   if (!backend.coverage) return {};
   const c = await backend.coverage(q);
   return c.complete ? {} : { coverage: c };
+}
+
+/**
+ * The window a CloudTrail search covered, as ISO 8601 UTC times. On AWS it is the range
+ * sent to CloudTrail, with the default lookback when there is no `since`. In a bundle,
+ * null means no bound: the whole bundle on that side.
+ */
+async function windowField(backend: EvidenceBackend, q: EventQuery) {
+  if (backend.coverage) {
+    const c = await backend.coverage(q);
+    return { window: { start: c.requestedStart, end: c.requestedEnd } };
+  }
+  return { window: windowBounds(resolveWindow(q)) };
 }
 
 /** Fields every evidence result starts with: where the evidence comes from. */
@@ -59,8 +73,8 @@ function json(data: unknown) {
 }
 
 const eventQueryShape = {
-  since: z.string().optional().describe("Only events at/after this ISO 8601 time"),
-  until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
+  since: z.string().optional().describe("Only events at/after this ISO 8601 time; a time without a zone is UTC. Without it the live backend searches the last SEC_LOOKBACK_DAYS days (default 14). `window` in the result shows the range searched"),
+  until: z.string().optional().describe("Only events at/before this ISO 8601 time; a time without a zone is UTC"),
   eventName: z.string().optional().describe("Exact CloudTrail eventName, e.g. CreateAccessKey"),
   eventSource: z.string().optional().describe("Exact eventSource, e.g. iam.amazonaws.com"),
   principal: z.string().optional().describe("Substring match against principal ARN/username"),
@@ -104,6 +118,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const { items, ...counts } = cut(await backend.searchEvents(query), limit);
       return json({
         ...(await source(backend)),
+        ...(await windowField(backend, query)),
         ...(await coverageField(backend, query)),
         ...counts,
         events: items,
@@ -133,6 +148,7 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
       const buckets = await backend.aggregateEvents(mode, query);
       return json({
         ...(await source(backend)),
+        ...(await windowField(backend, query)),
         ...(await coverageField(backend, query)),
         mode,
         buckets,
@@ -293,8 +309,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
 
   // --- Shared filters for the additional log-source tools ------------------
   const logQueryShape = {
-    since: z.string().optional().describe("Only records at/after this ISO 8601 time"),
-    until: z.string().optional().describe("Only records at/before this ISO 8601 time"),
+    since: z.string().optional().describe("Only records at/after this ISO 8601 time; a time without a zone is UTC"),
+    until: z.string().optional().describe("Only records at/before this ISO 8601 time; a time without a zone is UTC"),
     contains: z.string().optional().describe("Substring filter (see each tool for what it matches)"),
     sourceIP: z.string().optional().describe("Exact source IP (flow/S3) or source instance id (DNS)"),
     limit: z.number().int().positive().max(1000).optional().describe("Max results (default 100). `total` and `truncated` show what was left out"),
@@ -325,7 +341,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
     }
     const { limit, ...query } = q;
     const { items, ...counts } = cut(await fn(query), limit);
-    return json({ ...base, available: true, ...counts, records: items });
+    const window = windowBounds(resolveWindow(query));
+    return json({ ...base, available: true, window, ...counts, records: items });
   }
 
   // --- dns_search ----------------------------------------------------------
@@ -396,8 +413,8 @@ export function registerTools(server: McpServer, backend: EvidenceBackend): void
         "Empty or unavailable results are a visibility gap, not 'clean'.",
       inputSchema: {
         cluster: z.string().regex(/^[0-9A-Za-z][A-Za-z0-9_-]{0,99}$/).describe("EKS cluster name"),
-        since: z.string().optional().describe("Only events at/after this ISO 8601 time (live default: one hour before until)"),
-        until: z.string().optional().describe("Only events at/before this ISO 8601 time"),
+        since: z.string().optional().describe("Only events at/after this ISO 8601 time; a time without a zone is UTC (live default: one hour before until)"),
+        until: z.string().optional().describe("Only events at/before this ISO 8601 time; a time without a zone is UTC"),
         principal: z
           .string()
           .optional()

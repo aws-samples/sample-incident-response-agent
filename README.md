@@ -73,6 +73,11 @@ severity, root cause, visibility gaps, and prioritized remediation.
 
   Evidence results include the AWS account ID the evidence comes from, so the agent
   can stop if it's connected to the wrong account.
+
+  Times in `since` and `until` are ISO 8601. A time without a zone is read as UTC,
+  and a date alone covers the whole day. Each search result has a `window` with the
+  range it searched, in UTC. Without `since`, the live backend searches the last
+  `SEC_LOOKBACK_DAYS` days (default 14).
 - **Workflow** (`workflow/`): the six-phase methodology prompt, output schemas, and
   communication guidelines.
 - **Technique catalog** (`catalog/`): public (TLP:CLEAR) entries from the Threat

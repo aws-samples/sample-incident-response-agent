@@ -362,7 +362,8 @@ export class LocalBundleBackend implements EvidenceBackend {
         .map((e) => auditLogChange(e.raw, query.cluster))
         .filter((c): c is AuditLogChange => c !== null),
     });
-    return { ...(coverage ? { coverage } : {}), ...filterEksAudit(this.eksAudit, query, w) };
+    const window = { start: new Date(from).toISOString(), end: new Date(to).toISOString() };
+    return { window, ...(coverage ? { coverage } : {}), ...filterEksAudit(this.eksAudit, query, w) };
   }
 }
 

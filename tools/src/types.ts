@@ -209,6 +209,8 @@ export interface EksAuditCaller {
 }
 
 export interface EksAuditResult {
+  /** The time range searched, as ISO 8601 UTC times. */
+  window?: { start: string; end: string };
   coverage?: EvidenceCoverage;
   /** What the log cannot answer about the events found. */
   notLogged?: string[];

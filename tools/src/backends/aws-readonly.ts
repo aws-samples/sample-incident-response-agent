@@ -551,7 +551,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
       const late = "The log arrives with a delay of some minutes, so the newest events can be missing. Search again later.";
       result.notLogged = [...(result.notLogged ?? []), late];
     }
-    return { ...(coverage ? { coverage } : {}), ...result };
+    const window = { start: new Date(from).toISOString(), end: new Date(to).toISOString() };
+    return { window, ...(coverage ? { coverage } : {}), ...result };
   }
 
   /**

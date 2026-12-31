@@ -9,7 +9,8 @@
  *     against "Z" timestamps.
  * This module parses both bounds to instants so filtering is correct, and treats a
  * date-only `until` as the END of that day (inclusive), which is what an analyst
- * asking for "through 2026-08-28" means.
+ * asking for "through 2026-08-28" means. A time without a zone is read as UTC, so the
+ * answer does not depend on the time zone of the server.
  */
 
 export interface TimeWindow {
@@ -20,6 +21,7 @@ export interface TimeWindow {
 }
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+const NO_ZONE = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parseBound(value: string, field: "since" | "until"): number {
@@ -31,9 +33,18 @@ function parseBound(value: string, field: "since" | "until"): number {
     if (Number.isNaN(startOfDay)) throw invalid(value, field);
     return field === "since" ? startOfDay : startOfDay + DAY_MS - 1;
   }
-  const ms = Date.parse(trimmed);
+  // A date and time without a zone ("2026-08-28T10:00" or "2026-08-28 10:00") is UTC,
+  // like CloudTrail times. Date.parse would read it in the server's local zone.
+  const zoneless = NO_ZONE.exec(trimmed);
+  const ms = Date.parse(zoneless ? `${zoneless[1]}T${zoneless[2]}Z` : trimmed);
   if (Number.isNaN(ms)) throw invalid(value, field);
   return ms;
+}
+
+/** The bounds of a window as ISO 8601 UTC times; null where it is unbounded. */
+export function windowBounds(w: TimeWindow): { start: string | null; end: string | null } {
+  const iso = (ms: number | undefined) => (ms === undefined ? null : new Date(ms).toISOString());
+  return { start: iso(w.sinceMs), end: iso(w.untilMs) };
 }
 
 function invalid(value: string, field: string): Error {
