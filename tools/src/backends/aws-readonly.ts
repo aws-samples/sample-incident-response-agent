@@ -23,7 +23,7 @@
  *   - LookupEvents covers the last 90 days and is region-scoped. The configured region
  *     is searched, plus us-east-1, where global-service events are recorded.
  *   - EC2 instances and GuardDuty findings come from the configured region only.
- *     GuardDuty returns at most 50 findings per detector.
+ *     GuardDuty findings are paged up to SEC_GUARDDUTY_MAX_FINDINGS (default 2000).
  */
 
 import {
@@ -67,6 +67,7 @@ import type {
   EventQuery,
   EvidenceBackend,
   EvidenceCoverage,
+  FindingList,
   ResourceRecord,
   SecurityFinding,
 } from "../types.js";
@@ -179,6 +180,8 @@ interface LoadedWindow {
 /** The Region where CloudTrail records global-service events (IAM, STS, ConsoleLogin, CloudFront). */
 const GLOBAL_EVENTS_REGION = "us-east-1";
 
+/** Default cap on GuardDuty findings read by one list_findings call (40 ListFindings pages). */
+const DEFAULT_MAX_FINDINGS = 2000;
 /** Default lookback window for the one-time CloudTrail load (days). */
 const DEFAULT_LOOKBACK_DAYS = 14;
 /** Hard cap on pages fetched during the one-time load (50 events/page). */
@@ -213,6 +216,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
   readonly name: string;
   private readonly region: string;
   private readonly lookbackDays: number;
+  /** Most GuardDuty findings one list_findings call reads (SEC_GUARDDUTY_MAX_FINDINGS). */
+  readonly maxFindings: number;
   private cloudtrail: CloudTrailClient;
   /** CloudTrail in us-east-1, when the configured Region is another one. */
   private globalCloudtrail: CloudTrailClient | null;
@@ -248,6 +253,8 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
     this.name = `aws:${config.region}`;
     const envDays = Number(process.env.SEC_LOOKBACK_DAYS);
     this.lookbackDays = Number.isFinite(envDays) && envDays > 0 ? envDays : DEFAULT_LOOKBACK_DAYS;
+    const envMax = Number(process.env.SEC_GUARDDUTY_MAX_FINDINGS);
+    this.maxFindings = Number.isInteger(envMax) && envMax > 0 ? envMax : DEFAULT_MAX_FINDINGS;
     // CloudTrail LookupEvents has a low request-rate limit (a few requests per
     // second) and throttles aggressively. The SDK's default "standard" retry mode
     // makes only ~3 attempts and does not pace requests, so a normal investigation
@@ -465,32 +472,52 @@ export class AwsReadOnlyBackend implements EvidenceBackend {
       .sort((a, b) => b.count - a.count);
   }
 
-  async listFindings(): Promise<SecurityFinding[]> {
+  /**
+   * Page through the findings of every detector, up to `maxFindings` in all. IDs come
+   * 50 per ListFindings page, details 50 per GetFindings call (the API maximum).
+   */
+  async listFindings(): Promise<FindingList> {
     const detectors = await this.guardduty.send(new ListDetectorsCommand({}));
-    const out: SecurityFinding[] = [];
+    const out: FindingList = [];
     for (const detectorId of detectors.DetectorIds ?? []) {
-      const ids = await this.guardduty.send(
-        new ListFindingsCommand({ DetectorId: detectorId, MaxResults: 50 }),
-      );
-      if (!ids.FindingIds?.length) continue;
-      const details = await this.guardduty.send(
-        new GetFindingsCommand({ DetectorId: detectorId, FindingIds: ids.FindingIds }),
-      );
-      for (const f of details.Findings ?? []) {
-        out.push({
-          id: f.Id ?? "",
-          type: f.Type ?? "",
-          severity: f.Severity ?? 0,
-          title: f.Title ?? "",
-          description: f.Description ?? "",
-          region: f.Region ?? this.region,
-          resource: f.Resource?.ResourceType ?? null,
-          createdAt: f.CreatedAt ?? null,
-          raw: f as unknown as Record<string, unknown>,
-        });
+      const ids: string[] = [];
+      let nextToken: string | undefined;
+      do {
+        const page = await this.guardduty.send(
+          new ListFindingsCommand({ DetectorId: detectorId, MaxResults: 50, NextToken: nextToken }),
+        );
+        ids.push(...(page.FindingIds ?? []));
+        nextToken = page.NextToken || undefined;
+      } while (nextToken && out.length + ids.length < this.maxFindings);
+      const room = this.maxFindings - out.length;
+      if (ids.length > room || nextToken) out.capped = true;
+      for (let i = 0; i < Math.min(ids.length, room); i += 50) {
+        const batch = ids.slice(i, Math.min(i + 50, room));
+        await this.addFindings(out, detectorId, batch);
       }
+      if (out.capped) break;
     }
     return out;
+  }
+
+  /** Fetch the details of up to 50 findings and add them to `out`. */
+  private async addFindings(out: SecurityFinding[], detectorId: string, ids: string[]): Promise<void> {
+    const details = await this.guardduty.send(
+      new GetFindingsCommand({ DetectorId: detectorId, FindingIds: ids }),
+    );
+    for (const f of details.Findings ?? []) {
+      out.push({
+        id: f.Id ?? "",
+        type: f.Type ?? "",
+        severity: f.Severity ?? 0,
+        title: f.Title ?? "",
+        description: f.Description ?? "",
+        region: f.Region ?? this.region,
+        resource: f.Resource?.ResourceType ?? null,
+        createdAt: f.CreatedAt ?? null,
+        raw: f as unknown as Record<string, unknown>,
+      });
+    }
   }
 
   /**

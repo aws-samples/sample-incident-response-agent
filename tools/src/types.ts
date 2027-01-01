@@ -75,6 +75,9 @@ export interface SecurityFinding {
   raw: Record<string, unknown>;
 }
 
+/** Findings, with `capped` set when a backend stopped reading at its limit and more exist. */
+export type FindingList = SecurityFinding[] & { capped?: boolean };
+
 /** A Route 53 Resolver DNS query-log record (normalized). */
 export interface DnsQuery {
   queryTimestamp: string;
@@ -317,7 +320,7 @@ export interface EvidenceBackend {
   ): Promise<AggregationBucket[]>;
 
   /** List security findings (GuardDuty-style). Empty if unavailable. */
-  listFindings(region?: string): Promise<SecurityFinding[]>;
+  listFindings(region?: string): Promise<FindingList>;
 
   /**
    * Search additional log sources. Optional: a backend that has no such source
